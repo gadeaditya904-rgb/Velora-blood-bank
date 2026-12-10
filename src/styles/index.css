@@ -2913,3 +2913,49 @@ select option { color-scheme: light; }
   .btn:active:not(:disabled),
   .tab-btn:active { transform: none !important; }
 }
+
+/* Soft liquid sheen for blood stock progress fills */
+.dashboard-stock-track { height: 12px; }
+.dashboard-stock-track .bar-fill,
+.inventory-group-meter > span {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+}
+.inventory-group-meter { height: 7px; }
+.dashboard-stock-track .bar-fill::before,
+.inventory-group-meter > span::before {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(108deg, transparent 20%, rgba(255,255,255,.06) 38%, rgba(255,255,255,.38) 52%, rgba(255,255,255,.08) 66%, transparent 82%);
+  background-size: 180px 100%;
+  content: '';
+  animation: liquidSurface 3s ease-in-out infinite;
+}
+.dashboard-stock-track .bar-fill::after,
+.inventory-group-meter > span::after {
+  position: absolute;
+  top: 1px;
+  left: 7%;
+  width: 24%;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(255,255,255,.38);
+  content: '';
+  filter: blur(.5px);
+  animation: liquidRipple 3.8s ease-in-out infinite;
+}
+@keyframes liquidSurface {
+  from { background-position: -180px 0; }
+  to { background-position: 180px 0; }
+}
+@keyframes liquidRipple {
+  0%, 100% { transform: translateX(0); opacity: .28; }
+  50% { transform: translateX(120%); opacity: .65; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dashboard-stock-track .bar-fill::before,
+  .dashboard-stock-track .bar-fill::after,
+  .inventory-group-meter > span::before,
+  .inventory-group-meter > span::after { animation: none !important; }
+}

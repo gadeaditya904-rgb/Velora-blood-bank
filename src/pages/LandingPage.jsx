@@ -113,7 +113,7 @@ export default function LandingPage() {
         priority: reqForm.priority,
         request_status: reqForm.request_status,
       });
-      addToast('Blood request submitted via /api/requests!', 'success');
+      addToast('Blood request submitted successfully.', 'success');
       triggerRefresh();
       setReqOpen(false);
     } catch (err) {

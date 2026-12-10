@@ -232,14 +232,6 @@ export default function LandingPage() {
               />
               <figcaption>
                 <span>Every donation can help save a life</span>
-                <a
-                  href="https://www.pexels.com/photo/person-donating-blood-12193090/"
-                  target="_blank"
-                  rel="noreferrer"
-                  aria-label="Photo by Frank Meri?o on Pexels"
-                >
-                  Photo by Frank Meri?o ? Pexels
-                </a>
               </figcaption>
             </figure>
             <div

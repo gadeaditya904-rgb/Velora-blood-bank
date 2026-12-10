@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight,
@@ -32,6 +32,7 @@ export default function LandingPage() {
   const [bankSearch, setBankSearch] = useState('');
   const [selectedComponent, setSelectedComponent] = useState(COMPONENT_TYPES[0]);
   const [componentModelPaused, setComponentModelPaused] = useState(false);
+  const [mobileWelcomeOpen, setMobileWelcomeOpen] = useState(false);
 
   const [apptForm, setApptForm] = useState({
     donor_id: '1',
@@ -83,6 +84,30 @@ export default function LandingPage() {
     [selectedComponentLevels]
   );
   const componentScale = Math.max(...Object.values(selectedComponentLevels), 1);
+
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 760px)').matches) {
+      return undefined;
+    }
+
+    const welcomeKey = 'velora:mobile-welcome-seen';
+    try {
+      if (window.sessionStorage.getItem(welcomeKey)) return undefined;
+    } catch {
+      // Show the welcome message even when browser storage is unavailable.
+    }
+
+    const timer = window.setTimeout(() => {
+      setMobileWelcomeOpen(true);
+      try {
+        window.sessionStorage.setItem(welcomeKey, 'true');
+      } catch {
+        // The message remains dismissible for this page view.
+      }
+    }, 500);
+
+    return () => window.clearTimeout(timer);
+  }, []);
 
   const pendingRequests = useMemo(
     () => overview.requests.filter((r) => r.request_status === 'Pending').length,
@@ -441,7 +466,7 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="component-explorer" aria-labelledby="component-explorer-title">
+      <section id="component-explorer" className="component-explorer" aria-labelledby="component-explorer-title">
         <div className="component-explorer-main">
           <span className="component-explorer-kicker">Live inventory explorer</span>
           <h2 id="component-explorer-title">Explore stock by blood component</h2>
@@ -849,6 +874,37 @@ export default function LandingPage() {
             />
           </div>
         </form>
+      </Modal>
+
+      <Modal
+        open={mobileWelcomeOpen}
+        title="Welcome to Velora"
+        onClose={() => setMobileWelcomeOpen(false)}
+        footer={(
+          <button
+            type="button"
+            className="btn btn-primary"
+            onClick={() => {
+              setMobileWelcomeOpen(false);
+              window.setTimeout(() => {
+                const section = document.getElementById('component-explorer');
+                const reducedMotion = typeof window.matchMedia === 'function'
+                  && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+                section?.scrollIntoView({ behavior: reducedMotion ? 'auto' : 'smooth', block: 'center' });
+              }, 120);
+            }}
+          >
+            Explore blood availability <ArrowRight size={16} aria-hidden="true" />
+          </button>
+        )}
+      >
+        <div className="mobile-welcome-message">
+          <span className="mobile-welcome-icon"><Droplets size={20} aria-hidden="true" /></span>
+          <p>
+            <strong>Looking to donate or find blood?</strong> Explore current stock by blood group
+            or book a donation slot with a participating blood bank.
+          </p>
+        </div>
       </Modal>
 
       {/* Emergency Request Modal */}

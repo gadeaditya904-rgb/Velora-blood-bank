@@ -136,7 +136,7 @@ export default function DataTable({
                     </td>
                   ))}
                   {(onEdit || onDelete) && (
-                    <td>
+                    <td className="data-table-actions" data-label="Actions">
                       <div className="row-actions" style={{ justifyContent: 'flex-end' }}>
                         {onEdit && (
                           <button

@@ -11,6 +11,15 @@
   ],
   "headers": [
     {
+      "source": "/((?!assets/|favicon\\.svg|robots\\.txt).*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "no-cache, no-store, must-revalidate"
+        }
+      ]
+    },
+    {
       "source": "/assets/(.*)",
       "headers": [
         {

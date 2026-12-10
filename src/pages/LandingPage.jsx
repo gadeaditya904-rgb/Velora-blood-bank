@@ -1,0 +1,802 @@
+import { useId, useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
+import {
+  ArrowRight,
+  Building2,
+  CalendarPlus,
+  CheckCircle2,
+  Droplets,
+  FlaskConical,
+  HeartHandshake,
+  LogIn,
+  ShieldCheck,
+  Siren,
+  Zap,
+} from 'lucide-react';
+import { APPOINTMENT_PURPOSES, BLOOD_GROUPS } from '../config/constants';
+import { useVelora } from '../context/VeloraContext';
+import { bloodBankApi } from '../api/services/bloodBankApi';
+import Modal from '../components/Modal';
+import BloodBadge from '../components/BloodBadge';
+import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
+
+export default function LandingPage() {
+  const { isAuthenticated, overview, addToast, triggerRefresh } = useVelora();
+  const formPrefix = useId();
+  const [apptOpen, setApptOpen] = useState(false);
+  const [reqOpen, setReqOpen] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+
+  const [apptForm, setApptForm] = useState({
+    donor_id: '1',
+    bank_id: '1',
+    appointment_date: '2026-12-12',
+    appointment_time: '10:00:00',
+    purpose: 'Blood Donation',
+    appointment_status: 'Scheduled',
+    remarks: '',
+  });
+
+  const [reqForm, setReqForm] = useState({
+    recipient_id: '1',
+    hospital_id: '1',
+    blood_group: 'O+',
+    request_date: '2026-12-05',
+    priority: 'High',
+    request_status: 'Pending',
+  });
+
+  const stockByGroup = useMemo(() => {
+    const map = Object.fromEntries(BLOOD_GROUPS.map((g) => [g, 0]));
+    for (const item of overview.bloodStock) {
+      if (map[item.blood_group] !== undefined) {
+        map[item.blood_group] += Number(item.units_available || 0);
+      }
+    }
+    return map;
+  }, [overview.bloodStock]);
+
+  const totalUnits = useMemo(
+    () => Object.values(stockByGroup).reduce((sum, n) => sum + n, 0),
+    [stockByGroup]
+  );
+
+  const pendingRequests = useMemo(
+    () => overview.requests.filter((r) => r.request_status === 'Pending').length,
+    [overview.requests]
+  );
+
+  async function handleBookAppointment(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await bloodBankApi.appointments.create({
+        donor_id: Number(apptForm.donor_id),
+        bank_id: Number(apptForm.bank_id),
+        appointment_date: apptForm.appointment_date,
+        appointment_time: apptForm.appointment_time,
+        purpose: apptForm.purpose,
+        appointment_status: apptForm.appointment_status,
+        remarks: apptForm.remarks || null,
+      });
+      addToast('Appointment scheduled via /api/appointments!', 'success');
+      triggerRefresh();
+      setApptOpen(false);
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  async function handleCreateRequest(e) {
+    e.preventDefault();
+    setSubmitting(true);
+    try {
+      await bloodBankApi.requests.create({
+        recipient_id: Number(reqForm.recipient_id),
+        hospital_id: Number(reqForm.hospital_id),
+        blood_group: reqForm.blood_group,
+        request_date: reqForm.request_date,
+        priority: reqForm.priority,
+        request_status: reqForm.request_status,
+      });
+      addToast('Blood request submitted via /api/requests!', 'success');
+      triggerRefresh();
+      setReqOpen(false);
+    } catch (err) {
+      addToast(err.message, 'error');
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  return (
+    <div>
+      {/* Hero Section */}
+      <section className="hero-section">
+        <div className="hero-grid">
+          <div>
+            <div className="hero-eyebrow">
+              <span className="pulse-dot" aria-hidden="true" />
+              <Zap size={14} aria-hidden="true" />
+              Velora HealthTech · Blood Logistics & Donor Network
+            </div>
+            <h1 className="hero-title">
+              Every drop tracked. Every hospital supplied on time.
+            </h1>
+            <p className="hero-desc">
+              Velora connects donors, certified blood banks, diagnostic screening labs, and
+              partner hospitals on one unified, SQL-backed clinical platform.
+            </p>
+            <div className="hero-actions">
+              <button
+                type="button"
+                className="btn btn-primary"
+                onClick={() => setApptOpen(true)}
+              >
+                <CalendarPlus size={17} />
+                Book Donation Slot
+              </button>
+              <button
+                type="button"
+                className="btn"
+                style={{
+                  background: 'rgba(255,255,255,0.12)',
+                  color: '#fff',
+                  borderColor: 'rgba(255,255,255,0.22)',
+                }}
+                onClick={() => setReqOpen(true)}
+              >
+                <Siren size={17} />
+                Request Blood Unit
+              </button>
+              {isAuthenticated ? (
+                <Link
+                  to="/dashboard"
+                  className="btn"
+                  style={{ background: '#fff', color: '#0f172a' }}
+                >
+                  Open My Dashboard
+                  <ArrowRight size={16} aria-hidden="true" />
+                </Link>
+              ) : (
+                <Link
+                  to="/login"
+                  className="btn btn-shine"
+                  style={{ background: '#fff', color: '#0f172a' }}
+                >
+                  <LogIn size={16} aria-hidden="true" />
+                  Login to Dashboard
+                </Link>
+              )}
+            </div>
+
+            <div
+              style={{
+                display: 'flex',
+                flexWrap: 'wrap',
+                gap: '1.5rem',
+                marginTop: '1.75rem',
+                paddingTop: '1.25rem',
+                borderTop: '1px solid rgba(255,255,255,0.12)',
+                fontSize: '0.86rem',
+                color: '#cbd5e1',
+              }}
+            >
+              <div>
+                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
+                  {totalUnits}
+                </strong>
+                Available Units
+              </div>
+              <div>
+                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
+                  {overview.bloodBanks.length}
+                </strong>
+                Blood Banks
+              </div>
+              <div>
+                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
+                  {overview.hospitals.length}
+                </strong>
+                Partner Hospitals
+              </div>
+              <div>
+                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
+                  {pendingRequests}
+                </strong>
+                Pending Requests
+              </div>
+            </div>
+          </div>
+
+          {/* Live Blood Group Availability Panel */}
+          <div className="hero-panel">
+            <figure className="hero-donation-photo">
+              <img
+                src="/blood-donation.jpg"
+                alt="A donor giving blood in a clinical setting"
+                loading="eager"
+                fetchPriority="high"
+              />
+              <figcaption>
+                <span>Every donation can help save a life</span>
+                <a
+                  href="https://www.pexels.com/photo/person-donating-blood-12193090/"
+                  target="_blank"
+                  rel="noreferrer"
+                  aria-label="Photo by Frank Meri?o on Pexels"
+                >
+                  Photo by Frank Meri?o ? Pexels
+                </a>
+              </figcaption>
+            </figure>
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                marginBottom: '0.9rem',
+              }}
+            >
+              <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
+                Live Network Blood Stock
+              </span>
+              <span className="mono" style={{ fontSize: '0.72rem', color: '#fca5a5' }}>
+                GET /api/blood-stock
+              </span>
+            </div>
+            <div className="blood-grid-8">
+              {BLOOD_GROUPS.map((group) => {
+                const units = stockByGroup[group];
+                const fillPct = Math.min(100, Math.round((units / Math.max(totalUnits, 1)) * 320));
+                return (
+                  <div key={group} className="blood-tile">
+                    <div className="blood-tile-group">{group}</div>
+                    <div className="blood-tile-units">{units}</div>
+                    <div className="blood-tile-label">units ready</div>
+                    <div className="blood-tile-meter" aria-hidden="true">
+                      <span style={{ width: `${fillPct}%` }} />
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            <div
+              style={{
+                marginTop: '0.95rem',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                fontSize: '0.78rem',
+                color: '#cbd5e1',
+              }}
+            >
+              <span>Whole Blood · Plasma · Platelets</span>
+              <Link to="/inventory" style={{ color: '#fca5a5', fontWeight: 600 }}>
+                Inspect Stock →
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Animated Clinical Workflow Strip */}
+      <section className="workflow-strip" aria-label="Blood Bank Workflow">
+        <div className="workflow-step">
+          <span className="workflow-badge mono">01</span>
+          <div>
+            <strong>Donor Intake &amp; Slot Booking</strong>
+            <p>Eligibility checks (age ≥ 18) &amp; real-time appointment scheduling.</p>
+          </div>
+        </div>
+        <div className="workflow-connector" aria-hidden="true" />
+        <div className="workflow-step">
+          <span className="workflow-badge mono">02</span>
+          <div>
+            <strong>Lab Safety Screening</strong>
+            <p>HIV, Hepatitis &amp; Malaria clearance before units enter active stock.</p>
+          </div>
+        </div>
+        <div className="workflow-connector" aria-hidden="true" />
+        <div className="workflow-step">
+          <span className="workflow-badge mono">03</span>
+          <div>
+            <strong>Hospital Fulfillment</strong>
+            <p>Priority blood requests &amp; audited batch transactions on one ledger.</p>
+          </div>
+        </div>
+      </section>
+
+      {/* Core Platform Pillars */}
+      <section className="feature-grid">
+        <div className="feature-card">
+          <div
+            className="kpi-icon"
+            style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}
+          >
+            <HeartHandshake size={21} />
+          </div>
+          <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
+            Donor Registry & Appointments
+          </h3>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            Enforces eligibility checks (age ≥ 18, unique phone/email), hemoglobin tracking,
+            and scheduled slots across all Velora blood banks.
+          </p>
+          <Link
+            to="/donors"
+            style={{
+              marginTop: 'auto',
+              paddingTop: '0.5rem',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              color: 'var(--crimson)',
+            }}
+          >
+            Manage Donors & Slots →
+          </Link>
+        </div>
+
+        <div className="feature-card">
+          <div
+            className="kpi-icon"
+            style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}
+          >
+            <ShieldCheck size={21} />
+          </div>
+          <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
+            Lab Screening & Traceability
+          </h3>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            Mandatory HIV, Hepatitis, and Malaria test verification before stock release,
+            plus end-to-end transaction logs (Issue, Transfer, Return, Discard).
+          </p>
+          <Link
+            to="/donations"
+            style={{
+              marginTop: 'auto',
+              paddingTop: '0.5rem',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              color: 'var(--emerald)',
+            }}
+          >
+            View Lab Screening →
+          </Link>
+        </div>
+
+        <div className="feature-card">
+          <div className="kpi-icon" style={{ background: 'var(--sky-soft)', color: 'var(--sky)' }}>
+            <FlaskConical size={21} />
+          </div>
+          <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
+            Backend-Ready API Architecture
+          </h3>
+          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
+            Pre-configured REST services for all 12 MySQL tables and 4 stored procedures,
+            ready to switch from Mock DB to your live backend in one click.
+          </p>
+          <Link
+            to="/api-config"
+            style={{
+              marginTop: 'auto',
+              paddingTop: '0.5rem',
+              fontSize: '0.84rem',
+              fontWeight: 600,
+              color: 'var(--sky)',
+            }}
+          >
+            Configure API Endpoints →
+          </Link>
+        </div>
+      </section>
+
+      {/* Active Network Snapshot */}
+      <section className="two-col">
+        <div className="card">
+          <div className="card-header">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Droplets size={18} style={{ color: 'var(--crimson)' }} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
+                Certified Blood Banks
+              </h3>
+            </div>
+            <Link to="/inventory" className="btn btn-secondary btn-sm">
+              View All ({overview.bloodBanks.length})
+            </Link>
+          </div>
+          <div className="card-body" style={{ display: 'grid', gap: '0.65rem' }}>
+            {overview.loading ? (
+              <LoadingState label="Loading blood banks..." />
+            ) : overview.error ? (
+              <ErrorState message={overview.error} onRetry={triggerRefresh} />
+            ) : overview.bloodBanks.length === 0 ? (
+              <EmptyState
+                title="No blood banks registered"
+                description="Connect a live backend or add blood banks from the Banks & Stock page."
+              />
+            ) : (
+              overview.bloodBanks.slice(0, 5).map((bank) => (
+                <div
+                  key={bank.bank_id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '0.65rem 0.85rem',
+                    borderRadius: '10px',
+                    background: 'var(--bg)',
+                    border: '1px solid var(--border)',
+                    gap: '0.5rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div>
+                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{bank.bank_name}</div>
+                    <div style={{ fontSize: '0.78rem', color: 'var(--text-soft)' }}>
+                      {bank.address}, {bank.city}, {bank.state}
+                    </div>
+                  </div>
+                  <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    {bank.phone}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+
+        <div className="card">
+          <div className="card-header">
+            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <Building2 size={18} style={{ color: 'var(--sky)' }} />
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
+                Recent Blood Requests
+              </h3>
+            </div>
+            <Link to="/requests" className="btn btn-secondary btn-sm">
+              Manage Queue
+            </Link>
+          </div>
+          <div className="card-body" style={{ display: 'grid', gap: '0.65rem' }}>
+            {overview.loading ? (
+              <LoadingState label="Loading blood requests..." />
+            ) : overview.error ? (
+              <ErrorState message={overview.error} onRetry={triggerRefresh} />
+            ) : overview.requests.length === 0 ? (
+              <EmptyState
+                title="No blood requests queued"
+                description="Submit a new blood request above or manage the queue on the Requests page."
+              />
+            ) : (
+              overview.requests.slice(0, 5).map((req) => (
+                <div
+                  key={req.request_id}
+                  style={{
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    padding: '0.65rem 0.85rem',
+                    borderRadius: '10px',
+                    background: 'var(--bg)',
+                    border: '1px solid var(--border)',
+                    gap: '0.75rem',
+                    flexWrap: 'wrap',
+                  }}
+                >
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                    <BloodBadge group={req.blood_group} />
+                    <div>
+                      <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>
+                        Request #{req.request_id} · Hospital #{req.hospital_id}
+                      </div>
+                      <div style={{ fontSize: '0.76rem', color: 'var(--text-soft)' }}>
+                        Recipient #{req.recipient_id} · {req.request_date}
+                      </div>
+                    </div>
+                  </div>
+                  <span
+                    className={`status-badge ${
+                      req.request_status === 'Done' ? 'status-success' : 'status-warning'
+                    }`}
+                  >
+                    <CheckCircle2 size={12} aria-hidden="true" />
+                    {req.priority} · {req.request_status}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
+        </div>
+      </section>
+
+      {/* Book Appointment Modal */}
+      <Modal
+        open={apptOpen}
+        title="Book Donor Appointment"
+        onClose={() => setApptOpen(false)}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setApptOpen(false)}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="landing-appt-form"
+              className="btn btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Booking...' : 'Confirm Appointment'}
+            </button>
+          </>
+        }
+      >
+        <form id="landing-appt-form" className="form-grid" onSubmit={handleBookAppointment}>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-appt-donor`}>
+              Donor *
+            </label>
+            {overview.donors.length > 0 ? (
+              <select
+                id={`${formPrefix}-appt-donor`}
+                name="donor_id"
+                className="form-control"
+                value={apptForm.donor_id}
+                onChange={(e) => setApptForm({ ...apptForm, donor_id: e.target.value })}
+                required
+              >
+                {overview.donors.map((d) => (
+                  <option key={d.donor_id} value={d.donor_id}>
+                    #{d.donor_id} {d.name} ({d.blood_group})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={`${formPrefix}-appt-donor`}
+                name="donor_id"
+                type="number"
+                min="1"
+                className="form-control"
+                value={apptForm.donor_id}
+                onChange={(e) => setApptForm({ ...apptForm, donor_id: e.target.value })}
+                required
+              />
+            )}
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-appt-bank`}>
+              Blood Bank *
+            </label>
+            {overview.bloodBanks.length > 0 ? (
+              <select
+                id={`${formPrefix}-appt-bank`}
+                name="bank_id"
+                className="form-control"
+                value={apptForm.bank_id}
+                onChange={(e) => setApptForm({ ...apptForm, bank_id: e.target.value })}
+                required
+              >
+                {overview.bloodBanks.map((b) => (
+                  <option key={b.bank_id} value={b.bank_id}>
+                    #{b.bank_id} {b.bank_name} ({b.city})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={`${formPrefix}-appt-bank`}
+                name="bank_id"
+                type="number"
+                min="1"
+                className="form-control"
+                value={apptForm.bank_id}
+                onChange={(e) => setApptForm({ ...apptForm, bank_id: e.target.value })}
+                required
+              />
+            )}
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-appt-date`}>
+              Date *
+            </label>
+            <input
+              id={`${formPrefix}-appt-date`}
+              name="appointment_date"
+              type="date"
+              className="form-control"
+              value={apptForm.appointment_date}
+              onChange={(e) => setApptForm({ ...apptForm, appointment_date: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-appt-time`}>
+              Time *
+            </label>
+            <input
+              id={`${formPrefix}-appt-time`}
+              name="appointment_time"
+              type="time"
+              step="1"
+              className="form-control"
+              value={apptForm.appointment_time}
+              onChange={(e) => setApptForm({ ...apptForm, appointment_time: e.target.value })}
+              required
+            />
+          </div>
+          <div className="form-field full">
+            <label className="form-label" htmlFor={`${formPrefix}-appt-purpose`}>
+              Purpose *
+            </label>
+            <select
+              id={`${formPrefix}-appt-purpose`}
+              name="purpose"
+              className="form-control"
+              value={apptForm.purpose}
+              onChange={(e) => setApptForm({ ...apptForm, purpose: e.target.value })}
+            >
+              {APPOINTMENT_PURPOSES.map((p) => (
+                <option key={p} value={p}>
+                  {p}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field full">
+            <label className="form-label" htmlFor={`${formPrefix}-appt-remarks`}>
+              Remarks
+            </label>
+            <input
+              id={`${formPrefix}-appt-remarks`}
+              name="remarks"
+              type="text"
+              className="form-control"
+              placeholder="Optional notes (e.g. Morning slot)"
+              value={apptForm.remarks}
+              onChange={(e) => setApptForm({ ...apptForm, remarks: e.target.value })}
+            />
+          </div>
+        </form>
+      </Modal>
+
+      {/* Emergency Request Modal */}
+      <Modal
+        open={reqOpen}
+        title="Submit Blood Request"
+        onClose={() => setReqOpen(false)}
+        footer={
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => setReqOpen(false)}>
+              Cancel
+            </button>
+            <button
+              type="submit"
+              form="landing-req-form"
+              className="btn btn-primary"
+              disabled={submitting}
+            >
+              {submitting ? 'Submitting...' : 'Submit Request'}
+            </button>
+          </>
+        }
+      >
+        <form id="landing-req-form" className="form-grid" onSubmit={handleCreateRequest}>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-req-hospital`}>
+              Hospital *
+            </label>
+            {overview.hospitals.length > 0 ? (
+              <select
+                id={`${formPrefix}-req-hospital`}
+                name="hospital_id"
+                className="form-control"
+                value={reqForm.hospital_id}
+                onChange={(e) => setReqForm({ ...reqForm, hospital_id: e.target.value })}
+                required
+              >
+                {overview.hospitals.map((h) => (
+                  <option key={h.hospital_id} value={h.hospital_id}>
+                    #{h.hospital_id} {h.Address} ({h.city})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={`${formPrefix}-req-hospital`}
+                name="hospital_id"
+                type="number"
+                min="1"
+                className="form-control"
+                value={reqForm.hospital_id}
+                onChange={(e) => setReqForm({ ...reqForm, hospital_id: e.target.value })}
+                required
+              />
+            )}
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-req-recipient`}>
+              Recipient *
+            </label>
+            {overview.recipients?.length > 0 ? (
+              <select
+                id={`${formPrefix}-req-recipient`}
+                name="recipient_id"
+                className="form-control"
+                value={reqForm.recipient_id}
+                onChange={(e) => setReqForm({ ...reqForm, recipient_id: e.target.value })}
+                required
+              >
+                {overview.recipients.map((rec) => (
+                  <option key={rec.recipient_id} value={rec.recipient_id}>
+                    #{rec.recipient_id} {rec.name} ({rec.blood_group})
+                  </option>
+                ))}
+              </select>
+            ) : (
+              <input
+                id={`${formPrefix}-req-recipient`}
+                name="recipient_id"
+                type="number"
+                min="1"
+                className="form-control"
+                value={reqForm.recipient_id}
+                onChange={(e) => setReqForm({ ...reqForm, recipient_id: e.target.value })}
+                required
+              />
+            )}
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-req-group`}>
+              Blood Group *
+            </label>
+            <select
+              id={`${formPrefix}-req-group`}
+              name="blood_group"
+              className="form-control"
+              value={reqForm.blood_group}
+              onChange={(e) => setReqForm({ ...reqForm, blood_group: e.target.value })}
+            >
+              {BLOOD_GROUPS.map((bg) => (
+                <option key={bg} value={bg}>
+                  {bg}
+                </option>
+              ))}
+            </select>
+          </div>
+          <div className="form-field">
+            <label className="form-label" htmlFor={`${formPrefix}-req-priority`}>
+              Priority *
+            </label>
+            <select
+              id={`${formPrefix}-req-priority`}
+              name="priority"
+              className="form-control"
+              value={reqForm.priority}
+              onChange={(e) => setReqForm({ ...reqForm, priority: e.target.value })}
+            >
+              <option value="High">High</option>
+              <option value="Low">Low</option>
+            </select>
+          </div>
+          <div className="form-field full">
+            <label className="form-label" htmlFor={`${formPrefix}-req-date`}>
+              Request Date *
+            </label>
+            <input
+              id={`${formPrefix}-req-date`}
+              name="request_date"
+              type="date"
+              className="form-control"
+              value={reqForm.request_date}
+              onChange={(e) => setReqForm({ ...reqForm, request_date: e.target.value })}
+              required
+            />
+          </div>
+        </form>
+      </Modal>
+    </div>
+  );
+}

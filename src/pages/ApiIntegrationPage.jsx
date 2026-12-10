@@ -5,8 +5,7 @@ import { apiRequest } from '../api/client';
 import { useVelora } from '../context/VeloraContext';
 
 export default function ApiIntegrationPage() {
-  const { useMock, toggleMockMode, apiBaseUrl, updateApiBaseUrl, addToast, resetDemoData } =
-    useVelora();
+  const { useMock, apiBaseUrl, updateApiBaseUrl, addToast } = useVelora();
   const baseUrlInputId = useId();
   const [urlInput, setUrlInput] = useState(apiBaseUrl);
   const [copiedKey, setCopiedKey] = useState('');
@@ -110,31 +109,13 @@ export default function ApiIntegrationPage() {
               >
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.9rem' }}>
-                    Active Mode: {useMock ? 'Mock Seed Database' : 'Live Backend REST API'}
+                    Data source: {useMock ? 'Browser storage' : 'Live backend API'}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--text-soft)' }}>
                     {useMock
-                      ? 'Using in-browser localStorage seeded with your 12 MySQL tables.'
-                      : `Sending live HTTP requests to ${apiBaseUrl}`}
+                      ? 'Records you add are saved in this browser.'
+                      : `Requests are sent to ${apiBaseUrl}`}
                   </div>
-                </div>
-                <div style={{ display: 'flex', gap: '0.5rem' }}>
-                  <button
-                    type="button"
-                    className="btn btn-secondary btn-sm"
-                    onClick={() => toggleMockMode(!useMock)}
-                  >
-                    Switch to {useMock ? 'Live API' : 'Mock DB'}
-                  </button>
-                  {useMock && (
-                    <button
-                      type="button"
-                      className="btn btn-danger-soft btn-sm"
-                      onClick={resetDemoData}
-                    >
-                      Reset Demo Data
-                    </button>
-                  )}
                 </div>
               </div>
             </form>

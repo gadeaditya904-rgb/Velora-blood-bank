@@ -890,7 +890,7 @@ h1, h2, h3 {
 .table-toolbar {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: flex-start;
   justify-content: space-between;
   gap: 0.75rem;
   padding: 1rem 1.25rem;
@@ -900,16 +900,38 @@ h1, h2, h3 {
 .table-toolbar-controls {
   display: flex;
   flex-wrap: wrap;
+  justify-content: flex-end;
   gap: 0.6rem;
   align-items: center;
-  max-width: 100%;
+  flex: 1 1 540px;
+  max-width: 760px;
+  margin-left: auto;
 }
 
 .search-box {
   position: relative;
-  flex: 1 1 200px;
+  flex: 1 1 240px;
   min-width: 0;
-  max-width: 360px;
+  max-width: 420px;
+}
+
+@media (max-width: 760px) {
+  .table-toolbar-controls {
+    flex-basis: 100%;
+    justify-content: stretch;
+    max-width: none;
+    margin-left: 0;
+  }
+
+  .table-toolbar-controls > .form-control,
+  .table-toolbar-controls > .btn {
+    flex: 1 1 160px;
+  }
+
+  .table-toolbar-controls .search-box {
+    flex-basis: 100%;
+    max-width: none;
+  }
 }
 
 .search-box svg {
@@ -2499,6 +2521,7 @@ select option {
 @media (max-width: 680px) { .dashboard-inventory-header { display: grid; } .inventory-header-actions { justify-content: flex-start; } }
 @media (max-width: 420px) { .dashboard-stock-row { grid-template-columns: 48px minmax(0,1fr) auto; gap: .45rem; } .dashboard-stock-row .low-stock-tag { grid-column: 2 / -1; justify-self: start; } }
 
+
 /* Refined public landing hero */
 .hero-section {
   background: linear-gradient(118deg, #151018 0%, #21131b 54%, #35121d 100%);
@@ -2536,6 +2559,7 @@ select option {
   .hero-section { padding: 1.35rem; }
   .hero-title { max-width: 12ch; font-size: clamp(2.45rem, 11vw, 3.35rem); }
 }
+
 
 /* Public blood bank finder */
 .public-bank-actions { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; }

@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity,
   Building2,
   ChevronLeft,
   ChevronRight,
@@ -15,7 +14,6 @@ import {
   LogIn,
   LogOut,
   Menu,
-  RotateCcw,
   Search,
   ShieldAlert,
   Stethoscope,
@@ -80,8 +78,6 @@ export default function Layout() {
     user,
     logout,
     useMock,
-    toggleMockMode,
-    resetDemoData,
     authAlert,
     dismissAuthAlert,
   } = useVelora();
@@ -167,17 +163,6 @@ export default function Layout() {
                   Home
                 </NavLink>
               </nav>
-
-              <button
-                type="button"
-                className={`mode-pill ${useMock ? 'mock' : 'live'}`}
-                onClick={() => toggleMockMode(!useMock)}
-                aria-pressed={useMock}
-                title="Toggle between local SQL seed store and live backend API"
-              >
-                <Activity size={13} aria-hidden="true" />
-                <span className="mode-pill-text">{useMock ? 'Seed Data' : 'Live API'}</span>
-              </button>
 
               <Link to="/login" className="btn btn-primary btn-sm btn-shine">
                 <LogIn size={14} aria-hidden="true" />
@@ -371,31 +356,6 @@ export default function Layout() {
             </button>
           </div>
 
-          <div className="topbar-actions">
-            <button
-              type="button"
-              className={`mode-pill ${useMock ? 'mock' : 'live'}`}
-              onClick={() => toggleMockMode(!useMock)}
-              aria-pressed={useMock}
-              title="Toggle between local SQL seed store and live backend API"
-            >
-              <Activity size={13} aria-hidden="true" />
-              <span className="mode-pill-text">{useMock ? 'Seed Data' : 'Live API'}</span>
-            </button>
-
-            {useMock && (
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={resetDemoData}
-                aria-label="Reset local seed database"
-                title="Reset local seed database to initial SQL rows"
-              >
-                <RotateCcw size={14} aria-hidden="true" />
-                <span className="hide-xs">Reset Seed</span>
-              </button>
-            )}
-          </div>
         </header>
 
         {authAlert && (

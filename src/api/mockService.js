@@ -1,6 +1,7 @@
-import { INITIAL_DATABASE } from '../data/mockDatabase';
+import { INITIAL_DATABASE, LEGACY_SEED_IDS } from '../data/mockDatabase';
 
-const STORAGE_DB_KEY = 'velora_mock_db_v1';
+const STORAGE_DB_KEY = 'velora_mock_db_v2';
+const LEGACY_STORAGE_DB_KEY = 'velora_mock_db_v1';
 
 export const ENTITY_META = {
   '/donors': { table: 'donor', pk: 'donor_id' },
@@ -31,8 +32,23 @@ export function loadMockDb() {
     if (raw) {
       return JSON.parse(raw);
     }
+    const legacyRaw = localStorage.getItem(LEGACY_STORAGE_DB_KEY);
+    if (legacyRaw) {
+      const legacyDb = JSON.parse(legacyRaw);
+      const cleanedDb = structuredClone(INITIAL_DATABASE);
+      for (const [table, rows] of Object.entries(legacyDb)) {
+        if (!Array.isArray(rows) || !Array.isArray(cleanedDb[table])) continue;
+        const legacySeed = LEGACY_SEED_IDS[table];
+        if (!legacySeed) continue;
+        const seededIds = new Set(legacySeed.ids);
+        cleanedDb[table] = rows.filter((row) => !seededIds.has(Number(row[legacySeed.key])));
+      }
+      saveMockDb(cleanedDb);
+      localStorage.removeItem(LEGACY_STORAGE_DB_KEY);
+      return cleanedDb;
+    }
   } catch {
-    // Fallback to initial seed if storage is unavailable or corrupted
+    // Fall back to an empty local store if storage is unavailable or corrupted.
   }
   const cloned = structuredClone(INITIAL_DATABASE);
   try {

@@ -1,22 +1,20 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { VeloraProvider } from './context/VeloraContext';
 import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
-import { LoadingState } from './components/StateFeedback';
-
-const LandingPage = lazy(() => import('./pages/LandingPage'));
-const LoginPage = lazy(() => import('./pages/LoginPage'));
-const DashboardPage = lazy(() => import('./pages/DashboardPage'));
-const DonorsAppointmentsPage = lazy(() => import('./pages/DonorsAppointmentsPage'));
-const InventoryPage = lazy(() => import('./pages/InventoryPage'));
-const DonationsTestsPage = lazy(() => import('./pages/DonationsTestsPage'));
-const HospitalsRecipientsPage = lazy(() => import('./pages/HospitalsRecipientsPage'));
-const RequestsTransactionsPage = lazy(() => import('./pages/RequestsTransactionsPage'));
-const ClinicalStaffPage = lazy(() => import('./pages/ClinicalStaffPage'));
-const ApiIntegrationPage = lazy(() => import('./pages/ApiIntegrationPage'));
-const NotFoundPage = lazy(() => import('./pages/NotFoundPage'));
+import LandingPage from './pages/LandingPage';
+import LoginPage from './pages/LoginPage';
+import DashboardPage from './pages/DashboardPage';
+import DonorsAppointmentsPage from './pages/DonorsAppointmentsPage';
+import InventoryPage from './pages/InventoryPage';
+import DonationsTestsPage from './pages/DonationsTestsPage';
+import HospitalsRecipientsPage from './pages/HospitalsRecipientsPage';
+import RequestsTransactionsPage from './pages/RequestsTransactionsPage';
+import ClinicalStaffPage from './pages/ClinicalStaffPage';
+import ApiIntegrationPage from './pages/ApiIntegrationPage';
+import NotFoundPage from './pages/NotFoundPage';
 
 const ROUTE_TITLES = {
   '/': 'Home | Velora Blood Bank',
@@ -43,8 +41,7 @@ export function AppRoutes() {
   return (
     <>
       <RouteTitleManager />
-      <Suspense fallback={<LoadingState label="Loading page..." />}>
-        <Routes>
+      <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<LandingPage />} />
             <Route path="login" element={<LoginPage />} />
@@ -114,8 +111,7 @@ export function AppRoutes() {
             />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
-        </Routes>
-      </Suspense>
+      </Routes>
     </>
   );
 }

@@ -2498,3 +2498,41 @@ select option {
 .stock-filter-empty { margin: 0; padding: 1.2rem .85rem; border: 1px dashed var(--border-strong); border-radius: 10px; color: var(--text-soft); font-size: .82rem; text-align: center; }
 @media (max-width: 680px) { .dashboard-inventory-header { display: grid; } .inventory-header-actions { justify-content: flex-start; } }
 @media (max-width: 420px) { .dashboard-stock-row { grid-template-columns: 48px minmax(0,1fr) auto; gap: .45rem; } .dashboard-stock-row .low-stock-tag { grid-column: 2 / -1; justify-self: start; } }
+
+/* Refined public landing hero */
+.hero-section {
+  background: linear-gradient(118deg, #151018 0%, #21131b 54%, #35121d 100%);
+  border: 1px solid rgba(255,255,255,.09);
+  box-shadow: 0 28px 70px rgba(0,0,0,.32);
+}
+.hero-eyebrow {
+  background: rgba(240,68,98,.1);
+  border-color: rgba(240,68,98,.24);
+  color: #ffb2bf;
+  letter-spacing: .045em;
+  text-transform: uppercase;
+}
+.hero-title {
+  max-width: 14ch;
+  font-size: clamp(2.6rem, 5.4vw, 4.5rem);
+  line-height: 1.02;
+  letter-spacing: -.055em;
+}
+.hero-desc {
+  max-width: 46ch;
+  color: #d1c6cf;
+  font-size: 1.06rem;
+  line-height: 1.7;
+}
+.hero-panel {
+  background: rgba(12,10,15,.74);
+  border-color: rgba(255,255,255,.13);
+  border-radius: 20px;
+  box-shadow: 0 20px 50px rgba(0,0,0,.28);
+}
+.hero-donation-photo { border-radius: 14px; }
+.hero-actions .btn-primary { box-shadow: 0 8px 24px rgba(240,68,98,.24); }
+@media (max-width: 680px) {
+  .hero-section { padding: 1.35rem; }
+  .hero-title { max-width: 12ch; font-size: clamp(2.45rem, 11vw, 3.35rem); }
+}

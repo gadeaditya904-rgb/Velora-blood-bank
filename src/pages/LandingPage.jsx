@@ -123,11 +123,10 @@ export default function LandingPage() {
               Velora HealthTech · Blood Logistics & Donor Network
             </div>
             <h1 className="hero-title">
-              Every drop tracked. Every hospital supplied on time.
+              Closer care starts with a single donation.
             </h1>
             <p className="hero-desc">
-              Velora connects donors, certified blood banks, diagnostic screening labs, and
-              partner hospitals on one unified, SQL-backed clinical platform.
+              A trusted network connecting donors, blood banks, and hospitals to help patients get the blood they need.
             </p>
             <div className="hero-actions">
               <button
@@ -244,7 +243,7 @@ export default function LandingPage() {
                 Live Network Blood Stock
               </span>
               <span className="mono" style={{ fontSize: '0.72rem', color: '#fca5a5' }}>
-                GET /api/blood-stock
+                LIVE AVAILABILITY
               </span>
             </div>
             <div className="blood-grid-8">

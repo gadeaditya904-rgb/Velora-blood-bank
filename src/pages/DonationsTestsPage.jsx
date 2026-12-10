@@ -114,7 +114,7 @@ export default function DonationsTestsPage() {
       };
       if (donationModal.editing) {
         await bloodBankApi.donations.update(donationModal.editing.donation_id, payload);
-        addToast(`Donation #${donationModal.editing.donation_id} updated.`, 'success');
+        addToast(`Donation ${donationModal.editing.donation_id} updated.`, 'success');
       } else {
         await bloodBankApi.donations.create(payload);
         addToast('Donation recorded.', 'success');
@@ -169,7 +169,7 @@ export default function DonationsTestsPage() {
       };
       if (testModal.editing) {
         await bloodBankApi.bloodTests.update(testModal.editing.test_id, payload);
-        addToast(`Blood test #${testModal.editing.test_id} updated.`, 'success');
+        addToast(`Blood test ${testModal.editing.test_id} updated.`, 'success');
       } else {
         await bloodBankApi.bloodTests.create(payload);
         addToast('Lab screening recorded.', 'success');
@@ -193,10 +193,10 @@ export default function DonationsTestsPage() {
     try {
       if (confirmState.type === 'donation') {
         await bloodBankApi.donations.remove(confirmState.row.donation_id);
-        addToast(`Deleted donation #${confirmState.row.donation_id}.`, 'info');
+        addToast(`Deleted donation ${confirmState.row.donation_id}.`, 'info');
       } else {
         await bloodBankApi.bloodTests.remove(confirmState.row.test_id);
-        addToast(`Deleted blood test #${confirmState.row.test_id}.`, 'info');
+        addToast(`Deleted blood test ${confirmState.row.test_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
       triggerRefresh();
@@ -242,7 +242,6 @@ export default function DonationsTestsPage() {
       {tab === 'donations' ? (
         <DataTable
           title="Blood Donation Records"
-          subtitle="SQL Constraint: quantity < 350 ml · donation_status IN ('pending','done')"
           rows={donations}
           rowKey="donation_id"
           loading={loading}
@@ -252,13 +251,13 @@ export default function DonationsTestsPage() {
           onEdit={openEditDonation}
           onDelete={requestDeleteDonation}
           columns={[
-            { key: 'donation_id', label: 'ID', render: (r) => <span className="mono">#{r.donation_id}</span> },
+            { key: 'donation_id', label: 'ID', render: (r) => <span className="record-id mono">{r.donation_id}</span> },
             {
               key: 'donor_id',
               label: 'Donor',
               render: (r) => {
                 const d = donors.find((x) => Number(x.donor_id) === Number(r.donor_id));
-                return d ? `${d.name} (#${r.donor_id})` : `Donor #${r.donor_id}`;
+                return d ? `${d.name} (${r.donor_id})` : `Donor ${r.donor_id}`;
               },
             },
             {
@@ -266,7 +265,7 @@ export default function DonationsTestsPage() {
               label: 'Bank',
               render: (r) => {
                 const b = banks.find((x) => Number(x.bank_id) === Number(r.bank_id));
-                return b ? b.bank_name : `Bank #${r.bank_id}`;
+                return b ? b.bank_name : `Bank ${r.bank_id}`;
               },
             },
             { key: 'donation_date', label: 'Date', render: (r) => <span className="mono">{r.donation_date}</span> },
@@ -289,14 +288,14 @@ export default function DonationsTestsPage() {
           onEdit={openEditTest}
           onDelete={requestDeleteTest}
           columns={[
-            { key: 'test_id', label: 'Test ID', render: (r) => <span className="mono">#{r.test_id}</span> },
-            { key: 'donation_id', label: 'Donation', render: (r) => <span className="mono">#{r.donation_id}</span> },
+            { key: 'test_id', label: 'Test ID', render: (r) => <span className="record-id mono">{r.test_id}</span> },
+            { key: 'donation_id', label: 'Donation', render: (r) => <span className="record-id mono">{r.donation_id}</span> },
             {
               key: 'donor_id',
               label: 'Donor',
               render: (r) => {
                 const d = donors.find((x) => Number(x.donor_id) === Number(r.donor_id));
-                return d ? `${d.name} (#${r.donor_id})` : `Donor #${r.donor_id}`;
+                return d ? `${d.name} (${r.donor_id})` : `Donor ${r.donor_id}`;
               },
             },
             { key: 'blood_group', label: 'Group', render: (r) => <BloodBadge group={r.blood_group} /> },
@@ -313,7 +312,7 @@ export default function DonationsTestsPage() {
         open={donationModal.open}
         title={
           donationModal.editing
-            ? `Edit Donation #${donationModal.editing.donation_id}`
+            ? `Edit Donation ${donationModal.editing.donation_id}`
             : 'Record Blood Donation'
         }
         onClose={() => setDonationModal({ open: false, editing: null })}
@@ -344,7 +343,7 @@ export default function DonationsTestsPage() {
             >
               {donors.map((d) => (
                 <option key={d.donor_id} value={d.donor_id}>
-                  #{d.donor_id} {d.name}
+                  {d.donor_id} {d.name}
                 </option>
               ))}
             </select>
@@ -360,7 +359,7 @@ export default function DonationsTestsPage() {
             >
               {banks.map((b) => (
                 <option key={b.bank_id} value={b.bank_id}>
-                  #{b.bank_id} {b.bank_name}
+                  {b.bank_id} {b.bank_name}
                 </option>
               ))}
             </select>
@@ -449,7 +448,7 @@ export default function DonationsTestsPage() {
       {/* Lab Test Modal */}
       <Modal
         open={testModal.open}
-        title={testModal.editing ? `Edit Blood Test #${testModal.editing.test_id}` : 'Add Lab Screening'}
+        title={testModal.editing ? `Edit Blood Test ${testModal.editing.test_id}` : 'Add Lab Screening'}
         onClose={() => setTestModal({ open: false, editing: null })}
         footer={
           <>
@@ -478,7 +477,7 @@ export default function DonationsTestsPage() {
             >
               {donations.map((dn) => (
                 <option key={dn.donation_id} value={dn.donation_id}>
-                  Donation #{dn.donation_id} ({dn.blood_group})
+                  Donation {dn.donation_id} ({dn.blood_group})
                 </option>
               ))}
             </select>
@@ -494,7 +493,7 @@ export default function DonationsTestsPage() {
             >
               {donors.map((d) => (
                 <option key={d.donor_id} value={d.donor_id}>
-                  #{d.donor_id} {d.name}
+                  {d.donor_id} {d.name}
                 </option>
               ))}
             </select>
@@ -583,8 +582,8 @@ export default function DonationsTestsPage() {
         title={confirmState.type === 'donation' ? 'Delete Donation' : 'Delete Lab Test'}
         message={
           confirmState.type === 'donation'
-            ? `Delete donation #${confirmState.row?.donation_id}?`
-            : `Delete blood test #${confirmState.row?.test_id}?`
+            ? `Delete donation ${confirmState.row?.donation_id}?`
+            : `Delete blood test ${confirmState.row?.test_id}?`
         }
         busy={saving}
         onConfirm={executeDelete}

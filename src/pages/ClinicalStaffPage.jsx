@@ -112,7 +112,7 @@ export default function ClinicalStaffPage() {
       };
       if (docModal.editing) {
         await bloodBankApi.doctors.update(docModal.editing.doctor_id, payload);
-        addToast(`Doctor #${docModal.editing.doctor_id} updated.`, 'success');
+        addToast(`Doctor ${docModal.editing.doctor_id} updated.`, 'success');
       } else {
         await bloodBankApi.doctors.create(payload);
         addToast('Doctor added.', 'success');
@@ -171,7 +171,7 @@ export default function ClinicalStaffPage() {
       };
       if (staffModal.editing) {
         await bloodBankApi.staff.update(staffModal.editing.staff_id, payload);
-        addToast(`Staff #${staffModal.editing.staff_id} updated.`, 'success');
+        addToast(`Staff ${staffModal.editing.staff_id} updated.`, 'success');
       } else {
         await bloodBankApi.staff.create(payload);
         addToast('Staff member added.', 'success');
@@ -195,10 +195,10 @@ export default function ClinicalStaffPage() {
     try {
       if (confirmState.type === 'doctor') {
         await bloodBankApi.doctors.remove(confirmState.row.doctor_id);
-        addToast(`Deleted doctor #${confirmState.row.doctor_id}.`, 'info');
+        addToast(`Deleted doctor ${confirmState.row.doctor_id}.`, 'info');
       } else {
         await bloodBankApi.staff.remove(confirmState.row.staff_id);
-        addToast(`Deleted staff #${confirmState.row.staff_id}.`, 'info');
+        addToast(`Deleted staff ${confirmState.row.staff_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
       triggerRefresh();
@@ -244,7 +244,6 @@ export default function ClinicalStaffPage() {
       {tab === 'doctors' ? (
         <DataTable
           title="Affiliated Doctors"
-          subtitle="SQL Constraints: 10-digit phone UNIQUE · experience >= 0 · licence_number UNIQUE"
           rows={doctors}
           rowKey="doctor_id"
           loading={loading}
@@ -254,7 +253,7 @@ export default function ClinicalStaffPage() {
           onEdit={openEditDoc}
           onDelete={requestDeleteDoc}
           columns={[
-            { key: 'doctor_id', label: 'ID', render: (r) => <span className="mono">#{r.doctor_id}</span> },
+            { key: 'doctor_id', label: 'ID', render: (r) => <span className="record-id mono">{r.doctor_id}</span> },
             { key: 'doctor_name', label: 'Doctor Name', render: (r) => <strong>{r.doctor_name}</strong> },
             { key: 'specilization', label: 'Specialization' },
             {
@@ -262,7 +261,7 @@ export default function ClinicalStaffPage() {
               label: 'Hospital',
               render: (r) => {
                 const h = hospitals.find((x) => Number(x.hospital_id) === Number(r.hospital_id));
-                return h ? `#${h.hospital_id} ${h.Address} (${h.city})` : `Hospital #${r.hospital_id}`;
+                return h ? `${h.hospital_id} ${h.Address} (${h.city})` : `Hospital ${r.hospital_id}`;
               },
             },
             { key: 'experience', label: 'Exp.', render: (r) => `${r.experience} yrs` },
@@ -273,7 +272,6 @@ export default function ClinicalStaffPage() {
       ) : (
         <DataTable
           title="Operations Staff"
-          subtitle="SQL Constraints: 10-digit phone UNIQUE · salary > 0"
           rows={staff}
           rowKey="staff_id"
           loading={loading}
@@ -283,7 +281,7 @@ export default function ClinicalStaffPage() {
           onEdit={openEditStaff}
           onDelete={requestDeleteStaff}
           columns={[
-            { key: 'staff_id', label: 'ID', render: (r) => <span className="mono">#{r.staff_id}</span> },
+            { key: 'staff_id', label: 'ID', render: (r) => <span className="record-id mono">{r.staff_id}</span> },
             { key: 'staff_name', label: 'Staff Name', render: (r) => <strong>{r.staff_name}</strong> },
             { key: 'role', label: 'Role' },
             { key: 'gender', label: 'Gender' },
@@ -301,7 +299,7 @@ export default function ClinicalStaffPage() {
       {/* Doctor Modal */}
       <Modal
         open={docModal.open}
-        title={docModal.editing ? `Edit Doctor #${docModal.editing.doctor_id}` : 'Add Affiliated Doctor'}
+        title={docModal.editing ? `Edit Doctor ${docModal.editing.doctor_id}` : 'Add Affiliated Doctor'}
         onClose={() => setDocModal({ open: false, editing: null })}
         footer={
           <>
@@ -355,7 +353,7 @@ export default function ClinicalStaffPage() {
             >
               {hospitals.map((h) => (
                 <option key={h.hospital_id} value={h.hospital_id}>
-                  #{h.hospital_id} {h.Address} ({h.city})
+                  {h.hospital_id} {h.Address} ({h.city})
                 </option>
               ))}
             </select>
@@ -420,7 +418,7 @@ export default function ClinicalStaffPage() {
       {/* Staff Modal */}
       <Modal
         open={staffModal.open}
-        title={staffModal.editing ? `Edit Staff #${staffModal.editing.staff_id}` : 'Add Staff Member'}
+        title={staffModal.editing ? `Edit Staff ${staffModal.editing.staff_id}` : 'Add Staff Member'}
         onClose={() => setStaffModal({ open: false, editing: null })}
         footer={
           <>
@@ -543,8 +541,8 @@ export default function ClinicalStaffPage() {
         title={confirmState.type === 'doctor' ? 'Delete Doctor' : 'Delete Staff Member'}
         message={
           confirmState.type === 'doctor'
-            ? `Delete "${confirmState.row?.doctor_name}" (#${confirmState.row?.doctor_id})?`
-            : `Delete "${confirmState.row?.staff_name}" (#${confirmState.row?.staff_id})?`
+            ? `Delete "${confirmState.row?.doctor_name}" (${confirmState.row?.doctor_id})?`
+            : `Delete "${confirmState.row?.staff_name}" (${confirmState.row?.staff_id})?`
         }
         busy={saving}
         onConfirm={executeDelete}

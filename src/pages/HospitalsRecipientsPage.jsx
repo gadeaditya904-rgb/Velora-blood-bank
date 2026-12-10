@@ -103,7 +103,7 @@ export default function HospitalsRecipientsPage() {
       };
       if (hospModal.editing) {
         await bloodBankApi.hospitals.update(hospModal.editing.hospital_id, payload);
-        addToast(`Hospital #${hospModal.editing.hospital_id} updated.`, 'success');
+        addToast(`Hospital ${hospModal.editing.hospital_id} updated.`, 'success');
       } else {
         await bloodBankApi.hospitals.create(payload);
         addToast('Hospital registered.', 'success');
@@ -161,7 +161,7 @@ export default function HospitalsRecipientsPage() {
       };
       if (recModal.editing) {
         await bloodBankApi.recipients.update(recModal.editing.recipient_id, payload);
-        addToast(`Recipient #${recModal.editing.recipient_id} updated.`, 'success');
+        addToast(`Recipient ${recModal.editing.recipient_id} updated.`, 'success');
       } else {
         await bloodBankApi.recipients.create(payload);
         addToast('Recipient registered.', 'success');
@@ -185,10 +185,10 @@ export default function HospitalsRecipientsPage() {
     try {
       if (confirmState.type === 'hospital') {
         await bloodBankApi.hospitals.remove(confirmState.row.hospital_id);
-        addToast(`Deleted hospital #${confirmState.row.hospital_id}.`, 'info');
+        addToast(`Deleted hospital ${confirmState.row.hospital_id}.`, 'info');
       } else {
         await bloodBankApi.recipients.remove(confirmState.row.recipient_id);
-        addToast(`Deleted recipient #${confirmState.row.recipient_id}.`, 'info');
+        addToast(`Deleted recipient ${confirmState.row.recipient_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
       triggerRefresh();
@@ -234,7 +234,6 @@ export default function HospitalsRecipientsPage() {
       {tab === 'hospitals' ? (
         <DataTable
           title="Partner Hospitals"
-          subtitle="SQL Columns: hospital_id, Address, city, phone (UNIQUE), register_number, contact_persson"
           rows={hospitals}
           rowKey="hospital_id"
           loading={loading}
@@ -244,7 +243,7 @@ export default function HospitalsRecipientsPage() {
           onEdit={openEditHosp}
           onDelete={requestDeleteHosp}
           columns={[
-            { key: 'hospital_id', label: 'ID', render: (r) => <span className="mono">#{r.hospital_id}</span> },
+            { key: 'hospital_id', label: 'ID', render: (r) => <span className="record-id mono">{r.hospital_id}</span> },
             { key: 'Address', label: 'Address', render: (r) => <strong>{r.Address}</strong> },
             { key: 'city', label: 'City' },
             { key: 'phone', label: 'Phone', render: (r) => <span className="mono">{r.phone}</span> },
@@ -255,7 +254,6 @@ export default function HospitalsRecipientsPage() {
       ) : (
         <DataTable
           title="Registered Recipients"
-          subtitle="SQL Constraint: age >= 0 · phone UNIQUE · FK hospital_id -> hospital"
           rows={filteredRecipients}
           rowKey="recipient_id"
           loading={loading}
@@ -275,20 +273,20 @@ export default function HospitalsRecipientsPage() {
               <option value="">All Hospitals</option>
               {hospitals.map((h) => (
                 <option key={h.hospital_id} value={h.hospital_id}>
-                  #{h.hospital_id} {h.Address} ({h.city})
+                  {h.hospital_id} {h.Address} ({h.city})
                 </option>
               ))}
             </select>
           }
           columns={[
-            { key: 'recipient_id', label: 'ID', render: (r) => <span className="mono">#{r.recipient_id}</span> },
+            { key: 'recipient_id', label: 'ID', render: (r) => <span className="record-id mono">{r.recipient_id}</span> },
             { key: 'name', label: 'Name', render: (r) => <strong>{r.name}</strong> },
             {
               key: 'hospital_id',
               label: 'Hospital',
               render: (r) => {
                 const h = hospitals.find((x) => Number(x.hospital_id) === Number(r.hospital_id));
-                return h ? `#${h.hospital_id} ${h.Address} (${h.city})` : `Hospital #${r.hospital_id}`;
+                return h ? `${h.hospital_id} ${h.Address} (${h.city})` : `Hospital ${r.hospital_id}`;
               },
             },
             { key: 'age', label: 'Age' },
@@ -303,7 +301,7 @@ export default function HospitalsRecipientsPage() {
       {/* Hospital Modal */}
       <Modal
         open={hospModal.open}
-        title={hospModal.editing ? `Edit Hospital #${hospModal.editing.hospital_id}` : 'Add Hospital'}
+        title={hospModal.editing ? `Edit Hospital ${hospModal.editing.hospital_id}` : 'Add Hospital'}
         onClose={() => setHospModal({ open: false, editing: null })}
         footer={
           <>
@@ -390,7 +388,7 @@ export default function HospitalsRecipientsPage() {
       {/* Recipient Modal */}
       <Modal
         open={recModal.open}
-        title={recModal.editing ? `Edit Recipient #${recModal.editing.recipient_id}` : 'Add Recipient'}
+        title={recModal.editing ? `Edit Recipient ${recModal.editing.recipient_id}` : 'Add Recipient'}
         onClose={() => setRecModal({ open: false, editing: null })}
         footer={
           <>
@@ -432,7 +430,7 @@ export default function HospitalsRecipientsPage() {
             >
               {hospitals.map((h) => (
                 <option key={h.hospital_id} value={h.hospital_id}>
-                  #{h.hospital_id} {h.Address} ({h.city})
+                  {h.hospital_id} {h.Address} ({h.city})
                 </option>
               ))}
             </select>
@@ -517,8 +515,8 @@ export default function HospitalsRecipientsPage() {
         title={confirmState.type === 'hospital' ? 'Delete Hospital' : 'Delete Recipient'}
         message={
           confirmState.type === 'hospital'
-            ? `Delete Hospital #${confirmState.row?.hospital_id} (${confirmState.row?.Address})?`
-            : `Delete recipient "${confirmState.row?.name}" (#${confirmState.row?.recipient_id})?`
+            ? `Delete Hospital ${confirmState.row?.hospital_id} (${confirmState.row?.Address})?`
+            : `Delete recipient "${confirmState.row?.name}" (${confirmState.row?.recipient_id})?`
         }
         busy={saving}
         onConfirm={executeDelete}

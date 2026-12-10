@@ -1,5 +1,14 @@
-import { useId, useMemo, useState } from 'react';
+import { cloneElement, isValidElement, useId, useMemo, useState } from 'react';
 import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
+
+function cleanRecordReferences(content) {
+  if (typeof content === 'string') return content.replace(/#(?=\s*\d)/g, '');
+  if (Array.isArray(content)) return content.map(cleanRecordReferences);
+  if (isValidElement(content) && content.props.children !== undefined) {
+    return cloneElement(content, content.props, cleanRecordReferences(content.props.children));
+  }
+  return content;
+}
 
 export default function DataTable({
   title,
@@ -33,7 +42,7 @@ export default function DataTable({
   }, [rows, columns, query]);
 
   return (
-    <div className="card">
+    <div className="card data-table-card">
       <div className="table-toolbar">
         <div>
           <h2 id={captionId} style={{ margin: 0, fontSize: '1.05rem', fontWeight: 700 }}>
@@ -123,7 +132,7 @@ export default function DataTable({
                 <tr className="data-table-row" key={row[rowKey]}>
                   {columns.map((col) => (
                     <td key={col.key} data-label={col.label}>
-                      {col.render ? col.render(row) : row[col.key] ?? '—'}
+                      {cleanRecordReferences(col.render ? col.render(row) : row[col.key] ?? '—')}
                     </td>
                   ))}
                   {(onEdit || onDelete) && (
@@ -134,7 +143,7 @@ export default function DataTable({
                             type="button"
                             className="btn btn-secondary btn-sm"
                             onClick={() => onEdit(row)}
-                            aria-label={`Edit ${title} record #${row[rowKey]}`}
+                            aria-label={`Edit ${title} record ${row[rowKey]}`}
                             title="Edit"
                           >
                             <Pencil size={13} aria-hidden="true" />
@@ -145,7 +154,7 @@ export default function DataTable({
                             type="button"
                             className="btn btn-danger-soft btn-sm"
                             onClick={() => onDelete(row)}
-                            aria-label={`Delete ${title} record #${row[rowKey]}`}
+                            aria-label={`Delete ${title} record ${row[rowKey]}`}
                             title="Delete"
                           >
                             <Trash2 size={13} aria-hidden="true" />

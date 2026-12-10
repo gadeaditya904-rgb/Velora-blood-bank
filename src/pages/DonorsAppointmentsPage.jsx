@@ -115,7 +115,7 @@ export default function DonorsAppointmentsPage() {
       };
       if (donorModal.editing) {
         await bloodBankApi.donors.update(donorModal.editing.donor_id, payload);
-        addToast(`Donor #${donorModal.editing.donor_id} updated.`, 'success');
+        addToast(`Donor ${donorModal.editing.donor_id} updated.`, 'success');
       } else {
         await bloodBankApi.donors.create(payload);
         addToast('New donor registered.', 'success');
@@ -171,7 +171,7 @@ export default function DonorsAppointmentsPage() {
       };
       if (apptModal.editing) {
         await bloodBankApi.appointments.update(apptModal.editing.appointment_id, payload);
-        addToast(`Appointment #${apptModal.editing.appointment_id} updated.`, 'success');
+        addToast(`Appointment ${apptModal.editing.appointment_id} updated.`, 'success');
       } else {
         await bloodBankApi.appointments.create(payload);
         addToast('Appointment scheduled.', 'success');
@@ -195,10 +195,10 @@ export default function DonorsAppointmentsPage() {
     try {
       if (confirmState.type === 'donor') {
         await bloodBankApi.donors.remove(confirmState.row.donor_id);
-        addToast(`Deleted donor #${confirmState.row.donor_id}.`, 'info');
+        addToast(`Deleted donor ${confirmState.row.donor_id}.`, 'info');
       } else {
         await bloodBankApi.appointments.remove(confirmState.row.appointment_id);
-        addToast(`Deleted appointment #${confirmState.row.appointment_id}.`, 'info');
+        addToast(`Deleted appointment ${confirmState.row.appointment_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
       triggerRefresh();
@@ -244,7 +244,6 @@ export default function DonorsAppointmentsPage() {
       {tab === 'donors' ? (
         <DataTable
           title="Registered Donors"
-          subtitle="SQL Constraint: age >= 18 · phone & email UNIQUE"
           rows={filteredDonors}
           rowKey="donor_id"
           loading={loading}
@@ -270,7 +269,7 @@ export default function DonorsAppointmentsPage() {
             </select>
           }
           columns={[
-            { key: 'donor_id', label: 'ID', render: (r) => <span className="mono">#{r.donor_id}</span> },
+            { key: 'donor_id', label: 'ID', render: (r) => <span className="record-id mono">{r.donor_id}</span> },
             { key: 'name', label: 'Name', render: (r) => <strong>{r.name}</strong> },
             { key: 'age', label: 'Age' },
             { key: 'blood_group', label: 'Blood Group', render: (r) => <BloodBadge group={r.blood_group} /> },
@@ -282,7 +281,6 @@ export default function DonorsAppointmentsPage() {
       ) : (
         <DataTable
           title="Donor Appointments"
-          subtitle="FK: donor_id -> donor · bank_id -> blood_bank"
           rows={appointments}
           rowKey="appointment_id"
           loading={loading}
@@ -292,13 +290,13 @@ export default function DonorsAppointmentsPage() {
           onEdit={openEditAppt}
           onDelete={requestDeleteAppt}
           columns={[
-            { key: 'appointment_id', label: 'ID', render: (r) => <span className="mono">#{r.appointment_id}</span> },
+            { key: 'appointment_id', label: 'ID', render: (r) => <span className="record-id mono">{r.appointment_id}</span> },
             {
               key: 'donor_id',
               label: 'Donor',
               render: (r) => {
                 const d = donors.find((x) => Number(x.donor_id) === Number(r.donor_id));
-                return d ? `${d.name} (#${r.donor_id})` : `Donor #${r.donor_id}`;
+                return d ? `${d.name} (${r.donor_id})` : `Donor ${r.donor_id}`;
               },
             },
             {
@@ -306,7 +304,7 @@ export default function DonorsAppointmentsPage() {
               label: 'Blood Bank',
               render: (r) => {
                 const b = banks.find((x) => Number(x.bank_id) === Number(r.bank_id));
-                return b ? b.bank_name : `Bank #${r.bank_id}`;
+                return b ? b.bank_name : `Bank ${r.bank_id}`;
               },
             },
             { key: 'appointment_date', label: 'Date', render: (r) => <span className="mono">{r.appointment_date}</span> },
@@ -321,7 +319,7 @@ export default function DonorsAppointmentsPage() {
       {/* Donor Modal */}
       <Modal
         open={donorModal.open}
-        title={donorModal.editing ? `Edit Donor #${donorModal.editing.donor_id}` : 'Register New Donor'}
+        title={donorModal.editing ? `Edit Donor ${donorModal.editing.donor_id}` : 'Register New Donor'}
         onClose={() => setDonorModal({ open: false, editing: null })}
         footer={
           <>
@@ -431,7 +429,7 @@ export default function DonorsAppointmentsPage() {
         open={apptModal.open}
         title={
           apptModal.editing
-            ? `Edit Appointment #${apptModal.editing.appointment_id}`
+            ? `Edit Appointment ${apptModal.editing.appointment_id}`
             : 'Schedule Donor Appointment'
         }
         onClose={() => setApptModal({ open: false, editing: null })}
@@ -462,7 +460,7 @@ export default function DonorsAppointmentsPage() {
             >
               {donors.map((d) => (
                 <option key={d.donor_id} value={d.donor_id}>
-                  #{d.donor_id} {d.name} ({d.blood_group})
+                  {d.donor_id} {d.name} ({d.blood_group})
                 </option>
               ))}
             </select>
@@ -478,7 +476,7 @@ export default function DonorsAppointmentsPage() {
             >
               {banks.map((b) => (
                 <option key={b.bank_id} value={b.bank_id}>
-                  #{b.bank_id} {b.bank_name}
+                  {b.bank_id} {b.bank_name}
                 </option>
               ))}
             </select>
@@ -555,8 +553,8 @@ export default function DonorsAppointmentsPage() {
         title={confirmState.type === 'donor' ? 'Delete Donor' : 'Delete Appointment'}
         message={
           confirmState.type === 'donor'
-            ? `Delete donor "${confirmState.row?.name}" (#${confirmState.row?.donor_id})?`
-            : `Delete appointment #${confirmState.row?.appointment_id}?`
+            ? `Delete donor "${confirmState.row?.name}" (${confirmState.row?.donor_id})?`
+            : `Delete appointment ${confirmState.row?.appointment_id}?`
         }
         busy={saving}
         onConfirm={executeDelete}

@@ -121,7 +121,7 @@ export default function InventoryPage() {
       };
       if (stockModal.editing) {
         await bloodBankApi.bloodStock.update(stockModal.editing.stock_id, payload);
-        addToast(`Stock batch #${stockModal.editing.stock_id} updated.`, 'success');
+        addToast(`Stock batch ${stockModal.editing.stock_id} updated.`, 'success');
       } else {
         await bloodBankApi.bloodStock.create(payload);
         addToast('Blood stock batch added.', 'success');
@@ -174,7 +174,7 @@ export default function InventoryPage() {
       };
       if (bankModal.editing) {
         await bloodBankApi.bloodBanks.update(bankModal.editing.bank_id, payload);
-        addToast(`Blood bank #${bankModal.editing.bank_id} updated.`, 'success');
+        addToast(`Blood bank ${bankModal.editing.bank_id} updated.`, 'success');
       } else {
         await bloodBankApi.bloodBanks.create(payload);
         addToast('New blood bank registered.', 'success');
@@ -198,10 +198,10 @@ export default function InventoryPage() {
     try {
       if (confirmState.type === 'stock') {
         await bloodBankApi.bloodStock.remove(confirmState.row.stock_id);
-        addToast(`Deleted stock #${confirmState.row.stock_id}.`, 'info');
+        addToast(`Deleted stock ${confirmState.row.stock_id}.`, 'info');
       } else {
         await bloodBankApi.bloodBanks.remove(confirmState.row.bank_id);
-        addToast(`Deleted blood bank #${confirmState.row.bank_id}.`, 'info');
+        addToast(`Deleted blood bank ${confirmState.row.bank_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
       triggerRefresh();
@@ -322,13 +322,13 @@ export default function InventoryPage() {
             </select>
           }
           columns={[
-            { key: 'stock_id', label: 'Stock ID', render: (r) => <span className="mono">#{r.stock_id}</span> },
+            { key: 'stock_id', label: 'Stock ID', render: (r) => <span className="record-id mono">{r.stock_id}</span> },
             {
               key: 'bank_id',
               label: 'Blood Bank',
               render: (r) => {
                 const b = banks.find((x) => Number(x.bank_id) === Number(r.bank_id));
-                return b ? b.bank_name : `Bank #${r.bank_id}`;
+                return b ? b.bank_name : `Bank ${r.bank_id}`;
               },
             },
             { key: 'blood_group', label: 'Group', render: (r) => <BloodBadge group={r.blood_group} /> },
@@ -346,7 +346,6 @@ export default function InventoryPage() {
       ) : (
         <DataTable
           title="Certified Blood Banks"
-          subtitle="SQL Constraint: email UNIQUE · AUTO_INCREMENT bank_id"
           rows={banks}
           rowKey="bank_id"
           loading={loading}
@@ -356,7 +355,7 @@ export default function InventoryPage() {
           onEdit={openEditBank}
           onDelete={requestDeleteBank}
           columns={[
-            { key: 'bank_id', label: 'ID', render: (r) => <span className="mono">#{r.bank_id}</span> },
+            { key: 'bank_id', label: 'ID', render: (r) => <span className="record-id mono">{r.bank_id}</span> },
             { key: 'bank_name', label: 'Bank Name', render: (r) => <strong>{r.bank_name}</strong> },
             { key: 'address', label: 'Address' },
             { key: 'city', label: 'City' },
@@ -370,7 +369,7 @@ export default function InventoryPage() {
       {/* Stock Modal */}
       <Modal
         open={stockModal.open}
-        title={stockModal.editing ? `Edit Stock #${stockModal.editing.stock_id}` : 'Add Blood Stock'}
+        title={stockModal.editing ? `Edit Stock ${stockModal.editing.stock_id}` : 'Add Blood Stock'}
         onClose={() => setStockModal({ open: false, editing: null })}
         footer={
           <>
@@ -399,7 +398,7 @@ export default function InventoryPage() {
             >
               {banks.map((b) => (
                 <option key={b.bank_id} value={b.bank_id}>
-                  #{b.bank_id} {b.bank_name}
+                  {b.bank_id} {b.bank_name}
                 </option>
               ))}
             </select>
@@ -479,7 +478,7 @@ export default function InventoryPage() {
       {/* Bank Modal */}
       <Modal
         open={bankModal.open}
-        title={bankModal.editing ? `Edit Bank #${bankModal.editing.bank_id}` : 'Register Blood Bank'}
+        title={bankModal.editing ? `Edit Bank ${bankModal.editing.bank_id}` : 'Register Blood Bank'}
         onClose={() => setBankModal({ open: false, editing: null })}
         footer={
           <>
@@ -574,8 +573,8 @@ export default function InventoryPage() {
         title={confirmState.type === 'stock' ? 'Delete Stock Batch' : 'Delete Blood Bank'}
         message={
           confirmState.type === 'stock'
-            ? `Delete stock batch #${confirmState.row?.stock_id}?`
-            : `Delete "${confirmState.row?.bank_name}" (#${confirmState.row?.bank_id})?`
+            ? `Delete stock batch ${confirmState.row?.stock_id}?`
+            : `Delete "${confirmState.row?.bank_name}" (${confirmState.row?.bank_id})?`
         }
         busy={saving}
         onConfirm={executeDelete}

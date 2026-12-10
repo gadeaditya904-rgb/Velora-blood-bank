@@ -271,7 +271,7 @@ export default function DashboardPage() {
               >
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--crimson-deep)' }}>
-                    Lab Alert · Test #{t.test_id} (Donor #{t.donor_id})
+                    Lab Alert · Test {t.test_id} (Donor {t.donor_id})
                   </div>
                   <div style={{ fontSize: '0.78rem', color: 'var(--crimson-dark)' }}>
                     HIV: {t.HIV_result} · Hepatitis: {t.Hepatitis_result} · Malaria: {t.malaria_result}
@@ -297,10 +297,10 @@ export default function DashboardPage() {
               >
                 <div>
                   <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#92400e' }}>
-                    Urgent Request #{req.request_id} · Hospital #{req.hospital_id}
+                    Urgent Request {req.request_id} · Hospital {req.hospital_id}
                   </div>
                   <div style={{ fontSize: '0.78rem', color: '#b45309' }}>
-                    Recipient #{req.recipient_id} · Date: {req.request_date}
+                    Recipient {req.recipient_id} · Date: {req.request_date}
                   </div>
                 </div>
                 <BloodBadge group={req.blood_group} />
@@ -322,10 +322,10 @@ export default function DashboardPage() {
               >
                 <div>
                   <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>
-                    Tx #{tx.transaction_id} · {tx.transaction_type} ({tx.units_issued} units)
+                    Tx {tx.transaction_id} · {tx.transaction_type} ({tx.units_issued} units)
                   </div>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-soft)' }}>
-                    Request #{tx.request_id} · Stock #{tx.stock_id} · {tx.transaction_date}
+                    Request {tx.request_id} · Stock {tx.stock_id} · {tx.transaction_date}
                   </div>
                 </div>
                 <StatusBadge value={tx.status} />

@@ -1005,6 +1005,76 @@ h1, h2, h3 {
   border-bottom: none;
 }
 
+/* Calm, readable data tables shared across management pages. */
+.data-table-card {
+  overflow: hidden;
+  border: 1px solid #dce5ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgba(23, 43, 77, .055);
+}
+
+.data-table-card .table-toolbar {
+  padding: 1.15rem 1.25rem;
+  border-bottom: 1px solid #e7edf4;
+  background: linear-gradient(115deg, #fff 0%, #f8fafc 100%);
+}
+
+.data-table-card .table-scroll {
+  scrollbar-color: #cbd5e1 #f1f5f9;
+  scrollbar-width: thin;
+}
+
+.data-table-card .data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+  min-width: 720px;
+  color: #243b5b;
+  font-size: .875rem;
+}
+
+.data-table-card .data-table th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: .85rem 1rem;
+  color: #61738d;
+  background: #f3f6fa;
+  border-bottom: 1px solid #dfe7f0;
+  letter-spacing: .055em;
+}
+
+.data-table-card .data-table td {
+  padding: .9rem 1rem;
+  border-bottom: 1px solid #e8edf3;
+  transition: background-color .18s ease;
+}
+
+.data-table-card .data-table tbody tr:nth-child(even) td { background: #fbfcfe; }
+.data-table-card .data-table tbody tr:hover td { background: #f1f6fb; }
+.data-table-card .data-table tbody tr:last-child td { border-bottom: 0; }
+
+.record-id {
+  display: inline-flex;
+  min-width: 2.35rem;
+  min-height: 1.8rem;
+  align-items: center;
+  justify-content: center;
+  padding: .15rem .48rem;
+  border: 1px solid #dce5ef;
+  border-radius: 8px;
+  color: #526781;
+  background: #f3f6fa;
+  font-size: .78rem;
+  font-weight: 650;
+}
+
+@media (max-width: 640px) {
+  .data-table-card .table-toolbar { padding: 1rem; }
+  .data-table-card .data-table th,
+  .data-table-card .data-table td { padding: .75rem .8rem; }
+}
+
 .row-actions {
   display: flex;
   align-items: center;

@@ -118,7 +118,7 @@ export default function RequestsTransactionsPage() {
       };
       if (reqModal.editing) {
         await bloodBankApi.requests.update(reqModal.editing.request_id, payload);
-        addToast(`Request #${reqModal.editing.request_id} updated.`, 'success');
+        addToast(`Request ${reqModal.editing.request_id} updated.`, 'success');
       } else {
         await bloodBankApi.requests.create(payload);
         addToast('Blood request created.', 'success');
@@ -172,7 +172,7 @@ export default function RequestsTransactionsPage() {
       };
       if (txModal.editing) {
         await bloodBankApi.transactions.update(txModal.editing.transaction_id, payload);
-        addToast(`Transaction #${txModal.editing.transaction_id} updated.`, 'success');
+        addToast(`Transaction ${txModal.editing.transaction_id} updated.`, 'success');
       } else {
         await bloodBankApi.transactions.create(payload);
         addToast('Transaction logged.', 'success');
@@ -196,10 +196,10 @@ export default function RequestsTransactionsPage() {
     try {
       if (confirmState.type === 'request') {
         await bloodBankApi.requests.remove(confirmState.row.request_id);
-        addToast(`Deleted request #${confirmState.row.request_id}.`, 'info');
+        addToast(`Deleted request ${confirmState.row.request_id}.`, 'info');
       } else {
         await bloodBankApi.transactions.remove(confirmState.row.transaction_id);
-        addToast(`Deleted transaction #${confirmState.row.transaction_id}.`, 'info');
+        addToast(`Deleted transaction ${confirmState.row.transaction_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
       triggerRefresh();
@@ -245,7 +245,6 @@ export default function RequestsTransactionsPage() {
       {tab === 'requests' ? (
         <DataTable
           title="Blood Requests"
-          subtitle="ENUM priority ('High','Low') · ENUM request_status ('Pending','Done')"
           rows={requests}
           rowKey="request_id"
           loading={loading}
@@ -255,13 +254,13 @@ export default function RequestsTransactionsPage() {
           onEdit={openEditReq}
           onDelete={requestDeleteReq}
           columns={[
-            { key: 'request_id', label: 'Req ID', render: (r) => <span className="mono">#{r.request_id}</span> },
+            { key: 'request_id', label: 'Req ID', render: (r) => <span className="record-id mono">{r.request_id}</span> },
             {
               key: 'recipient_id',
               label: 'Recipient',
               render: (r) => {
                 const rec = recipients.find((x) => Number(x.recipient_id) === Number(r.recipient_id));
-                return rec ? `${rec.name} (#${r.recipient_id})` : `Recipient #${r.recipient_id}`;
+                return rec ? `${rec.name} (${r.recipient_id})` : `Recipient ${r.recipient_id}`;
               },
             },
             {
@@ -269,7 +268,7 @@ export default function RequestsTransactionsPage() {
               label: 'Hospital',
               render: (r) => {
                 const h = hospitals.find((x) => Number(x.hospital_id) === Number(r.hospital_id));
-                return h ? `#${h.hospital_id} ${h.Address} (${h.city})` : `Hospital #${r.hospital_id}`;
+                return h ? `${h.hospital_id} ${h.Address} (${h.city})` : `Hospital ${r.hospital_id}`;
               },
             },
             { key: 'blood_group', label: 'Group', render: (r) => <BloodBadge group={r.blood_group} /> },
@@ -281,7 +280,7 @@ export default function RequestsTransactionsPage() {
       ) : (
         <DataTable
           title="Blood Transaction Ledger"
-          subtitle="Types: Donation, Issue, Transfer, Return, Discard"
+          subtitle="A clear history of blood stock movements and fulfillment."
           rows={transactions}
           rowKey="transaction_id"
           loading={loading}
@@ -291,14 +290,14 @@ export default function RequestsTransactionsPage() {
           onEdit={openEditTx}
           onDelete={requestDeleteTx}
           columns={[
-            { key: 'transaction_id', label: 'Tx ID', render: (r) => <span className="mono">#{r.transaction_id}</span> },
-            { key: 'request_id', label: 'Request', render: (r) => <span className="mono">#{r.request_id}</span> },
+            { key: 'transaction_id', label: 'Tx ID', render: (r) => <span className="record-id mono">{r.transaction_id}</span> },
+            { key: 'request_id', label: 'Request', render: (r) => <span className="record-id mono">{r.request_id}</span> },
             {
               key: 'stock_id',
               label: 'Stock Batch',
               render: (r) => {
                 const st = stocks.find((x) => Number(x.stock_id) === Number(r.stock_id));
-                return st ? `#${st.stock_id} (${st.blood_group} ${st.component_type})` : `Stock #${r.stock_id}`;
+                return st ? `${st.stock_id} (${st.blood_group} ${st.component_type})` : `Stock ${r.stock_id}`;
               },
             },
             { key: 'transaction_date', label: 'Date', render: (r) => <span className="mono">{r.transaction_date}</span> },
@@ -312,7 +311,7 @@ export default function RequestsTransactionsPage() {
       {/* Request Modal */}
       <Modal
         open={reqModal.open}
-        title={reqModal.editing ? `Edit Request #${reqModal.editing.request_id}` : 'Create Blood Request'}
+        title={reqModal.editing ? `Edit Request ${reqModal.editing.request_id}` : 'Create Blood Request'}
         onClose={() => setReqModal({ open: false, editing: null })}
         footer={
           <>
@@ -341,7 +340,7 @@ export default function RequestsTransactionsPage() {
             >
               {recipients.map((rec) => (
                 <option key={rec.recipient_id} value={rec.recipient_id}>
-                  #{rec.recipient_id} {rec.name} ({rec.blood_group})
+                  {rec.recipient_id} {rec.name} ({rec.blood_group})
                 </option>
               ))}
             </select>
@@ -357,7 +356,7 @@ export default function RequestsTransactionsPage() {
             >
               {hospitals.map((h) => (
                 <option key={h.hospital_id} value={h.hospital_id}>
-                  #{h.hospital_id} {h.Address} ({h.city})
+                  {h.hospital_id} {h.Address} ({h.city})
                 </option>
               ))}
             </select>
@@ -428,7 +427,7 @@ export default function RequestsTransactionsPage() {
       {/* Transaction Modal */}
       <Modal
         open={txModal.open}
-        title={txModal.editing ? `Edit Transaction #${txModal.editing.transaction_id}` : 'Log Blood Transaction'}
+        title={txModal.editing ? `Edit Transaction ${txModal.editing.transaction_id}` : 'Log Blood Transaction'}
         onClose={() => setTxModal({ open: false, editing: null })}
         footer={
           <>
@@ -457,7 +456,7 @@ export default function RequestsTransactionsPage() {
             >
               {requests.map((r) => (
                 <option key={r.request_id} value={r.request_id}>
-                  Request #{r.request_id} ({r.blood_group})
+                  Request {r.request_id} ({r.blood_group})
                 </option>
               ))}
             </select>
@@ -473,7 +472,7 @@ export default function RequestsTransactionsPage() {
             >
               {stocks.map((s) => (
                 <option key={s.stock_id} value={s.stock_id}>
-                  Stock #{s.stock_id} ({s.blood_group} · {s.component_type})
+                  Stock {s.stock_id} ({s.blood_group} · {s.component_type})
                 </option>
               ))}
             </select>
@@ -543,8 +542,8 @@ export default function RequestsTransactionsPage() {
         title={confirmState.type === 'request' ? 'Delete Blood Request' : 'Delete Transaction'}
         message={
           confirmState.type === 'request'
-            ? `Delete blood request #${confirmState.row?.request_id}?`
-            : `Delete transaction #${confirmState.row?.transaction_id}?`
+            ? `Delete blood request ${confirmState.row?.request_id}?`
+            : `Delete transaction ${confirmState.row?.transaction_id}?`
         }
         busy={saving}
         onConfirm={executeDelete}

@@ -704,10 +704,10 @@ export default function LandingPage() {
                     <BloodBadge group={req.blood_group} />
                     <div className="network-item-copy">
                       <div className="network-item-title">
-                        Request #{req.request_id} · Hospital #{req.hospital_id}
+                        Request {req.request_id} · Hospital {req.hospital_id}
                       </div>
                       <div className="network-item-detail">
-                        Recipient #{req.recipient_id} · {req.request_date}
+                        Recipient {req.recipient_id} · {req.request_date}
                       </div>
                     </div>
                   </div>
@@ -763,7 +763,7 @@ export default function LandingPage() {
               >
                 {overview.donors.map((d) => (
                   <option key={d.donor_id} value={d.donor_id}>
-                    #{d.donor_id} {d.name} ({d.blood_group})
+                    {d.donor_id} {d.name} ({d.blood_group})
                   </option>
                 ))}
               </select>
@@ -795,7 +795,7 @@ export default function LandingPage() {
               >
                 {overview.bloodBanks.map((b) => (
                   <option key={b.bank_id} value={b.bank_id}>
-                    #{b.bank_id} {b.bank_name} ({b.city})
+                    {b.bank_id} {b.bank_name} ({b.city})
                   </option>
                 ))}
               </select>
@@ -944,7 +944,7 @@ export default function LandingPage() {
               >
                 {overview.hospitals.map((h) => (
                   <option key={h.hospital_id} value={h.hospital_id}>
-                    #{h.hospital_id} {h.Address} ({h.city})
+                    {h.hospital_id} {h.Address} ({h.city})
                   </option>
                 ))}
               </select>
@@ -976,7 +976,7 @@ export default function LandingPage() {
               >
                 {overview.recipients.map((rec) => (
                   <option key={rec.recipient_id} value={rec.recipient_id}>
-                    #{rec.recipient_id} {rec.name} ({rec.blood_group})
+                    {rec.recipient_id} {rec.name} ({rec.blood_group})
                   </option>
                 ))}
               </select>

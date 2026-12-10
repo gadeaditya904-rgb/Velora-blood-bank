@@ -6,6 +6,7 @@ import {
   ChevronRight,
   ClipboardList,
   Database,
+  Download,
   Droplets,
   FlaskConical,
   HeartHandshake,
@@ -23,6 +24,8 @@ export default function DashboardPage() {
   const { overview, refreshTick, triggerRefresh, addToast } = useVelora();
   const [transactions, setTransactions] = useState([]);
   const [txError, setTxError] = useState(null);
+  const [lowStockThreshold, setLowStockThreshold] = useState(20);
+  const [showLowStockOnly, setShowLowStockOnly] = useState(false);
 
 
   useEffect(() => {
@@ -76,6 +79,31 @@ export default function DashboardPage() {
     }
     return totals;
   }, [overview.bloodStock]);
+
+  const stockLevels = useMemo(() => BLOOD_GROUPS.map((bloodGroup) => ({
+    bloodGroup,
+    units: overview.bloodStock.filter((item) => item.blood_group === bloodGroup)
+      .reduce((sum, item) => sum + Number(item.units_available || 0), 0),
+  })), [overview.bloodStock]);
+  const lowStockCount = overview.bloodStock.length
+    ? stockLevels.filter(({ units }) => units <= lowStockThreshold).length : 0;
+  const visibleStockLevels = showLowStockOnly
+    ? stockLevels.filter(({ units }) => units <= lowStockThreshold) : stockLevels;
+
+  function exportStockCsv() {
+    const columns = ['stock_id', 'bank_id', 'blood_group', 'component_type', 'units_available', 'collection_date', 'expiry_date'];
+    const quote = (value) => `"${String(value ?? '').replace(/"/g, '""')}"`;
+    const csv = [columns.map(quote).join(','), ...overview.bloodStock.map((row) => columns.map((key) => quote(row[key])).join(','))].join('\r\n');
+    const blob = new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `velora-blood-stock-${new Date().toISOString().slice(0, 10)}.csv`;
+    link.click();
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    addToast(`Exported ${overview.bloodStock.length} stock records to CSV.`, 'success');
+  }
+
 
 
   return (
@@ -166,85 +194,52 @@ export default function DashboardPage() {
 
       {/* Inventory & Alerts */}
       <div className="two-col" style={{ marginBottom: '1.5rem' }}>
-        <div className="card">
-          <div className="card-header">
-            <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
-              Component & Blood Group Inventory
-            </h3>
-            <Link to="/inventory" className="btn btn-secondary btn-sm">
-              Edit Stock
-            </Link>
+        <div className="card dashboard-inventory-card">
+          <div className="card-header dashboard-inventory-header">
+            <div>
+              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Component & Blood Group Inventory</h3>
+              <p className="inventory-summary-line">{lowStockCount} of {BLOOD_GROUPS.length} groups at or below {lowStockThreshold} units</p>
+            </div>
+            <div className="inventory-header-actions">
+              <button type="button" className={`btn btn-sm low-stock-filter ${showLowStockOnly ? 'is-active' : ''}`} onClick={() => setShowLowStockOnly((v) => !v)} aria-pressed={showLowStockOnly}>
+                <AlertTriangle size={14} aria-hidden="true" />{showLowStockOnly ? 'Show all' : `Low stock (${lowStockCount})`}
+              </button>
+              <button type="button" className="btn btn-secondary btn-sm" onClick={exportStockCsv} disabled={!overview.bloodStock.length} title="Download all stock records as CSV">
+                <Download size={14} aria-hidden="true" />Export CSV
+              </button>
+              <Link to="/inventory" className="btn btn-secondary btn-sm">Edit Stock</Link>
+            </div>
           </div>
           <div className="card-body">
-            <div
-              style={{
-                display: 'grid',
-                gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-                gap: '0.75rem',
-                marginBottom: '1.15rem',
-              }}
-            >
+            <div className="component-summary-grid" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: '0.75rem', marginBottom: '1rem' }}>
               {Object.entries(componentTotals).map(([comp, units]) => (
-                <div
-                  key={comp}
-                  style={{
-                    padding: '0.75rem',
-                    borderRadius: '10px',
-                    background: 'var(--bg)',
-                    border: '1px solid var(--border)',
-                  }}
-                >
-                  <div style={{ fontSize: '0.74rem', color: 'var(--text-soft)', fontWeight: 600 }}>
-                    {comp}
-                  </div>
-                  <div style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '0.15rem' }}>
-                    {units} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>units</span>
-                  </div>
+                <div key={comp} className="component-summary-tile">
+                  <div style={{ fontSize: '0.74rem', color: 'var(--text-soft)', fontWeight: 600 }}>{comp}</div>
+                  <div style={{ fontSize: '1.25rem', fontWeight: 800, marginTop: '0.15rem' }}>{units} <span style={{ fontSize: '0.75rem', fontWeight: 500 }}>units</span></div>
                 </div>
               ))}
             </div>
-
-            <div style={{ display: 'grid', gap: '0.6rem' }}>
-              {BLOOD_GROUPS.map((bg) => {
-                const units = overview.bloodStock
-                  .filter((s) => s.blood_group === bg)
-                  .reduce((a, b) => a + Number(b.units_available || 0), 0);
+            <div className="inventory-threshold-row">
+              <label htmlFor="dashboard-low-stock-threshold">Flag groups at or below</label>
+              <input id="dashboard-low-stock-threshold" type="number" min="0" max="9999" value={lowStockThreshold} onChange={(e) => setLowStockThreshold(Math.max(0, Number(e.target.value) || 0))} aria-label="Low stock threshold in units" />
+              <span>units</span>
+            </div>
+            <div className="dashboard-stock-list">
+              {visibleStockLevels.map(({ bloodGroup, units }) => {
                 const pct = Math.min(100, Math.round((units / Math.max(totalUnits, 1)) * 300));
+                const isLow = overview.bloodStock.length > 0 && units <= lowStockThreshold;
                 return (
-                  <div
-                    key={bg}
-                    style={{
-                      display: 'grid',
-                      gridTemplateColumns: '54px 1fr 64px',
-                      alignItems: 'center',
-                      gap: '0.75rem',
-                    }}
-                  >
-                    <BloodBadge group={bg} />
-                    <div
-                      style={{
-                        height: 9,
-                        borderRadius: 999,
-                        background: 'var(--surface-subtle)',
-                        overflow: 'hidden',
-                      }}
-                    >
-                      <div
-                        className="bar-fill"
-                        style={{
-                          width: `${pct}%`,
-                          height: '100%',
-                          background: 'linear-gradient(90deg, #ef4444, #b91c1c)',
-                          borderRadius: 999,
-                        }}
-                      />
+                  <div key={bloodGroup} className={`dashboard-stock-row ${isLow ? 'is-low-stock' : ''}`}>
+                    <BloodBadge group={bloodGroup} />
+                    <div className="dashboard-stock-track" aria-label={`${bloodGroup}: ${units} units`}>
+                      <div className="bar-fill" style={{ width: `${pct}%`, height: '100%', background: isLow ? 'linear-gradient(90deg, #fbbf24, #d97706)' : 'linear-gradient(90deg, #ef4444, #b91c1c)', borderRadius: 999 }} />
                     </div>
-                    <span className="mono" style={{ textAlign: 'right', fontWeight: 600 }}>
-                      {units} u
-                    </span>
+                    <span className="mono dashboard-stock-quantity">{units} u</span>
+                    {isLow && <span className="low-stock-tag">LOW</span>}
                   </div>
                 );
               })}
+              {showLowStockOnly && visibleStockLevels.length === 0 && <p className="stock-filter-empty">All blood groups are above {lowStockThreshold} units.</p>}
             </div>
           </div>
         </div>

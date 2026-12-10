@@ -441,6 +441,44 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="home-faq" aria-labelledby="home-faq-title">
+        <div className="home-faq-intro">
+          <span className="home-faq-kicker">A clearer view of blood coordination</span>
+          <h2 id="home-faq-title">How Velora works</h2>
+          <p>
+            A quick guide to appointments, blood requests, and the stock information shared across
+            the network.
+          </p>
+          <button type="button" className="btn btn-primary" onClick={() => setApptOpen(true)}>
+            <CalendarPlus size={16} aria-hidden="true" />
+            Start with an appointment
+          </button>
+        </div>
+        <div className="home-faq-list">
+          <details className="home-faq-item">
+            <summary>How do I book a donation appointment?</summary>
+            <p>
+              Choose “Book Donation Slot” to submit a date, time, donor, and blood bank. Your
+              appointment is recorded for the team to review.
+            </p>
+          </details>
+          <details className="home-faq-item">
+            <summary>What information is included in a blood request?</summary>
+            <p>
+              Requests include the hospital and recipient, needed blood group, request date, and
+              priority. Staff can follow the request status in the Requests &amp; Ledger workspace.
+            </p>
+          </details>
+          <details className="home-faq-item">
+            <summary>How is available stock organized?</summary>
+            <p>
+              Stock is grouped by blood group and component, including Whole Blood, Plasma, and
+              Platelets. The inventory view provides bank-level records.
+            </p>
+          </details>
+        </div>
+      </section>
+
       {/* Active Network Snapshot */}
       <section className="two-col network-snapshot">
         <div className="card network-card network-card-banks">

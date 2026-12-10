@@ -1,6 +1,7 @@
 import { INITIAL_DATABASE } from '../data/mockDatabase';
 
 const STORAGE_DB_KEY = 'velora_mock_db_v1';
+const CLEARED_STORAGE_DB_KEY = 'velora_mock_db_v2';
 
 export const ENTITY_META = {
   '/donors': { table: 'donor', pk: 'donor_id' },
@@ -31,8 +32,23 @@ export function loadMockDb() {
     if (raw) {
       return JSON.parse(raw);
     }
+    const clearedRaw = localStorage.getItem(CLEARED_STORAGE_DB_KEY);
+    if (clearedRaw) {
+      const restored = structuredClone(INITIAL_DATABASE);
+      const savedRows = JSON.parse(clearedRaw);
+      for (const meta of Object.values(ENTITY_META)) {
+        const existingRows = savedRows[meta.table];
+        if (!Array.isArray(existingRows)) continue;
+        const merged = new Map(restored[meta.table].map((row) => [Number(row[meta.pk]), row]));
+        existingRows.forEach((row) => merged.set(Number(row[meta.pk]), row));
+        restored[meta.table] = Array.from(merged.values());
+      }
+      saveMockDb(restored);
+      localStorage.removeItem(CLEARED_STORAGE_DB_KEY);
+      return restored;
+    }
   } catch {
-    // Fallback to initial seed if storage is unavailable or corrupted
+    // Fall back to initial records if storage is unavailable or corrupted.
   }
   const cloned = structuredClone(INITIAL_DATABASE);
   try {

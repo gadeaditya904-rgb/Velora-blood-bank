@@ -3148,8 +3148,9 @@ select option { color-scheme: light; }
 /* On phones, wide database tables become labeled record cards instead of
    forcing sideways page scrolling. */
 @media (max-width: 600px) {
-  html, body, #root { width: 100%; min-width: 320px; }
-  body { overflow-x: hidden; }
+  html, body, #root { width: 100%; min-width: 0; max-width: 100%; }
+  body { overflow-x: clip; }
+  .app-shell, .portal-shell, .portal-main-wrap, .main-container, .portal-content { width: 100%; min-width: 0; max-width: 100%; }
   .portal-sidebar { width: min(292px, calc(100vw - 2.25rem)); }
   .portal-topbar { position: sticky; }
   .portal-content > *,

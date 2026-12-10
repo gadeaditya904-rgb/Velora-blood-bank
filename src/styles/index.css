@@ -2458,3 +2458,24 @@ select option {
     background-position: 0 0, center, 39% 18%, 72% 82%;
   }
 }
+
+
+.auth-account-switch {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.85rem;
+  color: var(--text-soft);
+  font-size: 0.82rem;
+}
+.auth-account-switch button {
+  border: 0;
+  padding: 0.2rem 0.3rem;
+  background: transparent;
+  color: var(--crimson-deep);
+  font: 700 0.82rem var(--font-sans);
+  cursor: pointer;
+}
+.auth-account-switch button:hover { color: var(--crimson); text-decoration: underline; text-underline-offset: 3px; }

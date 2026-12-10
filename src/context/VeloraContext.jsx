@@ -59,6 +59,18 @@ export function VeloraProvider({ children }) {
     [useMock, addToast, triggerRefresh]
   );
 
+  const register = useCallback(
+    async (credentials) => {
+      const result = await authService.register(credentials, { useMock });
+      setUser(result.user);
+      setAuthAlert(null);
+      triggerRefresh();
+      addToast(`Account created. Welcome, ${result.user.name}.`, 'success');
+      return result.user;
+    },
+    [useMock, addToast, triggerRefresh]
+  );
+
   const logout = useCallback(async () => {
     await authService.logout({ useMock });
     setUser(null);
@@ -173,6 +185,7 @@ export function VeloraProvider({ children }) {
         user,
         isAuthenticated: Boolean(user),
         login,
+        register,
         logout,
         useMock,
         toggleMockMode,

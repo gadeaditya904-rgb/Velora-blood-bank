@@ -10,17 +10,21 @@ import {
   LogIn,
   ShieldCheck,
   Sparkles,
+  UserPlus,
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
 
 const FLOATING_GROUPS = ['A+', 'O+', 'B+', 'AB+', 'O-'];
 
 export default function LoginPage() {
-  const { isAuthenticated, login, useMock, toggleMockMode } = useVelora();
+  const { isAuthenticated, login, register, useMock, toggleMockMode } = useVelora();
   const navigate = useNavigate();
   const location = useLocation();
   const targetRoute = location.state?.from || '/dashboard';
 
+  const [isRegistering, setIsRegistering] = useState(false);
+  const [fullName, setFullName] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [email, setEmail] = useState('admin@velora.org');
   const [password, setPassword] = useState('velora123');
   const [showPassword, setShowPassword] = useState(false);
@@ -36,12 +40,31 @@ export default function LoginPage() {
     setError('');
     setSubmitting(true);
     try {
-      await login({ email, password });
+      if (isRegistering) {
+        if (password !== confirmPassword) throw new Error('Passwords do not match.');
+        await register({ name: fullName, email, password });
+      } else {
+        await login({ email, password });
+      }
       navigate(targetRoute, { replace: true });
     } catch (err) {
       setError(err.message || 'Sign-in failed. Please verify your credentials.');
     } finally {
       setSubmitting(false);
+    }
+  }
+
+  function toggleAccountMode() {
+    const nextMode = !isRegistering;
+    setIsRegistering(nextMode);
+    setError('');
+    setConfirmPassword('');
+    setFullName('');
+    if (nextMode) {
+      setEmail('');
+      setPassword('');
+    } else {
+      fillDemoCredentials();
     }
   }
 
@@ -129,10 +152,12 @@ export default function LoginPage() {
             </div>
             <div>
               <h1 id="login-heading" className="auth-title">
-                Sign In to Velora
+                {isRegistering ? 'Create your Velora account' : 'Sign In to Velora'}
               </h1>
               <p className="auth-subtitle">
-                Enter your credentials to open your Operations Dashboard.
+                {isRegistering
+                  ? 'Create an account to access the Velora Operations Dashboard.'
+                  : 'Enter your credentials to open your Operations Dashboard.'}
               </p>
             </div>
           </div>
@@ -155,6 +180,22 @@ export default function LoginPage() {
           )}
 
           <form className="auth-form" onSubmit={handleSubmit}>
+            {isRegistering && (
+              <div className="form-field">
+                <label className="form-label" htmlFor="register-name">Full name *</label>
+                <input
+                  id="register-name"
+                  name="name"
+                  type="text"
+                  autoComplete="name"
+                  className="form-control"
+                  placeholder="Your full name"
+                  value={fullName}
+                  onChange={(e) => setFullName(e.target.value)}
+                  required
+                />
+              </div>
+            )}
             <div className="form-field">
               <label className="form-label" htmlFor="login-email">
                 Work Email *
@@ -163,7 +204,7 @@ export default function LoginPage() {
                 id="login-email"
                 name="email"
                 type="email"
-                autoComplete="username"
+                autoComplete={isRegistering ? 'email' : 'username'}
                 spellCheck={false}
                 enterKeyHint="next"
                 className="form-control"
@@ -183,10 +224,11 @@ export default function LoginPage() {
                   id="current-password"
                   name="password"
                   type={showPassword ? 'text' : 'password'}
-                  autoComplete="current-password"
+                  autoComplete={isRegistering ? 'new-password' : 'current-password'}
                   enterKeyHint="done"
+                  minLength={isRegistering ? 8 : 4}
                   className="form-control"
-                  placeholder="Enter your password"
+                  placeholder={isRegistering ? 'At least 8 characters' : 'Enter your password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   required
@@ -207,15 +249,41 @@ export default function LoginPage() {
               </div>
             </div>
 
+            {isRegistering && (
+              <div className="form-field">
+                <label className="form-label" htmlFor="confirm-password">Confirm password *</label>
+                <input
+                  id="confirm-password"
+                  name="confirmPassword"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  className="form-control"
+                  placeholder="Enter the password again"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  required
+                />
+              </div>
+            )}
+
             <button
               type="submit"
               className="btn btn-primary btn-shine auth-submit-btn"
               disabled={submitting}
             >
-              <LogIn size={16} aria-hidden="true" />
-              {submitting ? 'Signing In...' : 'Sign In & Open Dashboard'}
+              {isRegistering ? <UserPlus size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+              {submitting
+                ? isRegistering ? 'Creating Account...' : 'Signing In...'
+                : isRegistering ? 'Create Account' : 'Sign In & Open Dashboard'}
             </button>
           </form>
+
+          <div className="auth-account-switch">
+            <span>{isRegistering ? 'Already have an account?' : 'New to Velora?'}</span>
+            <button type="button" onClick={toggleAccountMode}>
+              {isRegistering ? 'Sign in' : 'Create an account'}
+            </button>
+          </div>
 
           {useMock ? (
             <div className="auth-demo-box">
@@ -229,11 +297,13 @@ export default function LoginPage() {
                 }}
               >
                 <ShieldCheck size={15} style={{ color: 'var(--emerald)' }} aria-hidden="true" />
-                Seed Data Mode Demo Login
+                {isRegistering ? 'Local Demo Account' : 'Seed Data Mode Demo Login'}
               </div>
               <p style={{ margin: '0.3rem 0 0.6rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                Demo credentials: <code className="mono">admin@velora.org</code> /{' '}
-                <code className="mono">velora123</code> (pre-filled for instant access).
+                {isRegistering
+                  ? 'Demo accounts are saved only in this browser. Use the demo administrator account for shared access.'
+                  : <>Demo credentials: <code className="mono">admin@velora.org</code> /{' '}
+                    <code className="mono">velora123</code> (pre-filled for instant access).</>}
               </p>
               <button
                 type="button"

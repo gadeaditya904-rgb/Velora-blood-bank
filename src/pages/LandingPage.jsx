@@ -9,6 +9,7 @@ import {
   FlaskConical,
   HeartHandshake,
   LogIn,
+  Search,
   ShieldCheck,
   Siren,
   Zap,
@@ -26,6 +27,7 @@ export default function LandingPage() {
   const [apptOpen, setApptOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [bankSearch, setBankSearch] = useState('');
 
   const [apptForm, setApptForm] = useState({
     donor_id: '1',
@@ -65,6 +67,15 @@ export default function LandingPage() {
     () => overview.requests.filter((r) => r.request_status === 'Pending').length,
     [overview.requests]
   );
+
+  const filteredBanks = useMemo(() => {
+    const query = bankSearch.trim().toLowerCase();
+    if (!query) return overview.bloodBanks;
+    return overview.bloodBanks.filter((bank) =>
+      [bank.bank_name, bank.address, bank.city, bank.state]
+        .some((value) => String(value || '').toLowerCase().includes(query))
+    );
+  }, [overview.bloodBanks, bankSearch]);
 
   async function handleBookAppointment(e) {
     e.preventDefault();
@@ -402,9 +413,22 @@ export default function LandingPage() {
                 Certified Blood Banks
               </h3>
             </div>
-            <Link to="/inventory" className="btn btn-secondary btn-sm">
-              View All ({overview.bloodBanks.length})
-            </Link>
+            <div className="public-bank-actions">
+              <label className="public-bank-search-wrap">
+                <Search size={15} aria-hidden="true" />
+                <input
+                  className="public-bank-search"
+                  type="search"
+                  value={bankSearch}
+                  onChange={(event) => setBankSearch(event.target.value)}
+                  placeholder="Search city or bank"
+                  aria-label="Search blood banks by name, city, or address"
+                />
+              </label>
+              <Link to="/inventory" className="btn btn-secondary btn-sm">
+                View All ({overview.bloodBanks.length})
+              </Link>
+            </div>
           </div>
           <div className="card-body" style={{ display: 'grid', gap: '0.65rem' }}>
             {overview.loading ? (
@@ -416,8 +440,13 @@ export default function LandingPage() {
                 title="No blood banks registered"
                 description="Connect a live backend or add blood banks from the Banks & Stock page."
               />
+            ) : filteredBanks.length === 0 ? (
+              <EmptyState
+                title="No matching blood banks"
+                description={`No banks match: ${bankSearch}. Try another city or bank name.`}
+              />
             ) : (
-              overview.bloodBanks.slice(0, 5).map((bank) => (
+              filteredBanks.slice(0, 5).map((bank) => (
                 <div
                   key={bank.bank_id}
                   style={{
@@ -438,9 +467,9 @@ export default function LandingPage() {
                       {bank.address}, {bank.city}, {bank.state}
                     </div>
                   </div>
-                  <span className="mono" style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                  <a className="public-bank-phone" href={`tel:${bank.phone}`} aria-label={`Call ${bank.bank_name}`}>
                     {bank.phone}
-                  </span>
+                  </a>
                 </div>
               ))
             )}

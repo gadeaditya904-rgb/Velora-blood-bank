@@ -2536,3 +2536,17 @@ select option {
   .hero-section { padding: 1.35rem; }
   .hero-title { max-width: 12ch; font-size: clamp(2.45rem, 11vw, 3.35rem); }
 }
+
+/* Public blood bank finder */
+.public-bank-actions { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; }
+.public-bank-search-wrap { display: flex; align-items: center; gap: .4rem; padding: 0 .65rem; min-width: 0; border: 1px solid var(--border); border-radius: 9px; color: var(--text-soft); background: var(--bg); }
+.public-bank-search-wrap:focus-within { border-color: var(--crimson); box-shadow: 0 0 0 3px var(--crimson-soft); }
+.public-bank-search { width: 150px; min-width: 0; padding: .5rem 0; border: 0; outline: 0; background: transparent; color: var(--text); font: 500 .78rem var(--font-sans); }
+.public-bank-search::placeholder { color: var(--text-soft); opacity: 1; }
+.public-bank-phone { color: var(--text-muted); font: 600 .78rem var(--font-mono); text-decoration: none; white-space: nowrap; }
+.public-bank-phone:hover { color: var(--crimson-deep); text-decoration: underline; text-underline-offset: 3px; }
+@media (max-width: 760px) {
+  .public-bank-actions { width: 100%; justify-content: stretch; }
+  .public-bank-search-wrap { flex: 1; }
+  .public-bank-search { width: 100%; }
+}

@@ -194,7 +194,9 @@ export default function Layout() {
         )}
 
         <main id="main-content" tabIndex={-1} className="main-container">
-          <Outlet />
+          <div key={pathname} className="page-transition-surface">
+            <Outlet />
+          </div>
         </main>
 
         <footer className="footer">
@@ -377,7 +379,9 @@ export default function Layout() {
         )}
 
         <main id="main-content" tabIndex={-1} className="portal-content">
-          <Outlet />
+          <div key={pathname} className="page-transition-surface">
+            <Outlet />
+          </div>
         </main>
 
         <footer className="footer">

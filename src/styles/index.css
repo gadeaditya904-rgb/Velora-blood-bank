@@ -2562,6 +2562,37 @@ select option { color-scheme: light; }
   color: var(--text-muted);
 }
 
+/* Small route and navigation motions keep the workspace responsive without
+   distracting from clinical data. */
+.page-transition-surface { min-width: 0; }
+.sidebar-link-icon { transition: transform .2s cubic-bezier(.22, 1, .36, 1), color .2s ease; }
+.sidebar-link:hover .sidebar-link-icon { transform: translateX(2px); }
+.sidebar-link.active .sidebar-link-icon { transform: scale(1.06); }
+.nav-item { transition: color .18s ease, background-color .18s ease, transform .18s ease; }
+.nav-item:hover { transform: translateY(-1px); }
+.btn { transition: color .18s ease, background-color .18s ease, border-color .18s ease, box-shadow .2s ease, transform .18s cubic-bezier(.22, 1, .36, 1); }
+.btn:active:not(:disabled) { transform: scale(.975); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-transition-surface { animation: routeSurfaceIn .32s cubic-bezier(.22, 1, .36, 1) both; }
+}
+
+@keyframes routeSurfaceIn {
+  from { opacity: 0; transform: translateY(7px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .page-transition-surface,
+  .sidebar-link-icon,
+  .nav-item,
+  .btn { animation: none !important; transition: none !important; }
+  .nav-item:hover,
+  .sidebar-link:hover .sidebar-link-icon,
+  .sidebar-link.active .sidebar-link-icon,
+  .btn:active:not(:disabled) { transform: none !important; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   html,
   body {

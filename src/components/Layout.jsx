@@ -77,7 +77,6 @@ export default function Layout() {
     isAuthenticated,
     user,
     logout,
-    useMock,
     authAlert,
     dismissAuthAlert,
   } = useVelora();
@@ -203,9 +202,6 @@ export default function Layout() {
                 <strong>Velora</strong> — Blood Bank Management System (12 SQL Tables · 4 Stored
                 Procedures)
               </span>
-            </div>
-            <div className="mono" style={{ fontSize: '0.76rem' }}>
-              Mode: {useMock ? 'Seed Data Store (localStorage)' : 'Live REST API'}
             </div>
           </div>
         </footer>
@@ -388,9 +384,6 @@ export default function Layout() {
               <span>
                 <strong>Velora</strong> — Blood Bank Management System
               </span>
-            </div>
-            <div className="mono" style={{ fontSize: '0.76rem' }}>
-              Mode: {useMock ? 'Seed Data Store (localStorage)' : 'Live REST API'}
             </div>
           </div>
         </footer>

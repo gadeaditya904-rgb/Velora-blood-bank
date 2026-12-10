@@ -1,14 +1,12 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import {
-  Activity,
   ArrowLeft,
   Droplets,
   Eye,
   EyeOff,
   HeartPulse,
   LogIn,
-  ShieldCheck,
   Sparkles,
   UserPlus,
 } from 'lucide-react';
@@ -17,7 +15,7 @@ import { useVelora } from '../context/VeloraContext';
 const FLOATING_GROUPS = ['A+', 'O+', 'B+', 'AB+', 'O-'];
 
 export default function LoginPage() {
-  const { isAuthenticated, login, register, useMock, toggleMockMode } = useVelora();
+  const { isAuthenticated, login, register } = useVelora();
   const navigate = useNavigate();
   const location = useLocation();
   const targetRoute = location.state?.from || '/dashboard';
@@ -60,24 +58,8 @@ export default function LoginPage() {
     setError('');
     setConfirmPassword('');
     setFullName('');
-    if (nextMode) {
-      setEmail('');
-      setPassword('');
-    } else {
-      fillDemoCredentials();
-    }
-  }
-
-  function fillDemoCredentials() {
-    setEmail('admin@velora.org');
-    setPassword('velora123');
-    setError('');
-  }
-
-  function handleSwitchToSeedAndClear() {
-    toggleMockMode(true);
-    setError('');
-    fillDemoCredentials();
+    setEmail('');
+    setPassword('');
   }
 
   return (
@@ -165,17 +147,6 @@ export default function LoginPage() {
           {error && (
             <div className="auth-error" role="alert">
               <p style={{ margin: 0 }}>{error}</p>
-              {!useMock && (
-                <button
-                  type="button"
-                  className="btn btn-secondary btn-sm"
-                  style={{ marginTop: '0.6rem' }}
-                  onClick={handleSwitchToSeedAndClear}
-                >
-                  <Activity size={14} aria-hidden="true" />
-                  Switch to Seed Data Mode &amp; Retry
-                </button>
-              )}
             </div>
           )}
 
@@ -208,7 +179,7 @@ export default function LoginPage() {
                 spellCheck={false}
                 enterKeyHint="next"
                 className="form-control"
-                placeholder="admin@velora.org"
+                placeholder="you@organization.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -284,51 +255,6 @@ export default function LoginPage() {
               {isRegistering ? 'Sign in' : 'Create an account'}
             </button>
           </div>
-
-          {useMock ? (
-            <div className="auth-demo-box">
-              <div
-                style={{
-                  display: 'flex',
-                  alignItems: 'center',
-                  gap: '0.45rem',
-                  fontWeight: 700,
-                  fontSize: '0.82rem',
-                }}
-              >
-                <ShieldCheck size={15} style={{ color: 'var(--emerald)' }} aria-hidden="true" />
-                {isRegistering ? 'Local Demo Account' : 'Seed Data Mode Demo Login'}
-              </div>
-              <p style={{ margin: '0.3rem 0 0.6rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                {isRegistering
-                  ? 'Demo accounts are saved only in this browser. Use the demo administrator account for shared access.'
-                  : <>Demo credentials: <code className="mono">admin@velora.org</code> /{' '}
-                    <code className="mono">velora123</code> (pre-filled for instant access).</>}
-              </p>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={fillDemoCredentials}
-              >
-                Reset Demo Credentials
-              </button>
-            </div>
-          ) : (
-            <div className="auth-demo-box">
-              <p style={{ margin: '0 0 0.5rem', fontSize: '0.78rem', color: 'var(--text-muted)' }}>
-                <strong>Live API Mode active</strong> — authenticates via{' '}
-                <code className="mono">POST /auth/login</code>. No backend running yet?
-              </p>
-              <button
-                type="button"
-                className="btn btn-secondary btn-sm"
-                onClick={handleSwitchToSeedAndClear}
-              >
-                <Activity size={14} aria-hidden="true" />
-                Switch to Seed Data Mode (Demo)
-              </button>
-            </div>
-          )}
 
           <div className="auth-footer-links">
             <Link to="/" className="btn btn-ghost btn-sm">

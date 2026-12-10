@@ -164,6 +164,12 @@ export default function Layout() {
                   <Home size={15} aria-hidden="true" />
                   Home
                 </NavLink>
+                <NavLink
+                  to="/learn-more"
+                  className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
+                >
+                  Learn More
+                </NavLink>
               </nav>
 
               <Link to="/login" className="btn btn-primary btn-sm btn-shine">

@@ -5,6 +5,7 @@ import ErrorBoundary from './components/ErrorBoundary';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage from './pages/LandingPage';
+import BloodDonationGuidePage from './pages/BloodDonationGuidePage';
 import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import DonorsAppointmentsPage from './pages/DonorsAppointmentsPage';
@@ -18,6 +19,7 @@ import NotFoundPage from './pages/NotFoundPage';
 
 const ROUTE_TITLES = {
   '/': 'Home | Velora Blood Bank',
+  '/learn-more': 'Blood Donation Guide | Velora',
   '/login': 'Sign In | Velora Blood Bank',
   '/dashboard': 'Operations Dashboard | Velora Blood Bank',
   '/donors': 'Donors & Appointments | Velora Blood Bank',
@@ -44,6 +46,7 @@ export function AppRoutes() {
       <Routes>
           <Route path="/" element={<Layout />}>
             <Route index element={<LandingPage />} />
+            <Route path="learn-more" element={<BloodDonationGuidePage />} />
             <Route path="login" element={<LoginPage />} />
             <Route
               path="dashboard"

@@ -3205,3 +3205,54 @@ select option { color-scheme: light; }
   .data-table-card .data-table tbody tr.data-table-row { grid-template-columns: 1fr; }
   .data-table-card .data-table td { grid-template-columns: minmax(74px, .65fr) minmax(0, 1.35fr); }
 }
+
+/* Public blood donation education page */
+.hero-learn-more-btn { color: #fff; border: 1px solid rgba(255,255,255,.36); background: rgba(255,255,255,.1); }
+.hero-learn-more-btn:hover { color: #fff; background: rgba(255,255,255,.18); }
+.donation-guide { display: grid; gap: clamp(1.25rem, 3vw, 2.3rem); max-width: 1120px; margin: 0 auto; color: var(--text); }
+.guide-hero { position: relative; display: grid; grid-template-columns: minmax(0,1.25fr) minmax(230px,.75fr); gap: 1rem; align-items: center; min-height: 330px; overflow: hidden; padding: clamp(1.4rem, 4vw, 3rem); border: 1px solid #d9e5ed; border-radius: 24px; background: linear-gradient(125deg,#fff 0%,#f3f8fb 58%,#e5f1f5 100%); box-shadow: var(--shadow-sm); }
+.guide-hero-copy { position: relative; z-index: 1; max-width: 650px; }
+.guide-kicker { display: inline-flex; align-items: center; gap: .38rem; color: #0f766e; font-size: .69rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.guide-hero h1 { max-width: 620px; margin: .75rem 0; font-size: clamp(2rem, 5vw, 3.15rem); line-height: 1.08; letter-spacing: -.045em; }
+.guide-hero-copy > p { max-width: 58ch; margin: 0 0 1.25rem; color: var(--text-muted); font-size: clamp(.95rem, 2vw, 1.08rem); line-height: 1.7; }
+.guide-hero-art { position: relative; display: grid; min-height: 240px; place-items: center; overflow: hidden; border-radius: 18px; background: radial-gradient(circle at 50% 48%,#fff 0 18%,transparent 19%),linear-gradient(145deg,#deedf2,#cbdfe7); }
+.guide-orbit { position: absolute; width: min(74%,220px); aspect-ratio: 1; border: 1px solid rgba(15,118,110,.22); border-radius: 50%; }
+.guide-orbit-two { width: min(94%,280px); border-style: dashed; border-color: rgba(23,43,77,.12); }
+.guide-drop { display: grid; width: 118px; height: 142px; place-items: center; border: 1px solid rgba(126,28,37,.2); border-radius: 58% 42% 55% 45% / 67% 62% 38% 33%; color: #fff; background: radial-gradient(circle at 33% 25%,#f57970 0,#c62828 45%,#8f1b24 100%); box-shadow: inset 9px 8px 18px rgba(255,255,255,.35),inset -10px -12px 18px rgba(80,10,20,.2),0 20px 35px rgba(74,38,43,.18); transform: rotate(-8deg); }
+.guide-art-label { position: absolute; bottom: .8rem; color: #64748b; font-size: .59rem; font-weight: 800; letter-spacing: .12em; }
+.guide-intro { display: grid; grid-template-columns: minmax(0,1fr) minmax(260px,.85fr); gap: 1.5rem; align-items: center; padding: 1.45rem 1.6rem; border: 1px solid var(--border); border-radius: 16px; background: #fff; }
+.guide-intro h2,.guide-section h2,.guide-eligibility h2,.guide-precautions h2,.guide-faq h2 { margin: .25rem 0 0; font-size: clamp(1.25rem,2.8vw,1.7rem); letter-spacing: -.03em; }
+.guide-intro > p,.guide-eligibility p,.guide-precautions > p { margin: 0; color: var(--text-muted); font-size: .9rem; line-height: 1.75; }
+.guide-section { padding: clamp(1.1rem,3vw,1.65rem); border: 1px solid var(--border); border-radius: 18px; background: #fff; box-shadow: var(--shadow-xs); scroll-margin-top: 6rem; }
+.guide-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.2rem; }
+.guide-heading-icon,.guide-eligibility-icon { display: grid; width: 46px; height: 46px; flex: 0 0 auto; place-items: center; border: 1px solid #cde5e2; border-radius: 13px; color: #0f766e; background: #eaf5f4; }
+.guide-steps { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .8rem; }
+.guide-step { display: flex; gap: .8rem; padding: 1rem; border: 1px solid #e5ebf1; border-radius: 13px; background: #fbfcfe; }
+.guide-step-number { display: grid; width: 35px; height: 35px; flex: 0 0 auto; place-items: center; border-radius: 10px; color: #0f766e; background: #e6f2f3; font: 750 .75rem var(--font-mono); }
+.guide-step h3,.guide-care-card h3 { margin: .05rem 0 .25rem; font-size: .96rem; }
+.guide-step p { margin: 0; color: var(--text-muted); font-size: .81rem; line-height: 1.65; }
+.guide-eligibility { display: grid; grid-template-columns: 46px minmax(0,1fr); gap: 1rem; padding: clamp(1.1rem,3vw,1.65rem); border: 1px solid #cde5e2; border-radius: 18px; background: linear-gradient(120deg,#f1f8f8,#fff 72%); }
+.guide-eligibility p { margin-top: .7rem; }
+.guide-care-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .9rem; }
+.guide-care-card { padding: 1.15rem; border: 1px solid #dce8eb; border-radius: 14px; background: #f7fbfb; }
+.guide-care-card.red { border-color: #eadfdd; background: #fcf8f7; }
+.guide-care-card ul { display: grid; gap: .8rem; margin: .8rem 0 0; padding: 0; list-style: none; }
+.guide-care-card li { display: flex; align-items: flex-start; gap: .55rem; color: var(--text-muted); font-size: .82rem; line-height: 1.6; }
+.guide-care-card li svg { flex: 0 0 auto; margin-top: .15rem; color: #0f766e; }
+.guide-care-card.red li svg { color: var(--crimson); }
+.guide-precautions { border-color: #f1dfbe; background: #fffaf0; }
+.guide-precautions > p { margin-top: .65rem; }
+.guide-faq { padding: clamp(1.1rem,3vw,1.65rem); border: 1px solid var(--border); border-radius: 18px; background: #fff; }
+.guide-faq details { border-bottom: 1px solid #e8edf3; }
+.guide-faq details:last-child { border-bottom: 0; }
+.guide-faq summary { padding: .95rem .1rem; color: var(--text); font-size: .9rem; font-weight: 700; cursor: pointer; }
+.guide-faq details p { margin: -.2rem 0 .9rem; color: var(--text-muted); font-size: .84rem; line-height: 1.7; }
+.guide-sources { padding: 1.2rem 1.35rem; border: 1px solid var(--border); border-radius: 15px; background: #f5f8fb; }
+.guide-sources > strong { font-size: .9rem; }
+.guide-sources > p { margin: .35rem 0 .8rem; color: var(--text-muted); font-size: .79rem; line-height: 1.6; }
+.guide-sources > div { display: flex; flex-wrap: wrap; gap: .55rem; }
+.guide-sources a { display: inline-flex; align-items: center; gap: .35rem; padding: .48rem .65rem; border: 1px solid #dce5ef; border-radius: 9px; color: #075985; background: #fff; font-size: .73rem; font-weight: 650; }
+.guide-footer { display: flex; align-items: center; justify-content: space-between; gap: .8rem; }
+.guide-footer p { margin: 0; color: var(--text-soft); font-size: .76rem; }
+@media (max-width: 720px) { .guide-hero { grid-template-columns: 1fr; } .guide-hero-art { min-height: 190px; } .guide-intro { grid-template-columns: 1fr; gap: .6rem; } .guide-steps,.guide-care-grid { grid-template-columns: 1fr; } }
+@media (max-width: 480px) { .guide-hero { padding: 1.2rem; border-radius: 18px; } .guide-hero-art { min-height: 165px; } .guide-drop { width: 92px; height: 112px; } .guide-intro,.guide-section,.guide-eligibility,.guide-faq { padding: 1rem; } .guide-eligibility { grid-template-columns: 1fr; } .guide-footer { align-items: flex-start; flex-direction: column; } .guide-sources > div { display: grid; } .hero-learn-more-btn { flex-basis: 100%; justify-content: center; } }

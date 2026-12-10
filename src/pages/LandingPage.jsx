@@ -230,6 +230,10 @@ export default function LandingPage() {
                   Login to Dashboard
                 </Link>
               )}
+              <Link to="/learn-more" className="btn hero-learn-more-btn">
+                Learn how donation works
+                <ArrowRight size={16} aria-hidden="true" />
+              </Link>
             </div>
 
             <svg className="hero-ecg-line" viewBox="0 0 360 48" aria-hidden="true" focusable="false">
@@ -437,31 +441,6 @@ export default function LandingPage() {
             }}
           >
             View Lab Screening →
-          </Link>
-        </div>
-
-        <div className="feature-card">
-          <div className="kpi-icon" style={{ background: 'var(--sky-soft)', color: 'var(--sky)' }}>
-            <FlaskConical size={21} />
-          </div>
-          <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
-            Backend-Ready API Architecture
-          </h3>
-          <p style={{ margin: 0, fontSize: '0.88rem', color: 'var(--text-muted)' }}>
-            Pre-configured REST services for all 12 MySQL tables and 4 stored procedures,
-            ready to switch from Mock DB to your live backend in one click.
-          </p>
-          <Link
-            to="/api-config"
-            style={{
-              marginTop: 'auto',
-              paddingTop: '0.5rem',
-              fontSize: '0.84rem',
-              fontWeight: 600,
-              color: 'var(--sky)',
-            }}
-          >
-            Configure API Endpoints →
           </Link>
         </div>
       </section>

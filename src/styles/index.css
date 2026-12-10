@@ -3095,6 +3095,13 @@ select option { color-scheme: light; }
 .mobile-welcome-message strong { display: block; margin-bottom: .25rem; color: var(--text); font-size: .96rem; }
 .mobile-welcome-icon { display: grid; width: 40px; height: 40px; flex: 0 0 auto; place-items: center; border: 1px solid #b8d5df; border-radius: 12px; background: #eaf1f7; color: #0f766e; }
 
+.app-startup-fallback { position: fixed; inset: 0; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .65rem; padding: 1.5rem; color: #172b4d; background: #eef2f6; text-align: center; font-family: var(--font-sans, Inter, sans-serif); }
+.app-startup-fallback > strong { font-size: 1.2rem; }
+.app-startup-fallback > span:not(.app-startup-mark) { max-width: 36rem; color: #64748b; font-size: .9rem; line-height: 1.6; }
+.app-startup-mark { display: grid; width: 48px; height: 48px; place-items: center; border-radius: 15px; color: #fff; background: linear-gradient(140deg,#0f766e,#172b4d); font-size: 1.3rem; font-weight: 800; }
+.app-startup-reload { margin-top: .55rem; padding: .7rem 1rem; border: 0; border-radius: 10px; color: #fff; background: #c62828; font: 700 .9rem var(--font-sans, Inter, sans-serif); cursor: pointer; }
+.app-startup-reload:hover { background: #9b1c1c; }
+
 /* Responsive finishing pass: keep the portal comfortable from tablet to phone. */
 @media (max-width: 760px) {
   .portal-topbar { padding: .7rem .85rem; gap: .55rem; }

@@ -18,7 +18,38 @@
     />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <div id="app-startup-fallback" class="app-startup-fallback" role="status" aria-live="polite">
+        <span class="app-startup-mark" aria-hidden="true">V</span>
+        <strong>Starting Velora…</strong>
+        <span>Preparing your blood bank workspace.</span>
+      </div>
+    </div>
+    <script>
+      (() => {
+        const root = document.getElementById('root');
+        const showRecovery = () => {
+          if (!root || root.querySelector('.app-shell, .portal-shell, .state-page')) return;
+          const panel = document.createElement('div');
+          panel.className = 'app-startup-fallback app-startup-error';
+          panel.setAttribute('role', 'alert');
+          panel.innerHTML = '<span class="app-startup-mark" aria-hidden="true">!</span><strong>Velora did not finish loading</strong><span>Refresh the page to try again. If this continues, clear this site’s cached files and reload.</span>';
+          const button = document.createElement('button');
+          button.type = 'button';
+          button.className = 'app-startup-reload';
+          button.textContent = 'Refresh application';
+          button.addEventListener('click', () => window.location.reload());
+          panel.append(button);
+          root.replaceChildren(panel);
+        };
+        window.addEventListener('error', (event) => {
+          if (event.target?.tagName === 'SCRIPT' && event.target.type === 'module') {
+            window.setTimeout(showRecovery, 0);
+          }
+        }, true);
+        window.setTimeout(showRecovery, 12000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

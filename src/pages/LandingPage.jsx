@@ -19,6 +19,7 @@ import { useVelora } from '../context/VeloraContext';
 import { bloodBankApi } from '../api/services/bloodBankApi';
 import Modal from '../components/Modal';
 import BloodBadge from '../components/BloodBadge';
+import AnimatedNumber from '../components/AnimatedNumber';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
 
 export default function LandingPage() {
@@ -126,6 +127,10 @@ export default function LandingPage() {
     <div>
       {/* Hero Section */}
       <section className="hero-section">
+        <div className="hero-medical-floats" aria-hidden="true">
+          <span className="hero-float-cross">+</span>
+          <span className="hero-float-ring" />
+        </div>
         <div className="hero-grid">
           <div>
             <div className="hero-eyebrow">
@@ -182,6 +187,10 @@ export default function LandingPage() {
               )}
             </div>
 
+            <svg className="hero-ecg-line" viewBox="0 0 360 48" aria-hidden="true" focusable="false">
+              <path d="M0 25h76l15-1 14-17 13 35 15-27 12 10h47l15-1 13-14 13 27 13-22 12 10h92" />
+            </svg>
+
             <div
               style={{
                 display: 'flex',
@@ -196,25 +205,25 @@ export default function LandingPage() {
             >
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  {totalUnits}
+                  <AnimatedNumber value={totalUnits} />
                 </strong>
                 Available Units
               </div>
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  {overview.bloodBanks.length}
+                  <AnimatedNumber value={overview.bloodBanks.length} />
                 </strong>
                 Blood Banks
               </div>
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  {overview.hospitals.length}
+                  <AnimatedNumber value={overview.hospitals.length} />
                 </strong>
                 Partner Hospitals
               </div>
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  {pendingRequests}
+                  <AnimatedNumber value={pendingRequests} />
                 </strong>
                 Pending Requests
               </div>
@@ -230,6 +239,23 @@ export default function LandingPage() {
                 loading="eager"
                 fetchPriority="high"
               />
+              <svg className="hero-drop-illustration" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="velora-drop-body" x1="0" y1="0" x2="1" y2="1">
+                    <stop offset="0" stopColor="#ff8796" />
+                    <stop offset=".48" stopColor="#e52f4c" />
+                    <stop offset="1" stopColor="#8f1525" />
+                  </linearGradient>
+                  <radialGradient id="velora-drop-gloss" cx=".28" cy=".22" r=".75">
+                    <stop offset="0" stopColor="#fff" stopOpacity=".85" />
+                    <stop offset="1" stopColor="#fff" stopOpacity="0" />
+                  </radialGradient>
+                </defs>
+                <path d="M50 5C42 21 17 46 17 71a33 33 0 0 0 66 0C83 46 58 21 50 5Z" fill="url(#velora-drop-body)" />
+                <path d="M50 5C42 21 17 46 17 71a33 33 0 0 0 66 0C83 46 58 21 50 5Z" fill="url(#velora-drop-gloss)" />
+                <path d="M34 65c2-10 8-19 14-26" fill="none" stroke="#fff" strokeLinecap="round" strokeOpacity=".72" strokeWidth="5" />
+                <ellipse cx="39" cy="89" rx="8" ry="3" fill="#7f1525" fillOpacity=".25" />
+              </svg>
               <figcaption>
                 <span>Every donation can help save a life</span>
               </figcaption>

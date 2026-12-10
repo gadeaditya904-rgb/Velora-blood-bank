@@ -71,6 +71,9 @@ export default function Layout() {
   const [quickNavOpen, setQuickNavOpen] = useState(false);
   const [quickNavQuery, setQuickNavQuery] = useState('');
   const sidebarId = useId();
+  const isCompactNav = typeof window !== 'undefined'
+    && typeof window.matchMedia === 'function'
+    && window.matchMedia('(max-width: 1024px)').matches;
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const {
@@ -325,10 +328,10 @@ export default function Layout() {
               type="button"
               className={`mobile-menu-btn ${sidebarHidden ? 'sidebar-reopen-btn' : ''}`}
               onClick={() => {
-                if (window.matchMedia('(max-width: 1024px)').matches) setMobileOpen((v) => !v);
+                if (isCompactNav) setMobileOpen((v) => !v);
                 else setSidebarHidden((v) => !v);
               }}
-              aria-expanded={window.matchMedia('(max-width: 1024px)').matches ? mobileOpen : !sidebarHidden}
+              aria-expanded={isCompactNav ? mobileOpen : !sidebarHidden}
               aria-controls={sidebarId}
               aria-label={sidebarHidden ? 'Show navigation menu' : mobileOpen ? 'Close navigation menu' : 'Hide navigation menu'}
             >

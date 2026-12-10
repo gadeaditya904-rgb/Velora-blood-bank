@@ -10,7 +10,7 @@ export default function ToastContainer() {
     <div className="toast-stack" aria-live="polite">
       {toasts.map((toast) => (
         <div key={toast.id} className={`toast ${toast.type}`}>
-          {toast.type === 'success' && <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: 1 }} />}
+          {toast.type === 'success' && <CheckCircle2 className="toast-success-icon" size={18} style={{ flexShrink: 0, marginTop: 1 }} />}
           {toast.type === 'error' && <AlertCircle size={18} style={{ flexShrink: 0, marginTop: 1 }} />}
           {toast.type === 'info' && <Info size={18} style={{ flexShrink: 0, marginTop: 1 }} />}
           <span style={{ flex: 1 }}>{toast.message}</span>

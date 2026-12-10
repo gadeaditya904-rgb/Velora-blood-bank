@@ -5,6 +5,7 @@ import { bloodBankApi } from '../api/services/bloodBankApi';
 import { useVelora } from '../context/VeloraContext';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
+import AnimatedNumber from '../components/AnimatedNumber';
 import ConfirmDialog from '../components/ConfirmDialog';
 import BloodBadge from '../components/BloodBadge';
 import StatusBadge from '../components/StatusBadge';
@@ -226,7 +227,7 @@ export default function DonorsAppointmentsPage() {
           onClick={() => setTab('donors')}
         >
           <Users size={15} />
-          Donors ({donors.length})
+          Donors (<AnimatedNumber value={donors.length} />)
         </button>
         <button
           type="button"
@@ -234,7 +235,7 @@ export default function DonorsAppointmentsPage() {
           onClick={() => setTab('appointments')}
         >
           <Calendar size={15} />
-          Appointments ({appointments.length})
+          Appointments (<AnimatedNumber value={appointments.length} />)
         </button>
       </div>
 

@@ -1,4 +1,4 @@
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import { Building, Droplets } from 'lucide-react';
 import { BLOOD_GROUPS, COMPONENT_TYPES } from '../config/constants';
 import { bloodBankApi } from '../api/services/bloodBankApi';
@@ -7,6 +7,7 @@ import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
 import ConfirmDialog from '../components/ConfirmDialog';
 import BloodBadge from '../components/BloodBadge';
+import AnimatedNumber from '../components/AnimatedNumber';
 import StatusBadge from '../components/StatusBadge';
 import { ErrorState } from '../components/StateFeedback';
 
@@ -68,6 +69,14 @@ export default function InventoryPage() {
   const filteredStock = bankFilter
     ? stock.filter((s) => String(s.bank_id) === String(bankFilter))
     : stock;
+  const groupTotals = useMemo(() => BLOOD_GROUPS.map((bloodGroup) => ({
+    bloodGroup,
+    units: filteredStock
+      .filter((item) => item.blood_group === bloodGroup)
+      .reduce((sum, item) => sum + Number(item.units_available || 0), 0),
+  })), [filteredStock]);
+  const totalFilteredUnits = groupTotals.reduce((sum, item) => sum + item.units, 0);
+  const maxGroupUnits = Math.max(...groupTotals.map((item) => item.units), 1);
 
   function openNewStock() {
     setStockForm({
@@ -245,6 +254,44 @@ export default function InventoryPage() {
       </div>
 
       {loadError && <ErrorState message={loadError} onRetry={triggerRefresh} />}
+
+      {tab === 'stock' && (
+        <section className="inventory-overview" aria-labelledby="inventory-overview-title">
+          <div className="inventory-overview-heading">
+            <div>
+              <h2 id="inventory-overview-title">Stock at a glance</h2>
+              <p>Units ready by blood group{bankFilter ? ' at the selected bank' : ' across all banks'}.</p>
+            </div>
+            <div className="inventory-overview-total">
+              <span>Total available</span>
+              <strong><AnimatedNumber value={totalFilteredUnits} /> <small>units</small></strong>
+            </div>
+          </div>
+          <div className="inventory-group-grid">
+            {groupTotals.map(({ bloodGroup, units }) => {
+              const low = filteredStock.length > 0 && units <= 20;
+              const fill = Math.round((units / maxGroupUnits) * 100);
+              return (
+                <article key={bloodGroup} className={`inventory-group-card ${low ? 'is-low' : ''}`}>
+                  <div className="inventory-group-card-top">
+                    <BloodBadge group={bloodGroup} />
+                    {low && <span className="inventory-low-indicator"><span /> Low</span>}
+                  </div>
+                  <strong className="inventory-group-units"><AnimatedNumber value={units} /></strong>
+                  <span className="inventory-group-label">units available</span>
+                  <div
+                    className="inventory-group-meter"
+                    role="img"
+                    aria-label={`${bloodGroup} stock level: ${units} units`}
+                  >
+                    <span style={{ width: `${fill}%` }} />
+                  </div>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       {tab === 'stock' ? (
         <DataTable

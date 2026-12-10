@@ -11,6 +11,7 @@ import { bloodBankApi } from '../api/services/bloodBankApi';
 import { useVelora } from '../context/VeloraContext';
 import DataTable from '../components/DataTable';
 import Modal from '../components/Modal';
+import AnimatedNumber from '../components/AnimatedNumber';
 import ConfirmDialog from '../components/ConfirmDialog';
 import BloodBadge from '../components/BloodBadge';
 import StatusBadge from '../components/StatusBadge';
@@ -227,7 +228,7 @@ export default function RequestsTransactionsPage() {
           onClick={() => setTab('requests')}
         >
           <ClipboardList size={15} />
-          Blood Requests ({requests.length})
+          Blood Requests (<AnimatedNumber value={requests.length} />)
         </button>
         <button
           type="button"
@@ -235,7 +236,7 @@ export default function RequestsTransactionsPage() {
           onClick={() => setTab('transactions')}
         >
           <ArrowLeftRight size={15} />
-          Transactions ({transactions.length})
+          Transactions (<AnimatedNumber value={transactions.length} />)
         </button>
       </div>
 

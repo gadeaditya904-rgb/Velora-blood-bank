@@ -23,7 +23,7 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
     renderAtRoute('/');
 
     expect(
-      await screen.findByText(/Every drop tracked\. Every hospital supplied on time\./i)
+      await screen.findByText(/Closer care starts with a single donation\./i)
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Login to Dashboard/i })).toHaveAttribute(
       'href',
@@ -41,7 +41,7 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
     fireEvent.click(screen.getByRole('button', { name: /Sign In & Open Dashboard/i }));
 
     expect(await screen.findByText('Velora Operations Dashboard')).toBeInTheDocument();
-    expect(await screen.findByText('Stored Procedure Explorer')).toBeInTheDocument();
+    expect(await screen.findByText('Component & Blood Group Inventory')).toBeInTheDocument();
     expect(screen.getByLabelText('Sidebar Navigation')).toBeInTheDocument();
   });
 
@@ -62,8 +62,43 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
     for (const [route, heading] of routeChecks) {
       const { unmount } = renderAtRoute(route);
       expect(await screen.findByRole('heading', { name: heading })).toBeInTheDocument();
+      if (route === '/inventory') {
+        expect(await screen.findByRole('heading', { name: 'Stock at a glance' })).toBeInTheDocument();
+      }
       unmount();
     }
+  });
+
+  it('opens and closes the existing donor, inventory, and request forms', async () => {
+    setUseMockApi(true);
+    setStoredUser({ name: 'Dr. Velora Admin', email: 'admin@velora.org', role: 'Coordinator' });
+    const createFlows = [
+      ['/donors', 'Register Donor', 'Register New Donor'],
+      ['/inventory', 'Add Stock Batch', 'Add Blood Stock'],
+      ['/requests', 'New Blood Request', 'Create Blood Request'],
+    ];
+
+    for (const [route, trigger, dialogTitle] of createFlows) {
+      const { unmount } = renderAtRoute(route);
+      fireEvent.click(await screen.findByRole('button', { name: trigger }));
+      expect(await screen.findByRole('heading', { name: dialogTitle })).toBeInTheDocument();
+      fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+      unmount();
+    }
+  });
+
+  it('opens and closes the compact navigation menu', async () => {
+    setUseMockApi(true);
+    setStoredUser({ name: 'Dr. Velora Admin', email: 'admin@velora.org', role: 'Coordinator' });
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true, addListener: vi.fn(), removeListener: vi.fn() })));
+    renderAtRoute('/dashboard');
+
+    const menuButton = await screen.findByRole('button', { name: 'Hide navigation menu' });
+    fireEvent.click(menuButton);
+    expect(menuButton).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByLabelText('Sidebar Navigation')).toHaveClass('mobile-open');
+    fireEvent.click(screen.getByRole('button', { name: 'Close navigation sidebar' }));
+    expect(screen.getByLabelText('Sidebar Navigation')).not.toHaveClass('mobile-open');
   });
 
   it('renders custom 404 NotFoundPage for unknown routes', async () => {

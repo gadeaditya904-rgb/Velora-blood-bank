@@ -16,6 +16,7 @@ import {
 import { BLOOD_GROUPS } from '../config/constants';
 import { bloodBankApi } from '../api/services/bloodBankApi';
 import { useVelora } from '../context/VeloraContext';
+import AnimatedNumber from '../components/AnimatedNumber';
 import BloodBadge from '../components/BloodBadge';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
@@ -150,8 +151,8 @@ export default function DashboardPage() {
         <div className="kpi-card">
           <div>
             <div className="kpi-label">Total Units Available</div>
-            <div className="kpi-value">{totalUnits}</div>
-            <div className="kpi-note">Across {overview.bloodBanks.length} blood banks</div>
+            <div className="kpi-value"><AnimatedNumber value={totalUnits} /></div>
+            <div className="kpi-note">Across <AnimatedNumber value={overview.bloodBanks.length} /> blood banks</div>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}>
             <Droplets size={20} />
@@ -161,7 +162,7 @@ export default function DashboardPage() {
         <div className="kpi-card">
           <div>
             <div className="kpi-label">Registered Donors</div>
-            <div className="kpi-value">{overview.donors.length}</div>
+            <div className="kpi-value"><AnimatedNumber value={overview.donors.length} /></div>
             <div className="kpi-note">Verified age ≥ 18 records</div>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}>
@@ -172,8 +173,8 @@ export default function DashboardPage() {
         <div className="kpi-card">
           <div>
             <div className="kpi-label">High-Priority Pending</div>
-            <div className="kpi-value">{highPending.length}</div>
-            <div className="kpi-note">Of {overview.requests.length} total requests</div>
+            <div className="kpi-value"><AnimatedNumber value={highPending.length} /></div>
+            <div className="kpi-note">Of <AnimatedNumber value={overview.requests.length} /> total requests</div>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}>
             <Siren size={20} />
@@ -183,7 +184,7 @@ export default function DashboardPage() {
         <div className="kpi-card">
           <div>
             <div className="kpi-label">Positive Screening Alerts</div>
-            <div className="kpi-value">{positiveTests.length}</div>
+            <div className="kpi-value"><AnimatedNumber value={positiveTests.length} /></div>
             <div className="kpi-note">Quarantined from release</div>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--crimson-soft)', color: 'var(--crimson-dark)' }}>
@@ -234,7 +235,7 @@ export default function DashboardPage() {
                     <div className="dashboard-stock-track" aria-label={`${bloodGroup}: ${units} units`}>
                       <div className="bar-fill" style={{ width: `${pct}%`, height: '100%', background: isLow ? 'linear-gradient(90deg, #fbbf24, #d97706)' : 'linear-gradient(90deg, #ef4444, #b91c1c)', borderRadius: 999 }} />
                     </div>
-                    <span className="mono dashboard-stock-quantity">{units} u</span>
+                      <span className="mono dashboard-stock-quantity"><AnimatedNumber value={units} /> u</span>
                     {isLow && <span className="low-stock-tag">LOW</span>}
                   </div>
                 );

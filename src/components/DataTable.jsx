@@ -120,7 +120,7 @@ export default function DataTable({
               </tr>
             ) : (
               filtered.map((row) => (
-                <tr key={row[rowKey]}>
+                <tr className="data-table-row" key={row[rowKey]}>
                   {columns.map((col) => (
                     <td key={col.key} data-label={col.label}>
                       {col.render ? col.render(row) : row[col.key] ?? '—'}

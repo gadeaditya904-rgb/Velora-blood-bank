@@ -3,9 +3,10 @@ import { AlertCircle, Database, Inbox, Loader2, RefreshCw } from 'lucide-react';
 
 export function LoadingState({ label = 'Loading records...' }) {
   return (
-    <div className="card state-box" role="status" aria-live="polite">
+    <div className="card state-box loading-state" role="status" aria-live="polite">
       <Loader2 size={24} className="spin" style={{ color: 'var(--crimson)' }} aria-hidden="true" />
       <p style={{ margin: 0, fontWeight: 600, color: 'var(--text-muted)' }}>{label}</p>
+      <span className="loading-skeleton" aria-hidden="true" />
     </div>
   );
 }

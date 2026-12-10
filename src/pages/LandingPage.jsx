@@ -5,6 +5,7 @@ import {
   Building2,
   CalendarPlus,
   CheckCircle2,
+  CircleDot,
   Droplets,
   FlaskConical,
   HeartHandshake,
@@ -30,6 +31,7 @@ export default function LandingPage() {
   const [submitting, setSubmitting] = useState(false);
   const [bankSearch, setBankSearch] = useState('');
   const [selectedComponent, setSelectedComponent] = useState(COMPONENT_TYPES[0]);
+  const [componentModelPaused, setComponentModelPaused] = useState(false);
 
   const [apptForm, setApptForm] = useState({
     donor_id: '1',
@@ -80,7 +82,6 @@ export default function LandingPage() {
     () => Object.values(selectedComponentLevels).reduce((sum, units) => sum + units, 0),
     [selectedComponentLevels]
   );
-  const componentFill = Math.min(100, Math.round((selectedComponentTotal / Math.max(totalUnits, 1)) * 100));
   const componentScale = Math.max(...Object.values(selectedComponentLevels), 1);
 
   const pendingRequests = useMemo(
@@ -459,7 +460,7 @@ export default function LandingPage() {
               >
                 {component === 'Whole Blood' ? <Droplets size={16} aria-hidden="true" /> : null}
                 {component === 'Plasma' ? <FlaskConical size={16} aria-hidden="true" /> : null}
-                {component === 'Platelets' ? <HeartHandshake size={16} aria-hidden="true" /> : null}
+                {component === 'Platelets' ? <CircleDot size={16} aria-hidden="true" /> : null}
                 {component}
               </button>
             ))}
@@ -484,36 +485,39 @@ export default function LandingPage() {
           </Link>
         </div>
         <div className="component-explorer-visual">
-          <span className="component-visual-label">{selectedComponent}</span>
-          <svg className="component-bag-illustration" viewBox="0 0 250 270" aria-hidden="true" focusable="false">
-            <defs>
-              <clipPath id="component-bag-clip">
-                <path d="M61 35h128c8 0 14 6 14 14v125c0 10-5 19-14 24l-57 35c-7 4-15 4-22 0l-57-35c-9-5-14-14-14-24V49c0-8 6-14 14-14Z" />
-              </clipPath>
-              <linearGradient id="component-bag-fluid" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#e1443e" />
-                <stop offset="1" stopColor="#941f27" />
-              </linearGradient>
-            </defs>
-            <path d="M119 36V20H96V8" fill="none" stroke="#d3e1eb" strokeLinecap="round" strokeLinejoin="round" strokeWidth="8" />
-            <path d="M61 35h128c8 0 14 6 14 14v125c0 10-5 19-14 24l-57 35c-7 4-15 4-22 0l-57-35c-9-5-14-14-14-24V49c0-8 6-14 14-14Z" fill="#fff" stroke="#b8c8d7" strokeWidth="5" />
-            <g clipPath="url(#component-bag-clip)">
-              <rect className="component-bag-fluid" x="48" y={220 - componentFill * 1.7} width="154" height={componentFill * 1.7} fill="url(#component-bag-fluid)" />
-              {componentFill > 0 && (
-                <path className="component-bag-wave" d={`M48 ${220 - componentFill * 1.7}q20 -7 38 0t38 0 38 0 38 0`} fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="3" />
-              )}
-            </g>
-            <path d="M73 73h104v62H73z" fill="#fff" fillOpacity=".9" stroke="#dce5ed" strokeWidth="2" />
-            <path d="M88 91h38m-38 13h69m-69 13h53" stroke="#73869a" strokeLinecap="round" strokeWidth="4" />
-            <circle cx="157" cy="94" r="9" fill="#0f766e" />
-            <path d="M125 232v17m0 0h28" fill="none" stroke="#b8c8d7" strokeLinecap="round" strokeWidth="7" />
-          </svg>
+          <div className="component-visual-heading">
+            <span className="component-visual-label">{selectedComponent} · 3D model</span>
+            <button
+              type="button"
+              className="component-model-toggle"
+              aria-pressed={componentModelPaused}
+              onClick={() => setComponentModelPaused((paused) => !paused)}
+            >
+              {componentModelPaused ? 'Resume rotation' : 'Pause rotation'}
+            </button>
+          </div>
+          <div
+            className={`component-model-scene component-model-${selectedComponent.toLowerCase().replaceAll(' ', '-')} ${componentModelPaused ? 'paused' : ''}`}
+            role="img"
+            aria-label={`Animated 3D illustration for ${selectedComponent}`}
+          >
+            {selectedComponent === 'Whole Blood' && (
+              <div className="component-model-red-cell"><span /></div>
+            )}
+            {selectedComponent === 'Plasma' && (
+              <div className="component-model-plasma"><span /></div>
+            )}
+            {selectedComponent === 'Platelets' && (
+              <div className="component-model-platelets">
+                <span /><span /><span /><span /><span /><span />
+              </div>
+            )}
+          </div>
           <div className="component-visual-total">
             <strong><AnimatedNumber value={selectedComponentTotal} /></strong>
             <span>units available in this component</span>
           </div>
-          <span className="component-visual-orbit component-visual-orbit-one" aria-hidden="true" />
-          <span className="component-visual-orbit component-visual-orbit-two" aria-hidden="true" />
+          <span className="component-visual-caption">Animated blood component · rotate at your pace</span>
         </div>
       </section>
 

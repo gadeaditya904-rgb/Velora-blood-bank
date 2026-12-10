@@ -204,8 +204,7 @@ export default function Layout() {
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Users size={15} style={{ color: 'var(--crimson)' }} aria-hidden="true" />
               <span>
-                <strong>Velora</strong> — Blood Bank Management System (12 SQL Tables · 4 Stored
-                Procedures)
+                <strong>Velora</strong> — Blood Bank Management System
               </span>
             </div>
           </div>

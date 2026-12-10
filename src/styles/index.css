@@ -2562,6 +2562,37 @@ select option {
 
 
 /* Public blood bank finder */
+.network-snapshot { display: none; }
+.donation-spotlight {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(280px, .86fr);
+  align-items: center;
+  gap: clamp(1.5rem, 4vw, 3.5rem);
+  margin: 0 0 1.75rem;
+  padding: clamp(1.35rem, 3vw, 2.5rem);
+  overflow: hidden;
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 22px;
+  background: radial-gradient(ellipse at 12% 100%, rgba(240,68,98,.17), transparent 46%), linear-gradient(125deg, #17131b, #21151d 65%, #18131d);
+  box-shadow: 0 22px 52px rgba(0,0,0,.2);
+  animation: networkCardEnter .5s cubic-bezier(.2,.7,.25,1) both;
+}
+.donation-spotlight-copy { position: relative; z-index: 1; max-width: 620px; }
+.donation-spotlight-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: #ffabb9; font-size: .76rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
+.donation-spotlight-copy h2 { max-width: 12ch; margin: .85rem 0 .7rem; font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.04; letter-spacing: -.045em; }
+.donation-spotlight-copy p { max-width: 49ch; margin: 0; color: var(--text-muted); font-size: .94rem; line-height: 1.7; }
+.donation-spotlight-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.35rem; }
+.donation-spotlight-actions .btn { min-height: 44px; }
+.donation-spotlight-visual { position: relative; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 17px; box-shadow: 0 16px 36px rgba(0,0,0,.28); }
+.donation-spotlight-visual::after { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(9,7,11,.78), transparent 48%); content: ''; pointer-events: none; }
+.donation-spotlight-visual img { display: block; width: 100%; height: clamp(220px, 25vw, 330px); object-fit: cover; object-position: center 45%; transition: transform .55s cubic-bezier(.2,.7,.25,1); }
+.donation-spotlight:hover .donation-spotlight-visual img { transform: scale(1.035); }
+.donation-spotlight-caption { position: absolute; z-index: 1; right: 1rem; bottom: 1rem; left: 1rem; display: flex; align-items: center; gap: .55rem; color: #fff; font-size: .82rem; font-weight: 650; }
+.spotlight-pulse { width: 8px; height: 8px; border-radius: 50%; background: #ff687e; box-shadow: 0 0 0 5px rgba(255,104,126,.18); animation: pulseRing 1.8s ease-out infinite; }
+@media (max-width: 760px) { .donation-spotlight { grid-template-columns: 1fr; gap: 1.25rem; } .donation-spotlight-copy h2 { max-width: 18ch; } .donation-spotlight-visual img { height: clamp(200px, 52vw, 290px); } }
+@media (max-width: 440px) { .donation-spotlight { padding: 1.15rem; border-radius: 16px; } .donation-spotlight-actions { display: grid; } .donation-spotlight-actions .btn { justify-content: center; } }
+@media (prefers-reduced-motion: reduce) { .donation-spotlight, .spotlight-pulse { animation: none; } .donation-spotlight-visual img { transition: none; } }
 .network-snapshot { align-items: stretch; gap: 1.35rem; }
 .network-card {
   min-width: 0;

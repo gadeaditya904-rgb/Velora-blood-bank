@@ -403,6 +403,26 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="donation-spotlight" aria-labelledby="donation-spotlight-title">
+        <div className="donation-spotlight-copy">
+          <span className="donation-spotlight-eyebrow"><HeartHandshake size={15} /> A little time can save a life</span>
+          <h2 id="donation-spotlight-title">Be someone’s reason to hope.</h2>
+          <p>Book a donation appointment or submit a blood request. Velora helps connect donors, hospitals, and blood banks.</p>
+          <div className="donation-spotlight-actions">
+            <button type="button" className="btn btn-primary" onClick={() => setApptOpen(true)}>
+              <CalendarPlus size={16} /> Book an Appointment
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => setReqOpen(true)}>
+              Request Blood <ArrowRight size={16} />
+            </button>
+          </div>
+        </div>
+        <div className="donation-spotlight-visual">
+          <img src="/blood-donation.jpg" alt="A blood donation helping someone in need" loading="lazy" />
+          <div className="donation-spotlight-caption"><span className="spotlight-pulse" /> Every donation makes a difference</div>
+        </div>
+      </section>
+
       {/* Active Network Snapshot */}
       <section className="two-col network-snapshot">
         <div className="card network-card network-card-banks">

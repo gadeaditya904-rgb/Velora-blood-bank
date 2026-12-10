@@ -2455,7 +2455,7 @@ h1, h2, h3 {
 /* Velora healthcare workspace theme */
 :root {
   color-scheme: light;
-  --bg: #f8fafc;
+  --bg: #eef2f6;
   --surface: #ffffff;
   --surface-subtle: #f1f5f9;
   --border: #e2e8f0;
@@ -2487,7 +2487,7 @@ body {
   background-image:
     radial-gradient(circle at 1px 1px, rgba(23, 43, 77, 0.045) 1px, transparent 1.35px),
     radial-gradient(ellipse at 50% -14%, rgba(224, 242, 254, 0.62), transparent 58%),
-    radial-gradient(circle at 39% 18%, rgba(198, 40, 40, 0.08), transparent 1.2%),
+    radial-gradient(circle at 39% 18%, rgba(15, 118, 110, 0.055), transparent 1.4%),
     radial-gradient(circle at 72% 82%, rgba(2, 132, 199, 0.045), transparent 21%);
   background-size: 34px 34px, auto, auto, auto;
   background-attachment: fixed;

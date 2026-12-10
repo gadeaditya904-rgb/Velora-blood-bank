@@ -2700,8 +2700,8 @@ select option { color-scheme: light; }
 }
 .donation-spotlight-copy { position: relative; z-index: 1; max-width: 620px; }
 .donation-spotlight-eyebrow { display: inline-flex; align-items: center; gap: .45rem; color: #8bd6cc; font-size: .76rem; font-weight: 700; letter-spacing: .07em; text-transform: uppercase; }
-.donation-spotlight-copy h2 { max-width: 12ch; margin: .85rem 0 .7rem; font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.04; letter-spacing: -.045em; }
-.donation-spotlight-copy p { max-width: 49ch; margin: 0; color: var(--text-muted); font-size: .94rem; line-height: 1.7; }
+.donation-spotlight-copy h2 { max-width: 12ch; margin: .85rem 0 .7rem; color: #f8fafc; font-size: clamp(1.8rem, 3.4vw, 3rem); line-height: 1.04; letter-spacing: -.045em; }
+.donation-spotlight-copy p { max-width: 49ch; margin: 0; color: #cbd5e1; font-size: .94rem; line-height: 1.7; }
 .donation-spotlight-actions { display: flex; flex-wrap: wrap; gap: .7rem; margin-top: 1.35rem; }
 .donation-spotlight-actions .btn { min-height: 44px; }
 .donation-spotlight-visual { position: relative; min-width: 0; overflow: hidden; border: 1px solid rgba(255,255,255,.16); border-radius: 17px; box-shadow: 0 16px 36px rgba(0,0,0,.28); }

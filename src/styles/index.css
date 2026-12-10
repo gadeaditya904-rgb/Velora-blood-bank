@@ -2656,6 +2656,7 @@ select option { color-scheme: light; }
 }
 .hero-title {
   max-width: 14ch;
+  color: #fff7f8;
   font-size: clamp(2.6rem, 5.4vw, 4.5rem);
   line-height: 1.02;
   letter-spacing: -.055em;

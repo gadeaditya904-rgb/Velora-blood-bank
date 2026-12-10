@@ -108,7 +108,7 @@ export default function LoginPage() {
                   <HeartPulse size={15} className="heartbeat-icon" />
                   Network Pulse · Active
                 </span>
-                <span className="mono" style={{ fontSize: '0.72rem', color: '#fca5a5' }}>
+                <span className="mono" style={{ fontSize: '0.72rem', color: '#8bd6cc' }}>
                   99.9% Traceability
                 </span>
               </div>

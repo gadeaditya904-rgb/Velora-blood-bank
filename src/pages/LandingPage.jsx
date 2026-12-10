@@ -14,7 +14,7 @@ import {
   Siren,
   Zap,
 } from 'lucide-react';
-import { APPOINTMENT_PURPOSES, BLOOD_GROUPS } from '../config/constants';
+import { APPOINTMENT_PURPOSES, BLOOD_GROUPS, COMPONENT_TYPES } from '../config/constants';
 import { useVelora } from '../context/VeloraContext';
 import { bloodBankApi } from '../api/services/bloodBankApi';
 import Modal from '../components/Modal';
@@ -29,6 +29,7 @@ export default function LandingPage() {
   const [reqOpen, setReqOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [bankSearch, setBankSearch] = useState('');
+  const [selectedComponent, setSelectedComponent] = useState(COMPONENT_TYPES[0]);
 
   const [apptForm, setApptForm] = useState({
     donor_id: '1',
@@ -63,6 +64,24 @@ export default function LandingPage() {
     () => Object.values(stockByGroup).reduce((sum, n) => sum + n, 0),
     [stockByGroup]
   );
+
+  const selectedComponentLevels = useMemo(() => {
+    const levels = Object.fromEntries(BLOOD_GROUPS.map((group) => [group, 0]));
+    for (const item of overview.bloodStock) {
+      const component = item.component_type || COMPONENT_TYPES[0];
+      if (component === selectedComponent && levels[item.blood_group] !== undefined) {
+        levels[item.blood_group] += Number(item.units_available || 0);
+      }
+    }
+    return levels;
+  }, [overview.bloodStock, selectedComponent]);
+
+  const selectedComponentTotal = useMemo(
+    () => Object.values(selectedComponentLevels).reduce((sum, units) => sum + units, 0),
+    [selectedComponentLevels]
+  );
+  const componentFill = Math.min(100, Math.round((selectedComponentTotal / Math.max(totalUnits, 1)) * 100));
+  const componentScale = Math.max(...Object.values(selectedComponentLevels), 1);
 
   const pendingRequests = useMemo(
     () => overview.requests.filter((r) => r.request_status === 'Pending').length,
@@ -242,8 +261,8 @@ export default function LandingPage() {
               <svg className="hero-drop-illustration" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
                 <defs>
                   <linearGradient id="velora-drop-body" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#ff8796" />
-                    <stop offset=".48" stopColor="#e52f4c" />
+                    <stop offset="0" stopColor="#f15a4a" />
+                    <stop offset=".48" stopColor="#c62828" />
                     <stop offset="1" stopColor="#8f1525" />
                   </linearGradient>
                   <radialGradient id="velora-drop-gloss" cx=".28" cy=".22" r=".75">
@@ -271,7 +290,7 @@ export default function LandingPage() {
               <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
                 Live Network Blood Stock
               </span>
-              <span className="mono" style={{ fontSize: '0.72rem', color: '#fca5a5' }}>
+              <span className="mono" style={{ fontSize: '0.72rem', color: '#8bd6cc' }}>
                 LIVE AVAILABILITY
               </span>
             </div>
@@ -302,7 +321,7 @@ export default function LandingPage() {
               }}
             >
               <span>Whole Blood · Plasma · Platelets</span>
-              <Link to="/inventory" style={{ color: '#fca5a5', fontWeight: 600 }}>
+              <Link to="/inventory" style={{ color: '#8bd6cc', fontWeight: 600 }}>
                 Inspect Stock →
               </Link>
             </div>
@@ -418,6 +437,83 @@ export default function LandingPage() {
           >
             Configure API Endpoints →
           </Link>
+        </div>
+      </section>
+
+      <section className="component-explorer" aria-labelledby="component-explorer-title">
+        <div className="component-explorer-main">
+          <span className="component-explorer-kicker">Live inventory explorer</span>
+          <h2 id="component-explorer-title">Explore stock by blood component</h2>
+          <p className="component-explorer-description">
+            Switch between the components tracked by Velora and see the available units for each
+            blood group.
+          </p>
+          <div className="component-selector" role="group" aria-label="Select a blood component">
+            {COMPONENT_TYPES.map((component) => (
+              <button
+                key={component}
+                type="button"
+                className={`component-selector-button ${selectedComponent === component ? 'active' : ''}`}
+                aria-pressed={selectedComponent === component}
+                onClick={() => setSelectedComponent(component)}
+              >
+                {component === 'Whole Blood' ? <Droplets size={16} aria-hidden="true" /> : null}
+                {component === 'Plasma' ? <FlaskConical size={16} aria-hidden="true" /> : null}
+                {component === 'Platelets' ? <HeartHandshake size={16} aria-hidden="true" /> : null}
+                {component}
+              </button>
+            ))}
+          </div>
+          <div className="component-group-grid">
+            {BLOOD_GROUPS.map((group) => {
+              const units = selectedComponentLevels[group];
+              const fill = Math.round((units / componentScale) * 100);
+              return (
+                <div className="component-group-row" key={group}>
+                  <BloodBadge group={group} />
+                  <div className="component-group-track" aria-hidden="true">
+                    <span style={{ width: `${fill}%` }} />
+                  </div>
+                  <strong className="component-group-units">{units} <span>units</span></strong>
+                </div>
+              );
+            })}
+          </div>
+          <Link to="/inventory" className="component-explorer-link">
+            Open full inventory <ArrowRight size={15} aria-hidden="true" />
+          </Link>
+        </div>
+        <div className="component-explorer-visual">
+          <span className="component-visual-label">{selectedComponent}</span>
+          <svg className="component-bag-illustration" viewBox="0 0 250 270" aria-hidden="true" focusable="false">
+            <defs>
+              <clipPath id="component-bag-clip">
+                <path d="M61 35h128c8 0 14 6 14 14v125c0 10-5 19-14 24l-57 35c-7 4-15 4-22 0l-57-35c-9-5-14-14-14-24V49c0-8 6-14 14-14Z" />
+              </clipPath>
+              <linearGradient id="component-bag-fluid" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#e1443e" />
+                <stop offset="1" stopColor="#941f27" />
+              </linearGradient>
+            </defs>
+            <path d="M119 36V20H96V8" fill="none" stroke="#d3e1eb" strokeLinecap="round" strokeLinejoin="round" strokeWidth="8" />
+            <path d="M61 35h128c8 0 14 6 14 14v125c0 10-5 19-14 24l-57 35c-7 4-15 4-22 0l-57-35c-9-5-14-14-14-24V49c0-8 6-14 14-14Z" fill="#fff" stroke="#b8c8d7" strokeWidth="5" />
+            <g clipPath="url(#component-bag-clip)">
+              <rect className="component-bag-fluid" x="48" y={220 - componentFill * 1.7} width="154" height={componentFill * 1.7} fill="url(#component-bag-fluid)" />
+              {componentFill > 0 && (
+                <path className="component-bag-wave" d={`M48 ${220 - componentFill * 1.7}q20 -7 38 0t38 0 38 0 38 0`} fill="none" stroke="#fff" strokeOpacity=".8" strokeWidth="3" />
+              )}
+            </g>
+            <path d="M73 73h104v62H73z" fill="#fff" fillOpacity=".9" stroke="#dce5ed" strokeWidth="2" />
+            <path d="M88 91h38m-38 13h69m-69 13h53" stroke="#73869a" strokeLinecap="round" strokeWidth="4" />
+            <circle cx="157" cy="94" r="9" fill="#0f766e" />
+            <path d="M125 232v17m0 0h28" fill="none" stroke="#b8c8d7" strokeLinecap="round" strokeWidth="7" />
+          </svg>
+          <div className="component-visual-total">
+            <strong><AnimatedNumber value={selectedComponentTotal} /></strong>
+            <span>units available in this component</span>
+          </div>
+          <span className="component-visual-orbit component-visual-orbit-one" aria-hidden="true" />
+          <span className="component-visual-orbit component-visual-orbit-two" aria-hidden="true" />
         </div>
       </section>
 

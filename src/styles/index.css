@@ -2562,7 +2562,71 @@ select option {
 
 
 /* Public blood bank finder */
-.public-bank-actions { display: flex; align-items: center; justify-content: flex-end; gap: .55rem; }
+.network-snapshot { align-items: stretch; gap: 1.35rem; }
+.network-card {
+  min-width: 0;
+  overflow: hidden;
+  border-color: rgba(255,255,255,.1);
+  border-radius: 18px;
+  background: linear-gradient(155deg, var(--surface) 0%, rgba(17,14,21,.97) 100%);
+}
+.network-card-header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+  justify-content: stretch;
+  gap: .9rem;
+  padding: 1.25rem 1.35rem;
+}
+.network-card-heading { display: flex; align-items: flex-start; gap: .75rem; }
+.network-card-heading > svg { flex: 0 0 auto; margin-top: .15rem; }
+.network-card-heading h3 { margin: 0; font-size: 1.12rem; font-weight: 700; letter-spacing: -.02em; }
+.network-card-heading p { margin: .22rem 0 0; color: var(--text-soft); font-size: .78rem; }
+.network-card-body { display: grid; align-content: start; gap: .65rem; padding: 1.1rem 1.25rem 1.25rem; }
+.network-list-item {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-width: 0;
+  padding: .85rem .9rem;
+  border: 1px solid var(--border);
+  border-radius: 13px;
+  background: color-mix(in srgb, var(--bg) 76%, transparent);
+  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+  animation: networkItemEnter .38s cubic-bezier(.2,.7,.25,1) both;
+  animation-delay: calc(var(--item-index, 0) * 55ms);
+}
+.network-list-item:hover { transform: translateY(-2px); border-color: rgba(240,68,98,.32); background: var(--surface-subtle); }
+.network-item-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: 0 0 auto;
+  border-radius: 11px;
+  background: var(--crimson-soft);
+  color: var(--crimson);
+}
+.network-item-copy { flex: 1 1 auto; min-width: 0; }
+.network-item-title { overflow: hidden; color: var(--text); font-size: .88rem; font-weight: 650; text-overflow: ellipsis; white-space: nowrap; }
+.network-item-detail { margin-top: .2rem; overflow: hidden; color: var(--text-soft); font-size: .75rem; text-overflow: ellipsis; white-space: nowrap; }
+.bank-list-item .public-bank-phone { padding: .42rem .55rem; border-radius: 8px; background: var(--surface-subtle); }
+.request-list-main { display: flex; align-items: center; gap: .75rem; flex: 1 1 auto; min-width: 0; }
+.request-list-main .blood-badge { flex: 0 0 auto; }
+.request-list-item .status-badge { flex: 0 0 auto; }
+.network-card .empty-state { min-height: 175px; }
+.public-bank-actions .public-bank-search-wrap { flex: 1 1 220px; max-width: 360px; }
+.network-card-requests .network-card-header > .btn { justify-self: start; }
+.network-card-banks,
+.network-card-requests { animation: networkCardEnter .48s cubic-bezier(.2,.7,.25,1) both; }
+.network-card-requests { animation-delay: 80ms; }
+.network-card-banks .card-header,
+.network-card-requests .card-header { min-height: 126px; }
+.network-card-banks .network-card-heading,
+.network-card-requests .network-card-heading { align-self: start; }
+@keyframes networkCardEnter { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes networkItemEnter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
+.public-bank-actions { display: flex; align-items: center; justify-content: flex-start; gap: .55rem; width: 100%; }
 .public-bank-search-wrap { display: flex; align-items: center; gap: .4rem; padding: 0 .65rem; min-width: 0; border: 1px solid var(--border); border-radius: 9px; color: var(--text-soft); background: var(--bg); }
 .public-bank-search-wrap:focus-within { border-color: var(--crimson); box-shadow: 0 0 0 3px var(--crimson-soft); }
 .public-bank-search { width: 150px; min-width: 0; padding: .5rem 0; border: 0; outline: 0; background: transparent; color: var(--text); font: 500 .78rem var(--font-sans); }
@@ -2570,7 +2634,26 @@ select option {
 .public-bank-phone { color: var(--text-muted); font: 600 .78rem var(--font-mono); text-decoration: none; white-space: nowrap; }
 .public-bank-phone:hover { color: var(--crimson-deep); text-decoration: underline; text-underline-offset: 3px; }
 @media (max-width: 760px) {
-  .public-bank-actions { width: 100%; justify-content: stretch; }
+  .network-card-banks .card-header,
+  .network-card-requests .card-header { min-height: 0; }
+  .public-bank-actions { width: 100%; justify-content: flex-start; }
   .public-bank-search-wrap { flex: 1; }
   .public-bank-search { width: 100%; }
+  .network-list-item { align-items: flex-start; flex-wrap: wrap; }
+  .bank-list-item .public-bank-phone { margin-left: 46px; }
+  .request-list-item .status-badge { margin-left: 46px; }
+}
+@media (max-width: 440px) {
+  .network-card-header { padding: 1rem; }
+  .network-card-body { padding: .85rem; }
+  .public-bank-actions { flex-wrap: wrap; }
+  .public-bank-actions .public-bank-search-wrap { flex-basis: 100%; max-width: none; }
+  .network-card-requests .network-card-header > .btn { width: 100%; justify-content: center; }
+  .network-item-title { white-space: normal; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .network-card-banks,
+  .network-card-requests,
+  .network-list-item { animation: none; }
+  .network-list-item { transition: none; }
 }

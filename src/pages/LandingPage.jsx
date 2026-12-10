@@ -404,14 +404,15 @@ export default function LandingPage() {
       </section>
 
       {/* Active Network Snapshot */}
-      <section className="two-col">
-        <div className="card">
-          <div className="card-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+      <section className="two-col network-snapshot">
+        <div className="card network-card network-card-banks">
+          <div className="card-header network-card-header">
+            <div className="network-card-heading">
               <Droplets size={18} style={{ color: 'var(--crimson)' }} />
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
-                Certified Blood Banks
-              </h3>
+              <div>
+                <h3>Certified Blood Banks</h3>
+                <p>Verified partner locations near you</p>
+              </div>
             </div>
             <div className="public-bank-actions">
               <label className="public-bank-search-wrap">
@@ -430,7 +431,7 @@ export default function LandingPage() {
               </Link>
             </div>
           </div>
-          <div className="card-body" style={{ display: 'grid', gap: '0.65rem' }}>
+          <div className="card-body network-card-body">
             {overview.loading ? (
               <LoadingState label="Loading blood banks..." />
             ) : overview.error ? (
@@ -446,24 +447,16 @@ export default function LandingPage() {
                 description={`No banks match: ${bankSearch}. Try another city or bank name.`}
               />
             ) : (
-              filteredBanks.slice(0, 5).map((bank) => (
+              filteredBanks.slice(0, 5).map((bank, index) => (
                 <div
                   key={bank.bank_id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.65rem 0.85rem',
-                    borderRadius: '10px',
-                    background: 'var(--bg)',
-                    border: '1px solid var(--border)',
-                    gap: '0.5rem',
-                    flexWrap: 'wrap',
-                  }}
+                  className="network-list-item bank-list-item"
+                  style={{ '--item-index': index }}
                 >
-                  <div>
-                    <div style={{ fontWeight: 600, fontSize: '0.9rem' }}>{bank.bank_name}</div>
-                    <div style={{ fontSize: '0.78rem', color: 'var(--text-soft)' }}>
+                  <span className="network-item-mark" aria-hidden="true"><Droplets size={16} /></span>
+                  <div className="network-item-copy">
+                    <div className="network-item-title">{bank.bank_name}</div>
+                    <div className="network-item-detail">
                       {bank.address}, {bank.city}, {bank.state}
                     </div>
                   </div>
@@ -476,19 +469,20 @@ export default function LandingPage() {
           </div>
         </div>
 
-        <div className="card">
-          <div className="card-header">
-            <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+        <div className="card network-card network-card-requests">
+          <div className="card-header network-card-header">
+            <div className="network-card-heading">
               <Building2 size={18} style={{ color: 'var(--sky)' }} />
-              <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
-                Recent Blood Requests
-              </h3>
+              <div>
+                <h3>Recent Blood Requests</h3>
+                <p>Latest activity across the network</p>
+              </div>
             </div>
             <Link to="/requests" className="btn btn-secondary btn-sm">
               Manage Queue
             </Link>
           </div>
-          <div className="card-body" style={{ display: 'grid', gap: '0.65rem' }}>
+          <div className="card-body network-card-body">
             {overview.loading ? (
               <LoadingState label="Loading blood requests..." />
             ) : overview.error ? (
@@ -499,28 +493,19 @@ export default function LandingPage() {
                 description="Submit a new blood request above or manage the queue on the Requests page."
               />
             ) : (
-              overview.requests.slice(0, 5).map((req) => (
+              overview.requests.slice(0, 5).map((req, index) => (
                 <div
                   key={req.request_id}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    padding: '0.65rem 0.85rem',
-                    borderRadius: '10px',
-                    background: 'var(--bg)',
-                    border: '1px solid var(--border)',
-                    gap: '0.75rem',
-                    flexWrap: 'wrap',
-                  }}
+                  className="network-list-item request-list-item"
+                  style={{ '--item-index': index }}
                 >
-                  <div style={{ display: 'flex', alignItems: 'center', gap: '0.65rem' }}>
+                  <div className="request-list-main">
                     <BloodBadge group={req.blood_group} />
-                    <div>
-                      <div style={{ fontWeight: 600, fontSize: '0.88rem' }}>
+                    <div className="network-item-copy">
+                      <div className="network-item-title">
                         Request #{req.request_id} · Hospital #{req.hospital_id}
                       </div>
-                      <div style={{ fontSize: '0.76rem', color: 'var(--text-soft)' }}>
+                      <div className="network-item-detail">
                         Recipient #{req.recipient_id} · {req.request_date}
                       </div>
                     </div>

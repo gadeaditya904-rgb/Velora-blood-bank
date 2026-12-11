@@ -103,6 +103,17 @@ export default function LandingPage() {
     [selectedComponentLevels]
   );
   const componentScale = Math.max(...Object.values(selectedComponentLevels), 1);
+  const recordMotionProps = (index = 0) => ({
+    initial: reduceMotion || !supportsViewportMotion ? false : { opacity: 0, y: 14 },
+    animate: reduceMotion || !supportsViewportMotion ? { opacity: 1, y: 0 } : undefined,
+    whileInView: reduceMotion || !supportsViewportMotion ? undefined : { opacity: 1, y: 0 },
+    viewport: { once: true, amount: 0.16 },
+    transition: {
+      duration: reduceMotion ? 0.01 : 0.42,
+      delay: reduceMotion ? 0 : Math.min(index, 8) * 0.055,
+      ease: [0.22, 1, 0.36, 1],
+    },
+  });
 
   const selectedGroupBanks = useMemo(() => {
     if (!selectedBloodGroup) return [];
@@ -340,7 +351,7 @@ export default function LandingPage() {
 
         {overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : null}
         <motion.div className="availability-grid" variants={staggerContainerVariants}>
-          {BLOOD_GROUPS.map((group) => {
+          {BLOOD_GROUPS.map((group, index) => {
             const units = stockByGroup[group];
             const maximum = Math.max(...Object.values(stockByGroup), 1);
             const status = overview.loading ? 'Updating' : overview.error ? 'Data unavailable' : units === 0 ? 'Unavailable' : units <= 5 ? 'Critical' : units < 20 ? 'Low stock' : 'Available';
@@ -349,6 +360,7 @@ export default function LandingPage() {
               <motion.button
                 type="button"
                 key={group}
+                {...recordMotionProps(index)}
                 className={`availability-card status-${statusKey} ${selectedBloodGroup === group ? 'is-selected' : ''}`}
                 variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
                 whileHover={reduceMotion ? undefined : { y: -3 }}
@@ -414,7 +426,7 @@ export default function LandingPage() {
           ].map((step, index) => {
             const StepIcon = step.icon;
             return (
-              <motion.article className="process-step" key={step.title} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3 }}>
+              <motion.article className="process-step" key={step.title} {...recordMotionProps(index)} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3 }}>
                 <div className="process-step-art"><span className="process-step-number">{String(index + 1).padStart(2, '0')}</span><span className="process-step-icon"><StepIcon size={22} /></span></div>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
@@ -438,6 +450,7 @@ export default function LandingPage() {
       >
         <motion.div
           className="feature-card"
+          {...recordMotionProps(0)}
           variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
           whileHover={reduceMotion ? undefined : { y: -2 }}
         >
@@ -470,6 +483,7 @@ export default function LandingPage() {
 
         <motion.div
           className="feature-card"
+          {...recordMotionProps(1)}
           variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
           whileHover={reduceMotion ? undefined : { y: -2 }}
         >
@@ -501,6 +515,7 @@ export default function LandingPage() {
         </motion.div>
         <motion.div
           className="feature-card"
+          {...recordMotionProps(2)}
           variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
           whileHover={reduceMotion ? undefined : { y: -2 }}
         >
@@ -511,6 +526,7 @@ export default function LandingPage() {
         </motion.div>
         <motion.div
           className="feature-card"
+          {...recordMotionProps(3)}
           variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
           whileHover={reduceMotion ? undefined : { y: -2 }}
         >
@@ -521,6 +537,7 @@ export default function LandingPage() {
         </motion.div>
         <motion.div
           className="feature-card"
+          {...recordMotionProps(4)}
           variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
           whileHover={reduceMotion ? undefined : { y: -2 }}
         >
@@ -531,6 +548,7 @@ export default function LandingPage() {
         </motion.div>
         <motion.div
           className="feature-card"
+          {...recordMotionProps(5)}
           variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
           whileHover={reduceMotion ? undefined : { y: -2 }}
         >
@@ -580,11 +598,11 @@ export default function LandingPage() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: reduceMotion ? 0.01 : 0.22, ease: [0.22, 1, 0.36, 1] }}
           >
-            {BLOOD_GROUPS.map((group) => {
+            {BLOOD_GROUPS.map((group, index) => {
               const units = selectedComponentLevels[group];
               const fill = Math.round((units / componentScale) * 100);
               return (
-                <div className="component-group-row" key={group}>
+                <motion.div className="component-group-row" key={group} {...recordMotionProps(index)} whileHover={reduceMotion ? undefined : { x: 3 }}>
                   <BloodBadge group={group} />
                   <div className="component-group-track" aria-hidden="true">
                     <motion.span
@@ -594,7 +612,7 @@ export default function LandingPage() {
                     />
                   </div>
                   <strong className="component-group-units">{units} <span>units</span></strong>
-                </div>
+                </motion.div>
               );
             })}
           </motion.div>
@@ -732,7 +750,7 @@ export default function LandingPage() {
               const units = records.reduce((sum, item) => sum + Number(item.units_available || 0), 0);
               const groups = [...new Set(records.filter((item) => Number(item.units_available || 0) > 0).map((item) => item.blood_group))];
               return (
-                <motion.article className="partner-bank-card" key={bank.bank_id} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} style={{ '--card-order': index }} whileHover={reduceMotion ? undefined : { y: -3 }}>
+              <motion.article className="partner-bank-card" key={bank.bank_id} {...recordMotionProps(index)} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} style={{ '--card-order': index }} whileHover={reduceMotion ? undefined : { y: -3 }}>
                   <div className="partner-bank-art">
                     <span className="partner-art-label">NETWORK CENTER</span>
                     <span className="partner-art-orbit" aria-hidden="true" />
@@ -768,8 +786,8 @@ export default function LandingPage() {
             <p className="requests-empty-note">No requests are listed yet. Submitted requests will appear here.</p>
           ) : (
             <motion.div className="recent-request-grid" variants={staggerContainerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }}>
-              {[...overview.requests].sort((a, b) => String(b.request_date || '').localeCompare(String(a.request_date || ''))).slice(0, 3).map((req) => (
-                <motion.article className="recent-request-card" key={req.request_id} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
+              {[...overview.requests].sort((a, b) => String(b.request_date || '').localeCompare(String(a.request_date || ''))).slice(0, 3).map((req, index) => (
+                <motion.article className="recent-request-card" key={req.request_id} {...recordMotionProps(index)} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
                   <BloodBadge group={req.blood_group} />
                   <div><strong>Request {req.request_id} <span>·</span> Hospital {req.hospital_id}</strong><small>Recipient {req.recipient_id} <span>·</span> {req.request_date}</small></div>
                   <span className={`request-priority-pill ${req.priority === 'High' ? 'is-high' : ''}`}>{req.priority}</span>

@@ -1,17 +1,18 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useInView } from 'framer-motion';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const CELLS = [
   [-1.18, .46, -.15, .75], [.98, .82, -.12, .58], [1.12, -.48, .1, .68], [-1.04, -.72, .08, .52],
 ];
 
-function BloodBag({ reduceMotion }) {
+function BloodBag({ reduceMotion, paused }) {
   const bag = useRef(null);
   const pointer = useRef({ x: 0, y: 0 });
   useFrame(({ clock }, delta) => {
     const object = bag.current;
-    if (!object || reduceMotion) return;
+    if (!object || reduceMotion || paused) return;
     object.rotation.y += (pointer.current.x * .12 + Math.sin(clock.elapsedTime * .22) * .025 - object.rotation.y) * Math.min(1, delta * 2.2);
     object.rotation.x += (-pointer.current.y * .08 + Math.sin(clock.elapsedTime * .28) * .018 - object.rotation.x) * Math.min(1, delta * 2.2);
     object.position.y = Math.sin(clock.elapsedTime * .55) * .035;
@@ -57,8 +58,12 @@ function BloodBag({ reduceMotion }) {
 }
 
 export default function BloodBagScene({ reduceMotion = false }) {
+  const sceneRef = useRef(null);
+  const inView = useInView(sceneRef, { once: false, margin: '100px' });
   return (
+    <div ref={sceneRef} className="blood-bag-canvas-wrap">
     <Canvas
+      frameloop={inView ? 'always' : 'demand'}
       dpr={[1, 1.5]}
       camera={{ position: [0, 0, 4.4], fov: 38 }}
       gl={{ alpha: true, antialias: true, powerPreference: 'low-power' }}
@@ -68,7 +73,8 @@ export default function BloodBagScene({ reduceMotion = false }) {
       <directionalLight position={[2.5, 3, 4]} intensity={2.3} color="#F1F5F9" />
       <pointLight position={[-2, 1, 1.8]} intensity={1.4} color="#D7263D" />
       <pointLight position={[2, -1.5, -1]} intensity={.8} color="#F1F5F9" />
-      <BloodBag reduceMotion={reduceMotion} />
+      <BloodBag reduceMotion={reduceMotion} paused={!inView} />
     </Canvas>
+    </div>
   );
 }

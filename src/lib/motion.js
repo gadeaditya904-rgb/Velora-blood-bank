@@ -1,3 +1,5 @@
+import { MOTION_CONFIG } from '../config/motionConfig';
+
 export const PREMIUM_EASE = [0.22, 1, 0.36, 1];
 
 export const routeVariants = {
@@ -5,12 +7,12 @@ export const routeVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.38, ease: PREMIUM_EASE },
+    transition: { duration: 0.38 / MOTION_CONFIG.speed, ease: PREMIUM_EASE },
   },
   exit: {
     opacity: 0,
     y: 0,
-    transition: { duration: 0.18, ease: 'easeIn' },
+    transition: { duration: 0.18 / MOTION_CONFIG.speed, ease: 'easeIn' },
   },
 };
 
@@ -24,7 +26,7 @@ export const staggerContainerVariants = {
   hidden: { opacity: 1 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.07, delayChildren: 0.04 },
+    transition: { staggerChildren: 0.07 / MOTION_CONFIG.speed, delayChildren: 0.04 / MOTION_CONFIG.speed },
   },
 };
 
@@ -33,7 +35,7 @@ export const revealItemVariants = {
   visible: {
     opacity: 1,
     y: 0,
-    transition: { duration: 0.38, ease: PREMIUM_EASE },
+    transition: { duration: 0.38 / MOTION_CONFIG.speed, ease: PREMIUM_EASE },
   },
 };
 

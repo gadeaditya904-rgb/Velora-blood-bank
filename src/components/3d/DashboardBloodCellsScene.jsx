@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useInView } from 'framer-motion';
 import { Vector2 } from 'three';
 import { readVeloraPalette } from '../../config/palette';
 
@@ -17,11 +18,11 @@ const CELLS = [
   { position: [0.12, 0.82, -0.38], scale: 0.42, rotate: [1.28, 0.4, 0.1] },
 ];
 
-function BloodCell({ position, scale, rotate, reduceMotion, palette }) {
+function BloodCell({ position, scale, rotate, reduceMotion, paused, palette }) {
   const cellRef = useRef(null);
   useFrame(({ clock }, delta) => {
     const cell = cellRef.current;
-    if (reduceMotion || !cell) return;
+    if (reduceMotion || paused || !cell) return;
     cell.rotation.y += delta * 0.12;
     cell.rotation.z = rotate[2] + Math.sin(clock.elapsedTime * 0.8 + position[0] * 3) * 0.06;
     cell.position.y = position[1] + Math.sin(clock.elapsedTime * 0.72 + position[0]) * 0.045;
@@ -43,9 +44,12 @@ function StaticCellsFallback() {
 
 export default function DashboardBloodCellsScene({ reduceMotion = false }) {
   const palette = readVeloraPalette();
+  const sceneRef = useRef(null);
+  const inView = useInView(sceneRef, { once: false, margin: '80px' });
   return (
-    <div className="dashboard-blood-cells-scene" role="img" aria-label="Floating three-dimensional red blood cells">
+    <div ref={sceneRef} className="dashboard-blood-cells-scene" role="img" aria-label="Floating three-dimensional red blood cells">
       <Canvas
+        frameloop={inView ? 'always' : 'demand'}
         aria-hidden="true"
         dpr={[1, 1.4]}
         camera={{ position: [0, 0, 4.2], fov: 42 }}
@@ -55,7 +59,7 @@ export default function DashboardBloodCellsScene({ reduceMotion = false }) {
         <ambientLight intensity={1.15} />
         <directionalLight position={[2.5, 3, 4]} intensity={2.2} />
         <pointLight position={[-2, 0.5, 2]} intensity={0.7} color={palette.accent} />
-        {CELLS.map((cell, index) => <BloodCell key={index} {...cell} reduceMotion={reduceMotion} palette={palette} />)}
+        {CELLS.map((cell, index) => <BloodCell key={index} {...cell} reduceMotion={reduceMotion} paused={!inView} palette={palette} />)}
       </Canvas>
     </div>
   );

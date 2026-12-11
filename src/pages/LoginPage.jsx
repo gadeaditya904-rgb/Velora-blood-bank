@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
 import BrandMark from '../components/BrandMark';
+import { LOCAL_PHOTOS } from '../config/photos';
 
 export default function LoginPage() {
   const { isAuthenticated, login, register } = useVelora();
@@ -69,6 +70,7 @@ export default function LoginPage() {
       <div className="auth-split card">
         {/* Left Animated Brand Showcase */}
         <aside className="auth-showcase" aria-hidden="true">
+          <img className="photo-image auth-showcase-photo" src={LOCAL_PHOTOS.stock.src} width={LOCAL_PHOTOS.stock.width} height={LOCAL_PHOTOS.stock.height} loading="eager" decoding="async" alt="" />
           <LoginCodeField reduceMotion={reduceMotion} />
           <div className="auth-showcase-content">
             <div className="hero-eyebrow" style={{ marginBottom: '1.25rem' }}>
@@ -88,6 +90,9 @@ export default function LoginPage() {
               <span><ClipboardCheck size={17} /> Screening workflow</span>
               <span><LogIn size={17} /> Staff access</span>
             </div>
+            <svg className="auth-showcase-ecg" viewBox="0 0 520 58" aria-hidden="true">
+              <path d="M0 30h110l18-1 12-15 15 31 14-26 11 11h76l13-1 13-13 14 26 15-22 12 9h90l14-1 11-13 15 26 14-22 14 11h49" />
+            </svg>
           </div>
         </aside>
 

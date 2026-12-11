@@ -1,5 +1,6 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useInView } from 'framer-motion';
 import { Vector2 } from 'three';
 import SceneControls from './SceneControls';
 import { readVeloraPalette } from '../../config/palette';
@@ -89,9 +90,13 @@ function StaticFallback({ component }) {
 
 export default function ComponentModelScene({ component, paused = false, reduceMotion = false }) {
   const palette = readVeloraPalette();
+  const sceneRef = useRef(null);
+  const inView = useInView(sceneRef, { once: false, margin: '80px' });
+  const shouldPause = paused || !inView;
   return (
-    <div className="component-model-canvas" role="img" aria-label={`Three-dimensional ${component.toLowerCase()} model. Drag to rotate.`}>
+    <div ref={sceneRef} className="component-model-canvas" role="img" aria-label={`Three-dimensional ${component.toLowerCase()} model. Drag to rotate.`}>
       <Canvas
+        frameloop={inView ? 'always' : 'demand'}
         aria-hidden="true"
         dpr={[1, 1.5]}
         camera={{ position: [0, 0.08, 4.2], fov: 37 }}
@@ -101,10 +106,10 @@ export default function ComponentModelScene({ component, paused = false, reduceM
         <ambientLight intensity={1.05} />
         <directionalLight position={[2.2, 3.4, 4]} intensity={2.25} />
         <pointLight position={[-2, 1, 2]} intensity={0.52} color={palette.paper} />
-        {component === 'Whole Blood' && <RedCell paused={paused} reduceMotion={reduceMotion} palette={palette} />}
-        {component === 'Plasma' && <PlasmaModel paused={paused} reduceMotion={reduceMotion} palette={palette} />}
-        {component === 'Platelets' && <PlateletCluster paused={paused} reduceMotion={reduceMotion} palette={palette} />}
-        <SceneControls autoRotate={!paused && !reduceMotion} autoRotateSpeed={0.28} minPolarAngle={Math.PI / 3.6} maxPolarAngle={Math.PI / 1.85} />
+        {component === 'Whole Blood' && <RedCell paused={shouldPause} reduceMotion={reduceMotion} palette={palette} />}
+        {component === 'Plasma' && <PlasmaModel paused={shouldPause} reduceMotion={reduceMotion} palette={palette} />}
+        {component === 'Platelets' && <PlateletCluster paused={shouldPause} reduceMotion={reduceMotion} palette={palette} />}
+        <SceneControls autoRotate={!shouldPause && !reduceMotion} autoRotateSpeed={0.28} minPolarAngle={Math.PI / 3.6} maxPolarAngle={Math.PI / 1.85} />
       </Canvas>
     </div>
   );

@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -23,6 +23,8 @@ import {
 } from 'lucide-react';
 import { APPOINTMENT_PURPOSES, BLOOD_GROUPS, COMPONENT_TYPES } from '../config/constants';
 import { useVelora } from '../context/VeloraContext';
+import { MOTION_CONFIG } from '../config/motionConfig';
+import { LOCAL_PHOTOS } from '../config/photos';
 import { bloodBankApi } from '../api/services/bloodBankApi';
 import Modal from '../components/Modal';
 import BloodBadge from '../components/BloodBadge';
@@ -40,11 +42,32 @@ const LandingTubeRackScene = lazy(() => import('../components/3d/LandingTubeRack
 const ComponentModelScene = lazy(() => import('../components/3d/ComponentModelScene'));
 const BloodBagScene = lazy(() => import('../components/3d/BloodBagScene'));
 
+const WORKFLOW_PHOTOS = [
+  { ...LOCAL_PHOTOS.donation, caption: 'Donation appointment' },
+  { ...LOCAL_PHOTOS.stock, caption: 'Screened blood components' },
+  { ...LOCAL_PHOTOS.stock, caption: 'Blood group inventory' },
+  { ...LOCAL_PHOTOS.dispatch, caption: 'Hospital dispatch' },
+];
+
+const EDITORIAL_PHOTOS = [
+  { ...LOCAL_PHOTOS.donation, title: 'Donation', detail: 'A visit begins with donor details and a scheduled appointment.', href: '/donors', className: 'editorial-photo-donation' },
+  { ...LOCAL_PHOTOS.stock, title: 'Blood stock', detail: 'Components are recorded by group, bank, and expiry date.', href: '/inventory', className: 'editorial-photo-stock' },
+  { ...LOCAL_PHOTOS.dispatch, title: 'Hospital requests', detail: 'Teams review incoming requests alongside the available stock.', href: '/requests', className: 'editorial-photo-requests' },
+];
+
 const LANDING_TILT_SELECTOR = '.availability-card, .process-step, .feature-card, .partner-bank-card, .recent-request-card, .component-group-row';
 
 function handleLandingCardPointerMove(event) {
   if (event.pointerType !== 'mouse' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const control = target?.closest('.magnetic-control');
+  if (control) {
+    const controlBounds = control.getBoundingClientRect();
+    const magnetRange = MOTION_CONFIG.magneticStrength;
+    const magnetScale = 0.08 * MOTION_CONFIG.intensity;
+    control.style.setProperty('--magnet-x', `${Math.max(-magnetRange, Math.min(magnetRange, (event.clientX - controlBounds.left - controlBounds.width / 2) * magnetScale))}px`);
+    control.style.setProperty('--magnet-y', `${Math.max(-magnetRange, Math.min(magnetRange, (event.clientY - controlBounds.top - controlBounds.height / 2) * magnetScale))}px`);
+  }
   const card = target?.closest(LANDING_TILT_SELECTOR);
   if (!card) return;
   const bounds = card.getBoundingClientRect();
@@ -63,9 +86,27 @@ function handleLandingCardPointerMove(event) {
 
 function resetLandingCardPointer(event) {
   const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const control = target?.closest('.magnetic-control');
+  if (control && !(event.relatedTarget instanceof Node && control.contains(event.relatedTarget))) {
+    control.style.setProperty('--magnet-x', '0px');
+    control.style.setProperty('--magnet-y', '0px');
+  }
   const card = target?.closest(LANDING_TILT_SELECTOR);
   if (!card || (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
   card.style.setProperty('--tilt-angle', '0deg');
+}
+
+function handleLandingRipple(event) {
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const button = target?.closest('.btn');
+  if (!button || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const bounds = button.getBoundingClientRect();
+  button.style.setProperty('--ripple-x', `${event.clientX - bounds.left}px`);
+  button.style.setProperty('--ripple-y', `${event.clientY - bounds.top}px`);
+  button.classList.remove('is-rippled');
+  void button.offsetWidth;
+  button.classList.add('is-rippled');
+  window.setTimeout(() => button.classList.remove('is-rippled'), 600);
 }
 
 export default function LandingPage() {
@@ -74,11 +115,29 @@ export default function LandingPage() {
   const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
   const heroRef = useRef(null);
   const processRef = useRef(null);
+  const heroPointerX = useMotionValue(0);
+  const heroPointerY = useMotionValue(0);
+  const heroPhotoX = useTransform(heroPointerX, [-0.5, 0.5], [-MOTION_CONFIG.heroParallax, MOTION_CONFIG.heroParallax]);
+  const heroPhotoY = useTransform(heroPointerY, [-0.5, 0.5], [-MOTION_CONFIG.heroParallax * 0.6, MOTION_CONFIG.heroParallax * 0.6]);
   const { scrollYProgress } = useScroll();
   const { scrollYProgress: heroScrollProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroImageParallax = useTransform(heroScrollProgress, [0, 1], [0, 22]);
   const { scrollYProgress: processScrollProgress } = useScroll({ target: processRef, offset: ['start 85%', 'end 30%'] });
   const processLineProgress = useTransform(processScrollProgress, [0, 1], [0, 1]);
+  const heroWords = [['A', 'clearer', 'view', 'of'], ['blood', 'bank', 'operations.']];
+  const heroSubtitle = 'Follow each recorded unit from donor screening to a hospital request, with one shared view for the teams involved.';
+
+  function moveHeroPhoto(event) {
+    if (reduceMotion || event.pointerType !== 'mouse') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    heroPointerX.set((event.clientX - rect.left) / rect.width - 0.5);
+    heroPointerY.set((event.clientY - rect.top) / rect.height - 0.5);
+  }
+
+  function resetHeroPhoto() {
+    heroPointerX.set(0);
+    heroPointerY.set(0);
+  }
   const formPrefix = useId();
   const [apptOpen, setApptOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState(false);
@@ -223,6 +282,60 @@ export default function LandingPage() {
     };
   }, [reduceMotion]);
 
+  useEffect(() => {
+    if (reduceMotion || !processRef.current || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined;
+    let disposed = false;
+    let media;
+    Promise.all([import('gsap'), import('gsap/ScrollTrigger')]).then(([gsapModule, scrollTriggerModule]) => {
+      if (disposed || !processRef.current) return;
+      const gsap = gsapModule.gsap || gsapModule.default;
+      const ScrollTrigger = scrollTriggerModule.ScrollTrigger || scrollTriggerModule.default;
+      gsap.registerPlugin(ScrollTrigger);
+      media = gsap.matchMedia();
+      media.add('(min-width: 900px) and (prefers-reduced-motion: no-preference)', () => {
+        const section = processRef.current;
+        const steps = section?.querySelectorAll('.process-step');
+        const line = section?.querySelector('.process-timeline-progress-horizontal');
+        if (!section || !steps?.length || !line) return undefined;
+
+        gsap.set(steps, { autoAlpha: 0.58, y: 8 });
+        gsap.set(line, { scaleX: 0, transformOrigin: 'left center' });
+        const timeline = gsap.timeline({
+          scrollTrigger: {
+            trigger: section,
+            start: 'top top+=72',
+            end: `+=${MOTION_CONFIG.workflowPinDistance}`,
+            pin: true,
+            pinSpacing: true,
+            scrub: 0.65 / MOTION_CONFIG.speed,
+            anticipatePin: 1,
+            invalidateOnRefresh: true,
+            onUpdate: (self) => {
+              const activeIndex = Math.min(steps.length - 1, Math.floor(self.progress * steps.length));
+              steps.forEach((step, index) => step.classList.toggle('is-story-active', index === activeIndex));
+            },
+          },
+        });
+        timeline.to(line, { scaleX: 1, ease: 'none', duration: steps.length });
+        steps.forEach((step, index) => {
+          timeline.to(step, { autoAlpha: 1, y: 0, ease: 'none', duration: 0.7 }, index * 0.85);
+        });
+        return () => {
+          steps.forEach((step) => step.classList.remove('is-story-active'));
+          timeline.scrollTrigger?.kill();
+          timeline.kill();
+          gsap.set([steps, line], { clearProps: 'all' });
+        };
+      });
+    }).catch((error) => {
+      if (!disposed) console.warn('Velora scroll story could not be initialized.', error);
+    });
+    return () => {
+      disposed = true;
+      media?.revert();
+    };
+  }, [reduceMotion]);
+
   const pendingRequests = useMemo(
     () => overview.requests.filter((r) => r.request_status === 'Pending').length,
     [overview.requests]
@@ -274,7 +387,7 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="landing-page" onPointerMove={handleLandingCardPointerMove} onPointerOut={resetLandingCardPointer}>
+    <div className="landing-page" onPointerMove={handleLandingCardPointerMove} onPointerOut={resetLandingCardPointer} onPointerDown={handleLandingRipple}>
       <Galaxy
         className="landing-galaxy-layer"
         starColors={['#F1F5F9', '#D7263D', '#D7263D', '#F1F5F9']}
@@ -295,7 +408,7 @@ export default function LandingPage() {
           <span className="hero-float-cross">+</span>
           <span className="hero-float-ring" />
         </div>
-        <div className="hero-grid premium-hero-grid">
+        <div className="hero-grid premium-hero-grid" onPointerMove={moveHeroPhoto} onPointerLeave={resetHeroPhoto}>
           <motion.div
             className="landing-hero-copy"
             variants={reduceMotion ? reducedRevealItemVariants : staggerContainerVariants}
@@ -306,21 +419,32 @@ export default function LandingPage() {
               <Zap size={14} aria-hidden="true" />
               Blood stock, donor records, and requests in one place
             </motion.div>
-            <motion.h1 className="hero-title" variants={staggerContainerVariants}>
-              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>A clearer view of</motion.span>
-              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>blood bank operations.</motion.span>
+            <motion.h1 className="hero-title" aria-label="A clearer view of blood bank operations." variants={staggerContainerVariants}>
+              {heroWords.map((line, lineIndex) => (
+                <span className="hero-title-line" aria-hidden="true" key={`title-line-${lineIndex}`}>
+                  {line.map((word, wordIndex) => (
+                    <motion.span className="hero-title-word" key={`${lineIndex}-${word}`} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+                      {word}{wordIndex < line.length - 1 ? '\u00a0' : ''}
+                    </motion.span>
+                  ))}
+                </span>
+              ))}
             </motion.h1>
-            <motion.p className="hero-desc" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              Follow each recorded unit from donor screening to a hospital request, with one shared view for the teams involved.
+            <motion.p className="hero-desc hero-typewriter" aria-label={heroSubtitle} variants={staggerContainerVariants}>
+              {heroSubtitle.split(' ').map((word, index, words) => (
+                <motion.span aria-hidden="true" className="hero-typewriter-word" key={`${index}-${word}`} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+                  {word}{index < words.length - 1 ? '\u00a0' : ''}
+                </motion.span>
+              ))}
             </motion.p>
             <motion.div className="hero-actions premium-hero-actions" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              <Link to="/inventory" className="btn btn-primary">
+              <Link to="/inventory" className="btn btn-primary magnetic-control">
                 <Search size={17} aria-hidden="true" /> Find Blood Availability
               </Link>
-              <button type="button" className="btn hero-donor-cta" onClick={() => setApptOpen(true)}>
+              <button type="button" className="btn hero-donor-cta magnetic-control" onClick={() => setApptOpen(true)}>
                 <CalendarPlus size={17} aria-hidden="true" /> Become a Donor
               </button>
-              <button type="button" className="hero-request-link" onClick={() => setReqOpen(true)}>
+              <button type="button" className="hero-request-link magnetic-control" onClick={() => setReqOpen(true)}>
                 Need blood for a patient? Submit a request <ArrowRight size={15} aria-hidden="true" />
               </button>
             </motion.div>
@@ -342,6 +466,24 @@ export default function LandingPage() {
             transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <figure className="hero-photo-frame hero-blood-bag-frame">
+              <motion.img
+                className="photo-image hero-backdrop-photo"
+                src={LOCAL_PHOTOS.donation.src}
+                alt=""
+                width={LOCAL_PHOTOS.donation.width}
+                height={LOCAL_PHOTOS.donation.height}
+                loading="eager"
+                fetchPriority="high"
+                decoding="async"
+                style={{ x: reduceMotion ? 0 : heroPhotoX, y: reduceMotion ? 0 : heroPhotoY }}
+                initial={reduceMotion ? false : { opacity: 0, scale: 1.06 }}
+                animate={{ opacity: 1, scale: 1.02 }}
+                transition={{ duration: reduceMotion ? 0.01 : 0.9, ease: [0.22, 1, 0.36, 1] }}
+              />
+              {!reduceMotion && <div className="hero-blood-particles" aria-hidden="true">
+                {Array.from({ length: MOTION_CONFIG.heroParticleCount }, (_, index) => <i key={index} style={{ '--particle-index': index, '--particle-left': `${10 + (index * 17) % 80}%`, '--particle-top': `${12 + (index * 13) % 76}%`, '--particle-size': `${4 + (index % 3) * 2}px` }} />)}
+              </div>}
+              <motion.span className="photo-reveal-curtain hero-photo-curtain" aria-hidden="true" initial={reduceMotion ? false : { scaleX: 1 }} animate={{ scaleX: 0 }} transition={{ duration: reduceMotion ? 0.01 : 0.72, delay: reduceMotion ? 0 : 0.25, ease: [0.22, 1, 0.36, 1] }} />
               <motion.div className="hero-blood-bag-scene" style={{ y: reduceMotion ? 0 : heroImageParallax }}>
                 <Suspense fallback={<div className="blood-bag-scene-fallback" aria-hidden="true"><span /></div>}>
                   <BloodBagScene reduceMotion={reduceMotion} />
@@ -372,6 +514,25 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="stock-ticker" aria-label="Current listed blood stock">
+        <span className="stock-ticker-label">LIVE STOCK</span>
+        <motion.div
+          className="stock-ticker-window"
+          animate={reduceMotion ? undefined : { x: ['0%', '-50%'] }}
+          transition={reduceMotion ? undefined : { duration: MOTION_CONFIG.stockTickerSeconds / MOTION_CONFIG.speed, ease: 'linear', repeat: Infinity }}
+        >
+          {Array.from({ length: reduceMotion ? 1 : 2 }, (_, copy) => (
+            <div className="stock-ticker-group" aria-hidden={copy === 1 ? 'true' : undefined} key={copy}>
+              {BLOOD_GROUPS.map((group) => (
+                <span className="stock-ticker-item" key={`${copy}-${group}`}>
+                  <strong>{group}</strong><span>{overview.loading || overview.error ? '—' : stockByGroup[group]} units</span><i aria-hidden="true">·</i>
+                </span>
+              ))}
+            </div>
+          ))}
+        </motion.div>
+      </section>
+
       <section className="landing-operations" aria-labelledby="landing-operations-title">
         <motion.div
           className="landing-operations-heading"
@@ -387,11 +548,11 @@ export default function LandingPage() {
 
           <div className="workflow-timeline" aria-label="Blood coordination workflow">
             {[
-              { icon: UsersRound, label: 'Register', detail: 'Record donor eligibility and appointments.', link: '/donors' },
-              { icon: FlaskConical, label: 'Screen', detail: 'Record tests before stock is released.', link: '/donations' },
-              { icon: Droplets, label: 'Track stock', detail: 'Follow groups, components, and expiry.', link: '/inventory' },
-              { icon: ClipboardList, label: 'Respond', detail: 'Review hospital requests and movement.', link: '/requests' },
-            ].map(({ icon: Icon, label, detail, link }, index) => (
+              { icon: UsersRound, label: 'Register', detail: 'Record donor eligibility and appointments.', link: '/donors', photo: LOCAL_PHOTOS.donation },
+              { icon: FlaskConical, label: 'Screen', detail: 'Record tests before stock is released.', link: '/donations', photo: LOCAL_PHOTOS.stock },
+              { icon: Droplets, label: 'Track stock', detail: 'Follow groups, components, and expiry.', link: '/inventory', photo: LOCAL_PHOTOS.stock },
+              { icon: ClipboardList, label: 'Respond', detail: 'Review hospital requests and movement.', link: '/requests', photo: LOCAL_PHOTOS.dispatch },
+            ].map(({ icon: Icon, label, detail, link, photo }, index) => (
               <motion.div
                 className="workflow-timeline-step"
                 key={label}
@@ -401,6 +562,9 @@ export default function LandingPage() {
                 transition={{ duration: reduceMotion ? 0.01 : 0.38, delay: reduceMotion ? 0 : index * 0.075, ease: [0.22, 1, 0.36, 1] }}
               >
                 <Link to={link} className="workflow-timeline-link">
+                  <span className="workflow-step-image photo-frame">
+                    <img className="photo-image" src={photo.src} width={photo.width} height={photo.height} loading="lazy" decoding="async" alt={photo.alt} />
+                  </span>
                   <span className="workflow-timeline-marker"><Icon size={19} strokeWidth={1.7} /></span>
                   <span className="workflow-timeline-index">0{index + 1}</span>
                   <strong>{label}</strong>
@@ -531,14 +695,14 @@ export default function LandingPage() {
           <p>Each step is recorded by the people managing donations, inventory, and hospital requests.</p>
         </motion.div>
         <div className="process-timeline">
-          <motion.span className="process-timeline-progress-horizontal" aria-hidden="true" style={{ scaleX: reduceMotion ? 1 : processLineProgress }} />
+          <motion.span className="process-timeline-progress-horizontal" aria-hidden="true" />
           <motion.span className="process-timeline-progress-vertical" aria-hidden="true" style={{ scaleY: reduceMotion ? 1 : processLineProgress }} />
           {[
-            { icon: ClipboardList, title: 'Details are submitted', text: 'A donor books a slot or a hospital enters a blood request.' },
-            { icon: ShieldCheck, title: 'Eligibility and tests are recorded', text: 'Teams review donor eligibility and enter screening results.' },
-            { icon: Droplets, title: 'Stock is recorded', text: 'Available units are organized by blood group, component, and bank.' },
-            { icon: Building2, title: 'Requests are coordinated', text: 'Teams review priority, requested group, and listed stock.' },
-            { icon: CheckCircle2, title: 'Movements are logged', text: 'Issues, transfers, returns, and discards can be tracked in the ledger.' },
+            { icon: ClipboardList, title: 'Details are submitted', text: 'A donor books a slot or a hospital enters a blood request.', photo: LOCAL_PHOTOS.donation },
+            { icon: ShieldCheck, title: 'Eligibility and tests are recorded', text: 'Teams review donor eligibility and enter screening results.', photo: LOCAL_PHOTOS.stock },
+            { icon: Droplets, title: 'Stock is recorded', text: 'Available units are organized by blood group, component, and bank.', photo: LOCAL_PHOTOS.stock },
+            { icon: Building2, title: 'Requests are coordinated', text: 'Teams review priority, requested group, and listed stock.', photo: LOCAL_PHOTOS.dispatch },
+            { icon: CheckCircle2, title: 'Movements are logged', text: 'Issues, transfers, returns, and discards can be tracked in the ledger.', photo: LOCAL_PHOTOS.dispatch },
           ].map((step, index) => {
             const StepIcon = step.icon;
             return (
@@ -552,6 +716,9 @@ export default function LandingPage() {
                 variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
                 whileHover={reduceMotion ? undefined : { y: -4 }}
               >
+                <span className="process-step-photo photo-frame">
+                  <img className="photo-image" src={step.photo.src} width={step.photo.width} height={step.photo.height} loading="lazy" decoding="async" alt={step.photo.alt} />
+                </span>
                 <div className="process-step-art"><span className="process-step-number">{String(index + 1).padStart(2, '0')}</span><span className="process-step-icon"><StepIcon size={22} /></span></div>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
@@ -561,6 +728,26 @@ export default function LandingPage() {
         </div>
         <p className="process-note">Velora records the workflow and helps teams coordinate. Stock matching and clinical decisions remain with the responsible care teams.</p>
       </motion.section>
+
+      <section className="editorial-photo-section" aria-labelledby="editorial-photo-title">
+        <motion.div className="editorial-photo-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
+          <span className="section-eyebrow">The work behind each record</span>
+          <h2 id="editorial-photo-title">From a donation visit to a hospital response</h2>
+        </motion.div>
+        <div className="editorial-photo-layout">
+          {EDITORIAL_PHOTOS.map((photo, index) => (
+            <motion.article className={`editorial-photo-card ${photo.className}`} key={photo.title} initial={reduceMotion ? false : { opacity: 0, y: 18 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true, amount: 0.18 }} transition={{ duration: reduceMotion ? 0.01 : 0.48, delay: reduceMotion ? 0 : index * 0.09, ease: [0.22, 1, 0.36, 1] }}>
+              <Link to={photo.href} className="editorial-photo-link">
+                <span className="editorial-photo-frame photo-frame">
+                  <img className="photo-image" src={photo.src} width={photo.width} height={photo.height} loading="lazy" decoding="async" alt={photo.alt} />
+                  <motion.span className="photo-reveal-curtain" aria-hidden="true" initial={reduceMotion ? false : { scaleX: 1 }} whileInView={{ scaleX: 0 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.72, delay: reduceMotion ? 0 : 0.12 + index * 0.09, ease: [0.22, 1, 0.36, 1] }} />
+                  <span className="editorial-photo-caption"><strong>{photo.title}</strong><span>{photo.detail}</span></span>
+                </span>
+              </Link>
+            </motion.article>
+          ))}
+        </div>
+      </section>
 
       {/* Core Platform Pillars */}
       <section
@@ -778,20 +965,17 @@ export default function LandingPage() {
           <h2 id="donation-spotlight-title">Book a visit or start a request.</h2>
           <p>Donors can reserve a screening slot. Hospital teams can submit the blood group and quantity they need.</p>
           <div className="donation-spotlight-actions">
-            <button type="button" className="btn btn-primary" onClick={() => setApptOpen(true)}>
+            <button type="button" className="btn btn-primary magnetic-control" onClick={() => setApptOpen(true)}>
               <CalendarPlus size={16} /> Book an Appointment
             </button>
-            <button type="button" className="btn btn-secondary" onClick={() => setReqOpen(true)}>
+            <button type="button" className="btn btn-secondary magnetic-control" onClick={() => setReqOpen(true)}>
               Request Blood <ArrowRight size={16} />
             </button>
           </div>
         </motion.div>
-        <motion.div className="donation-spotlight-visual donation-spotlight-data" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
-          <div className="donation-spotlight-data-mark" aria-hidden="true"><Droplets size={30} /></div>
-          <strong>One record at a time</strong>
-          <span>Screening · stock · request</span>
-          <div className="donation-spotlight-data-rule" aria-hidden="true" />
-          <small>Keep every handoff visible to the team.</small>
+        <motion.div className="donation-spotlight-visual donation-spotlight-photo photo-frame" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
+          <img className="photo-image" src={LOCAL_PHOTOS.donation.src} width={LOCAL_PHOTOS.donation.width} height={LOCAL_PHOTOS.donation.height} loading="lazy" decoding="async" alt={LOCAL_PHOTOS.donation.alt} />
+          <div className="donation-photo-caption"><span>DONATION VISIT</span><strong>One record at a time.</strong><small>Keep each handoff visible to the team.</small></div>
         </motion.div>
       </section>
 

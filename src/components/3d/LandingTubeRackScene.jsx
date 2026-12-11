@@ -1,5 +1,6 @@
 import { Suspense, useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
+import { useInView } from 'framer-motion';
 import SceneControls from './SceneControls';
 import { readVeloraPalette } from '../../config/palette';
 
@@ -74,9 +75,12 @@ function StaticRackFallback() {
 
 export default function LandingTubeRackScene({ reduceMotion = false }) {
   const palette = readVeloraPalette();
+  const sceneRef = useRef(null);
+  const inView = useInView(sceneRef, { once: false, margin: '80px' });
   return (
-    <div className="landing-tube-rack" role="img" aria-label="Interactive 3D rack holding four screened blood samples">
+    <div ref={sceneRef} className="landing-tube-rack" role="img" aria-label="Interactive 3D rack holding four screened blood samples">
       <Canvas
+        frameloop={inView ? 'always' : 'demand'}
         aria-hidden="true"
         dpr={[1, 1.5]}
         camera={{ position: [0, 1.22, 4.2], fov: 36 }}
@@ -86,8 +90,8 @@ export default function LandingTubeRackScene({ reduceMotion = false }) {
         <ambientLight intensity={1.05} />
         <directionalLight position={[2.5, 4, 3]} intensity={2.1} castShadow />
         <pointLight position={[-2, 1.4, 1.5]} color={palette.paper} intensity={0.65} />
-        <Suspense fallback={null}><RackModel reduceMotion={reduceMotion} palette={palette} /></Suspense>
-        <SceneControls autoRotate={!reduceMotion} autoRotateSpeed={0.32} minPolarAngle={Math.PI / 3.1} maxPolarAngle={Math.PI / 1.9} />
+        <Suspense fallback={null}><RackModel reduceMotion={reduceMotion || !inView} palette={palette} /></Suspense>
+        <SceneControls autoRotate={!reduceMotion && inView} autoRotateSpeed={0.32} minPolarAngle={Math.PI / 3.1} maxPolarAngle={Math.PI / 1.9} />
       </Canvas>
     </div>
   );

@@ -96,6 +96,7 @@ export default function Layout() {
     dismissAuthAlert,
     overview,
   } = useVelora();
+  const pendingRequestCount = overview.requests.filter((request) => request.request_status === 'Pending').length;
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
@@ -246,6 +247,7 @@ export default function Layout() {
                 <strong>Velora</strong> — Blood Bank Management System
               </span>
             </div>
+            <small className="photo-credit">Photography: local project assets; original creators and licenses were not documented.</small>
           </div>
         </footer>
 
@@ -403,9 +405,9 @@ export default function Layout() {
             <button type="button" className="quick-nav-trigger" onClick={() => setQuickNavOpen(true)} aria-label="Search pages" title="Search pages (Ctrl+K)">
               <Search size={16} aria-hidden="true" /><span>Search</span><kbd>Ctrl K</kbd>
             </button>
-            <Link to="/requests" className="notification-link" aria-label={`${overview.requests.filter((request) => request.request_status === 'Pending').length} pending hospital requests`} title="Pending hospital requests">
+            <Link to="/requests" className={`notification-link ${pendingRequestCount ? 'has-notifications' : ''}`} aria-label={`${pendingRequestCount} pending hospital requests`} title="Pending hospital requests">
               <Bell size={18} aria-hidden="true" />
-              {overview.requests.some((request) => request.request_status === 'Pending') && <span className="notification-count">{overview.requests.filter((request) => request.request_status === 'Pending').length}</span>}
+              {pendingRequestCount > 0 && <span className="notification-count">{pendingRequestCount}</span>}
             </Link>
             <button type="button" className="theme-toggle" onClick={() => setIsDark((value) => !value)} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
               {isDark ? <Sun size={17} /> : <Moon size={17} />}
@@ -466,6 +468,7 @@ export default function Layout() {
                 <strong>Velora</strong> — Blood Bank Management System
               </span>
             </div>
+            <small className="photo-credit">Photography: local project assets; original creators and licenses were not documented.</small>
           </div>
         </footer>
       </div>

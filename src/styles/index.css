@@ -4554,3 +4554,18 @@ textarea[aria-invalid="true"],
 .quick-start-label{color:var(--text-muted);font-size:.59rem;font-weight:750;letter-spacing:.1em}.quick-start-item h3{margin:.15rem 0;color:var(--text);font-size:.91rem;font-weight:700}.quick-start-item p{margin:0;color:var(--text-muted);font-size:.74rem;line-height:1.45}.quick-start-item>button,.quick-start-item>a{display:grid;width:36px;height:36px;place-items:center;border:1px solid var(--border);border-radius:50%;background:transparent;color:var(--text-muted);cursor:pointer;transition:color .18s ease,border-color .18s ease,background-color .18s ease,transform .18s ease}.quick-start-item:hover>button,.quick-start-item:hover>a{transform:translateX(2px);border-color:var(--crimson);background:var(--crimson);color:#fff}.quick-start-item>button:active,.quick-start-item>a:active{transform:scale(.96)}
 @media(max-width:760px){.landing-quick-start{grid-template-columns:1fr;gap:1rem}.quick-start-heading p{max-width:520px}}
 @media(prefers-reduced-motion:reduce){.quick-start-item,.quick-start-item>button,.quick-start-item>a{transition:none!important}.quick-start-item:hover{background:transparent}.quick-start-item:hover>button,.quick-start-item:hover>a{transform:none}.quick-start-ecg-trace{animation:none;stroke-dasharray:none;stroke-dashoffset:0}}
+
+/* Give each landing section its own small, purposeful response. */
+.process-step-icon{transition:transform .28s cubic-bezier(.22,1,.36,1),box-shadow .28s ease}
+.process-step:nth-child(odd):hover .process-step-icon{transform:translateY(-3px) rotate(-6deg);box-shadow:0 7px 14px rgba(139,30,45,.12)}
+.process-step:nth-child(even):hover .process-step-icon{transform:translateY(-3px) rotate(5deg) scale(1.04);box-shadow:0 7px 14px rgba(22,134,106,.12)}
+.feature-card:nth-child(3n+1):hover .kpi-icon{transform:translateY(-4px) rotate(-7deg)}
+.feature-card:nth-child(3n+2):hover .kpi-icon{transform:translateY(-3px) scale(1.08)}
+.feature-card:nth-child(3n):hover .kpi-icon{transform:translateY(-4px) rotate(6deg)}
+.operations-photo-item:nth-child(1):hover .operations-photo-frame img{transform:scale(1.04);object-position:55% center}
+.operations-photo-item:nth-child(2):hover .operations-photo-frame img{transform:scale(1.04);object-position:center 45%}
+.operations-photo-item:nth-child(3):hover .operations-photo-frame img{transform:scale(1.04);object-position:47% center}
+.quick-start-item:nth-child(1):hover .quick-start-icon{background:var(--crimson-soft)}
+.quick-start-item:nth-child(2):hover .quick-start-icon{background:var(--amber-soft)}
+.quick-start-item:nth-child(3):hover .quick-start-icon{background:var(--emerald-soft)}
+@media(prefers-reduced-motion:reduce){.process-step-icon,.feature-card .kpi-icon{transition:none!important}.process-step:hover .process-step-icon,.feature-card:hover .kpi-icon{transform:none!important}}

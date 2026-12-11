@@ -372,8 +372,9 @@ export default function LandingPage() {
             <motion.article
               className="operations-photo-item"
               key={item.label}
-              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
-              whileInView={{ opacity: 1, y: 0 }}
+              initial={reduceMotion || !supportsViewportMotion ? false : index === 0 ? { opacity: 0, x: -20 } : index === 1 ? { opacity: 0, y: 20, scale: 0.97 } : { opacity: 0, x: 20 }}
+              animate={!supportsViewportMotion && !reduceMotion ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
+              whileInView={supportsViewportMotion && !reduceMotion ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
               viewport={{ once: true, amount: 0.18 }}
               transition={{ duration: reduceMotion ? 0.01 : 0.38, delay: reduceMotion ? 0 : index * 0.07, ease: [0.22, 1, 0.36, 1] }}
             >
@@ -447,6 +448,9 @@ export default function LandingPage() {
                 type="button"
                 key={group}
                 {...recordMotionProps(index)}
+                initial={reduceMotion || !supportsViewportMotion ? false : { opacity: 0, y: index % 2 === 0 ? 18 : 10, scale: index % 3 === 0 ? 0.97 : 1 }}
+                animate={!supportsViewportMotion && !reduceMotion ? { opacity: 1, y: 0, scale: 1 } : undefined}
+                whileInView={supportsViewportMotion && !reduceMotion ? { opacity: 1, y: 0, scale: 1 } : undefined}
                 className={`availability-card status-${statusKey} ${selectedBloodGroup === group ? 'is-selected' : ''}`}
                 variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
                 whileHover={reduceMotion ? undefined : { y: -3 }}
@@ -513,7 +517,16 @@ export default function LandingPage() {
           ].map((step, index) => {
             const StepIcon = step.icon;
             return (
-              <motion.article className="process-step" key={step.title} {...recordMotionProps(index)} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3 }}>
+              <motion.article
+                className="process-step"
+                key={step.title}
+                {...recordMotionProps(index)}
+                initial={reduceMotion || !supportsViewportMotion ? false : { opacity: 0, x: index % 2 === 0 ? -18 : 18, y: 8 }}
+                animate={!supportsViewportMotion && !reduceMotion ? { opacity: 1, x: 0, y: 0 } : undefined}
+                whileInView={supportsViewportMotion && !reduceMotion ? { opacity: 1, x: 0, y: 0 } : undefined}
+                variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+                whileHover={reduceMotion ? undefined : { y: -4 }}
+              >
                 <div className="process-step-art"><span className="process-step-number">{String(index + 1).padStart(2, '0')}</span><span className="process-step-icon"><StepIcon size={22} /></span></div>
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
@@ -822,18 +835,18 @@ export default function LandingPage() {
           <p>Choose a next step. Your information will be entered in the existing Velora workflow.</p>
         </motion.div>
         <div className="quick-start-actions">
-          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { x: 3 }}>
-            <span className="quick-start-icon donor"><CalendarPlus size={20} /></span>
+          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : { hidden: { opacity: 0, x: -16 }, visible: { opacity: 1, x: 0, transition: { duration: 0.4, ease: [0.22, 1, 0.36, 1] } } }} whileHover={reduceMotion ? undefined : { x: 4 }}>
+            <motion.span className="quick-start-icon donor" whileHover={reduceMotion ? undefined : { rotate: -6, scale: 1.08 }}><CalendarPlus size={20} /></motion.span>
             <div><span className="quick-start-label">FOR DONORS</span><h3>Book a donation visit</h3><p>Choose a blood bank, date, and time for your appointment.</p></div>
             <button type="button" onClick={() => setApptOpen(true)} aria-label="Book a donation appointment"><ArrowRight size={19} /></button>
           </motion.article>
-          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { x: 3 }}>
-            <span className="quick-start-icon request"><Siren size={20} /></span>
+          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : { hidden: { opacity: 0, y: 12 }, visible: { opacity: 1, y: 0, transition: { duration: 0.4, delay: 0.08, ease: [0.22, 1, 0.36, 1] } } }} whileHover={reduceMotion ? undefined : { x: 4 }}>
+            <motion.span className="quick-start-icon request" whileHover={reduceMotion ? undefined : { rotate: 5, scale: 1.08 }}><Siren size={20} /></motion.span>
             <div><span className="quick-start-label">FOR HOSPITALS</span><h3>Request a blood unit</h3><p>Send a request with the needed blood group and priority.</p></div>
             <button type="button" onClick={() => setReqOpen(true)} aria-label="Create a blood request"><ArrowRight size={19} /></button>
           </motion.article>
-          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { x: 3 }}>
-            <span className="quick-start-icon stock"><Droplets size={20} /></span>
+          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : { hidden: { opacity: 0, x: 16 }, visible: { opacity: 1, x: 0, transition: { duration: 0.4, delay: 0.16, ease: [0.22, 1, 0.36, 1] } } }} whileHover={reduceMotion ? undefined : { x: 4 }}>
+            <motion.span className="quick-start-icon stock" whileHover={reduceMotion ? undefined : { rotate: -5, scale: 1.08 }}><Droplets size={20} /></motion.span>
             <div><span className="quick-start-label">CHECK AVAILABILITY</span><h3>Browse blood stock</h3><p>See listed units by group, component, and blood bank.</p></div>
             <Link to="/inventory" aria-label="Browse blood inventory"><ArrowRight size={19} /></Link>
           </motion.article>

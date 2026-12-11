@@ -4491,3 +4491,8 @@ textarea[aria-invalid="true"],
   .availability-card:hover::after, .process-step:hover::after, .feature-card:hover::after,
   .partner-bank-card:hover::after, .recent-request-card:hover::after, .component-group-row:hover::after { opacity: 0; }
 }
+
+/* Keep the network centers visible without the continuous marquee motion. */
+.partner-marquee { mask-image: none; }
+.partner-marquee-track { width: 100%; animation: none; will-change: auto; }
+.partner-marquee-group { flex-wrap: wrap; justify-content: flex-start; }

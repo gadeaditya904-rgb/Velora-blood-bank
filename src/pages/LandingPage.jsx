@@ -779,15 +779,13 @@ export default function LandingPage() {
         {!overview.loading && !overview.error && overview.bloodBanks.length > 0 && (
           <div className="partner-marquee" role="group" aria-label="Blood bank centers in the network">
             <div className="partner-marquee-track">
-              {[false, true].map((duplicate) => (
-                <div className="partner-marquee-group" key={duplicate ? 'duplicate' : 'centers'} aria-hidden={duplicate || undefined}>
-                  {overview.bloodBanks.map((bank) => (
-                    <span className="partner-marquee-item" key={bank.bank_id}>
-                      <Building2 size={15} aria-hidden="true" /> {bank.bank_name}
-                    </span>
-                  ))}
-                </div>
-              ))}
+              <div className="partner-marquee-group">
+                {overview.bloodBanks.map((bank) => (
+                  <span className="partner-marquee-item" key={bank.bank_id}>
+                    <Building2 size={15} aria-hidden="true" /> {bank.bank_name}
+                  </span>
+                ))}
+              </div>
             </div>
           </div>
         )}

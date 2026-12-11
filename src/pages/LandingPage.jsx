@@ -361,10 +361,6 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-operations" aria-labelledby="landing-operations-title">
-        <svg className="operations-ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
-          <path className="operations-ecg-base" d="M0 62H190l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0H1200" />
-          <path className="operations-ecg-trace" pathLength="1000" d="M0 62H190l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0H1200" />
-        </svg>
         <motion.div
           className="landing-operations-heading"
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}
@@ -372,66 +368,31 @@ export default function LandingPage() {
           viewport={{ once: true, amount: 0.25 }}
           transition={{ duration: reduceMotion ? 0.01 : 0.42, ease: [0.22, 1, 0.36, 1] }}
         >
-          <span className="landing-operations-kicker"><span /> A clearer way to coordinate</span>
-          <h2 id="landing-operations-title">From donation to available stock</h2>
-          <p>Give teams one calm, practical view of the records that keep blood moving safely.</p>
+          <span className="landing-operations-kicker"><span /> Velora blood network</span>
+          <h2 id="landing-operations-title">Blood care, from people to hospitals</h2>
+          <p>See the real work behind every donation, every recorded unit, and every hospital request.</p>
         </motion.div>
 
-        <div className="landing-operations-grid">
-          <motion.article
-            className="operations-photo-card"
-            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.18 }}
-            transition={{ duration: reduceMotion ? 0.01 : 0.48, ease: [0.22, 1, 0.36, 1] }}
-          >
-            <FadeImage src="/blood-donation.jpg" alt="A donor receiving attentive care during a blood donation" loading="lazy" />
-            <div className="operations-photo-shade" />
-            <div className="operations-photo-copy">
-              <span>DONOR CARE</span>
-              <h3>Every unit starts with a person.</h3>
-              <p>Appointments and donor records help teams keep each visit organized.</p>
-              <Link to="/donors">Explore donor records <ArrowRight size={15} /></Link>
-            </div>
-            <div className="operations-photo-index"><span>01</span><i /> DONATION RECORD</div>
-          </motion.article>
-
-          <div className="operations-workflow">
+        <div className="operations-photo-grid">
+          {[
+            { src: '/blood-donation.jpg', alt: 'A donor receiving care during blood collection', label: 'Donation', detail: 'A donor gives blood at a collection center.', link: '/donors', action: 'Donor records' },
+            { src: '/blood-batches.jpg', alt: 'Labeled blood bags prepared for storage and use', label: 'Blood stock', detail: 'Units are recorded by group and component.', link: '/inventory', action: 'View inventory' },
+            { src: '/ambulance-logistics.jpg', alt: 'Paramedics beside an ambulance', label: 'Hospital requests', detail: 'Care teams coordinate requests across centers.', link: '/requests', action: 'View requests' },
+          ].map((item, index) => (
             <motion.article
-              className="operations-workflow-card batch-card"
-              initial={reduceMotion ? false : { opacity: 0, x: 14 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: reduceMotion ? 0.01 : 0.42, delay: reduceMotion ? 0 : 0.08, ease: [0.22, 1, 0.36, 1] }}
+              className="operations-photo-item"
+              key={item.label}
+              initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.18 }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.38, delay: reduceMotion ? 0 : index * 0.07, ease: [0.22, 1, 0.36, 1] }}
             >
-              <div className="workflow-card-top"><span>02 / BATCH RECORD</span><span className="workflow-card-icon"><Droplets size={17} /></span></div>
-              <div className="handmade-blood-bag" aria-hidden="true">
-                <span className="blood-bag-cap" /><span className="blood-bag-neck" />
-                <div className="blood-bag-body"><i /><b>VELORA</b><small>UNIT · VERIFIED</small><em /></div>
-                <span className="blood-bag-tube" />
-              </div>
-              <div className="workflow-card-copy"><h3>Track each batch.</h3><p>Group, component, collection and expiry stay together in one record.</p></div>
-              <Link to="/inventory" aria-label="Explore blood inventory"><ArrowRight size={17} /></Link>
+              <Link to={item.link} className="operations-photo-link">
+                <div className="operations-photo-frame"><FadeImage src={item.src} alt={item.alt} loading="lazy" /></div>
+                <div className="operations-photo-caption"><span>{item.label}</span><p>{item.detail}</p><strong>{item.action} <ArrowRight size={14} /></strong></div>
+              </Link>
             </motion.article>
-
-            <motion.article
-              className="operations-workflow-card route-card"
-              initial={reduceMotion ? false : { opacity: 0, x: 14 }}
-              whileInView={{ opacity: 1, x: 0 }}
-              viewport={{ once: true, amount: 0.2 }}
-              transition={{ duration: reduceMotion ? 0.01 : 0.42, delay: reduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <div className="workflow-card-top"><span>03 / CARE COORDINATION</span><span className="workflow-card-icon route-icon"><Building2 size={17} /></span></div>
-              <div className="route-visual" aria-hidden="true">
-                <span className="route-node route-node-start"><Droplets size={17} /></span>
-                <span className="route-dash route-dash-one" /><span className="route-dash route-dash-two" />
-                <span className="route-node route-node-end"><Building2 size={17} /></span>
-                <span className="route-waypoint"><i /></span>
-              </div>
-              <div className="workflow-card-copy"><h3>Make the next step clear.</h3><p>Requests and movement history help teams coordinate with their network.</p></div>
-              <Link to="/requests" aria-label="Explore blood requests"><ArrowRight size={17} /></Link>
-            </motion.article>
-          </div>
+          ))}
         </div>
 
         <motion.div
@@ -442,18 +403,15 @@ export default function LandingPage() {
           transition={{ duration: reduceMotion ? 0.01 : 0.42, ease: [0.22, 1, 0.36, 1] }}
         >
           <div className="coverage-summary">
-            <span className="coverage-summary-icon"><ShieldCheck size={20} /></span>
-            <div><span>NETWORK SNAPSHOT</span><h3>Eight blood groups, one connected view.</h3><p>Live totals from the stock records currently available to Velora.</p></div>
+            <div><span>LIVE INVENTORY</span><h3>Stock by blood group</h3><p>Current recorded units across all listed centers.</p></div>
           </div>
           <div className="coverage-groups" aria-label="Current units by blood group">
-            {BLOOD_GROUPS.map((group, index) => {
+            {BLOOD_GROUPS.map((group) => {
               const units = stockByGroup[group];
-              const percent = Math.min(100, Math.round((units / Math.max(...Object.values(stockByGroup), 1)) * 100));
               return (
-                <motion.div className="coverage-group" key={group} initial={reduceMotion ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.28, delay: reduceMotion ? 0 : index * 0.035 }}>
-                  <div><strong>{group}</strong><span>{overview.loading || overview.error ? '—' : units}</span></div>
-                  <span className="coverage-track"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: overview.loading || overview.error ? 0 : percent / 100 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.65, delay: reduceMotion ? 0 : 0.1 + index * 0.035 }} /></span>
-                </motion.div>
+                <div className="coverage-group" key={group}>
+                  <strong>{group}</strong><span>{overview.loading || overview.error ? '—' : units} <small>units</small></span>
+                </div>
               );
             })}
           </div>

@@ -1,4 +1,5 @@
 import { cloneElement, isValidElement, useId, useMemo, useState } from 'react';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 
 function cleanRecordReferences(content) {
@@ -27,6 +28,7 @@ export default function DataTable({
   emptyDescription = 'Try clearing your search filter or add a new record.',
 }) {
   const [query, setQuery] = useState('');
+  const reduceMotion = useReducedMotion();
   const searchId = useId();
   const captionId = useId();
 
@@ -128,8 +130,21 @@ export default function DataTable({
                 </td>
               </tr>
             ) : (
-              filtered.map((row) => (
-                <tr className="data-table-row" key={row[rowKey]}>
+              <AnimatePresence>
+              {filtered.map((row, index) => (
+                <motion.tr
+                  className="data-table-row"
+                  key={row[rowKey]}
+                  layout={!reduceMotion}
+                  initial={reduceMotion ? false : { opacity: 0, y: 7 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                  transition={{
+                    layout: { duration: reduceMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] },
+                    opacity: { duration: reduceMotion ? 0.01 : 0.22, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.025 },
+                    y: { duration: reduceMotion ? 0.01 : 0.28, delay: reduceMotion ? 0 : Math.min(index, 8) * 0.025, ease: [0.22, 1, 0.36, 1] },
+                  }}
+                >
                   {columns.map((col) => (
                     <td key={col.key} data-label={col.label}>
                       {cleanRecordReferences(col.render ? col.render(row) : row[col.key] ?? '—')}
@@ -163,8 +178,9 @@ export default function DataTable({
                       </div>
                     </td>
                   )}
-                </tr>
-              ))
+                </motion.tr>
+              ))}
+              </AnimatePresence>
             )}
           </tbody>
         </table>

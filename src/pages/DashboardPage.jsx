@@ -21,9 +21,10 @@ import AnimatedNumber from '../components/AnimatedNumber';
 import BloodBadge from '../components/BloodBadge';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
-import { PREMIUM_EASE } from '../lib/motion';
+import { PREMIUM_EASE, revealItemVariants, reducedRevealItemVariants, staggerContainerVariants } from '../lib/motion';
 
 const DashboardBloodCellsScene = lazy(() => import('../components/3d/DashboardBloodCellsScene'));
+const MotionLink = motion.create(Link);
 
 export default function DashboardPage() {
   const { overview, refreshTick, triggerRefresh, addToast, user } = useVelora();
@@ -157,8 +158,8 @@ export default function DashboardPage() {
         <LoadingState label="Loading operations dashboard..." />
       ) : (
         <>
-          <div className="kpi-grid">
-        <div className="kpi-card">
+          <motion.div className="kpi-grid" variants={staggerContainerVariants} initial="hidden" animate="visible">
+        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Total Units Available</div>
             <div className="kpi-value"><AnimatedNumber value={totalUnits} /></div>
@@ -167,9 +168,9 @@ export default function DashboardPage() {
           <div className="kpi-icon" style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}>
             <Droplets size={20} />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="kpi-card">
+        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Registered Donors</div>
             <div className="kpi-value"><AnimatedNumber value={overview.donors.length} /></div>
@@ -178,9 +179,9 @@ export default function DashboardPage() {
           <div className="kpi-icon" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}>
             <UsersRound size={20} strokeWidth={1.6} />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="kpi-card">
+        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">High-Priority Pending</div>
             <div className="kpi-value"><AnimatedNumber value={highPending.length} /></div>
@@ -189,9 +190,9 @@ export default function DashboardPage() {
           <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}>
             <Siren size={20} />
           </div>
-        </div>
+        </motion.div>
 
-        <div className="kpi-card">
+        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Positive Screening Alerts</div>
             <div className="kpi-value"><AnimatedNumber value={positiveTests.length} /></div>
@@ -200,12 +201,12 @@ export default function DashboardPage() {
           <div className="kpi-icon" style={{ background: 'var(--crimson-soft)', color: 'var(--crimson-dark)' }}>
             <AlertTriangle size={20} />
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Inventory & Alerts */}
-      <div className="two-col" style={{ marginBottom: '1.5rem' }}>
-        <div className="card dashboard-inventory-card">
+      <motion.div className="two-col" style={{ marginBottom: '1.5rem' }} variants={staggerContainerVariants} initial="hidden" animate="visible">
+        <motion.div className="card dashboard-inventory-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <div className="card-header dashboard-inventory-header">
             <div>
               <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>Component & Blood Group Inventory</h3>
@@ -240,7 +241,7 @@ export default function DashboardPage() {
                 const pct = Math.min(100, Math.round((units / Math.max(totalUnits, 1)) * 300));
                 const isLow = overview.bloodStock.length > 0 && units <= lowStockThreshold;
                 return (
-                  <div key={bloodGroup} className={`dashboard-stock-row ${isLow ? 'is-low-stock' : ''}`}>
+                  <motion.div key={bloodGroup} layout={!reduceMotion} initial={reduceMotion ? false : { opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: -5 }} transition={{ duration: reduceMotion ? 0.01 : 0.28, delay: reduceMotion ? 0 : index * 0.035, ease: PREMIUM_EASE }} className={`dashboard-stock-row ${isLow ? 'is-low-stock' : ''}`}>
                     <BloodBadge group={bloodGroup} />
                     <div className="dashboard-stock-track" aria-label={`${bloodGroup}: ${units} units`}>
                       <motion.div
@@ -263,15 +264,15 @@ export default function DashboardPage() {
                     </div>
                       <span className="mono dashboard-stock-quantity"><AnimatedNumber value={units} /> u</span>
                     {isLow && <span className="low-stock-tag">LOW</span>}
-                  </div>
+                  </motion.div>
                 );
               })}
               {showLowStockOnly && visibleStockLevels.length === 0 && <p className="stock-filter-empty">All blood groups are above {lowStockThreshold} units.</p>}
             </div>
           </div>
-        </div>
+        </motion.div>
 
-        <div className="card">
+        <motion.div className="card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <div className="card-header">
             <h3 style={{ margin: 0, fontSize: '1rem', fontWeight: 700 }}>
               Safety Screening & Urgent Alerts
@@ -282,9 +283,10 @@ export default function DashboardPage() {
           </div>
           <div className="card-body dashboard-alert-list">
             {positiveTests.map((t) => (
-              <article
+              <motion.article
                 key={t.test_id}
                 className="dashboard-alert-card is-critical"
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0.01 : 0.3, ease: PREMIUM_EASE }}
               >
                 <span className="dashboard-alert-icon"><AlertTriangle size={19} /></span>
                 <div className="dashboard-alert-copy">
@@ -293,13 +295,14 @@ export default function DashboardPage() {
                   <p>HIV: {t.HIV_result} <span aria-hidden="true">·</span> Hepatitis: {t.Hepatitis_result} <span aria-hidden="true">·</span> Malaria: {t.malaria_result}</p>
                 </div>
                 <span className="dashboard-alert-blood"><BloodBadge group={t.blood_group} /></span>
-              </article>
+              </motion.article>
             ))}
 
             {highPending.map((req) => (
-              <article
+              <motion.article
                 key={req.request_id}
                 className="dashboard-alert-card is-urgent"
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0.01 : 0.3, ease: PREMIUM_EASE }}
               >
                 <span className="dashboard-alert-icon"><Siren size={19} /></span>
                 <div className="dashboard-alert-copy">
@@ -308,13 +311,14 @@ export default function DashboardPage() {
                   <p>Recipient {req.recipient_id} <span aria-hidden="true">·</span> Needed {req.request_date}</p>
                 </div>
                 <span className="dashboard-alert-blood"><BloodBadge group={req.blood_group} /></span>
-              </article>
+              </motion.article>
             ))}
 
             {transactions.slice(0, 3).map((tx) => (
-              <article
+              <motion.article
                 key={tx.transaction_id}
                 className="dashboard-alert-card is-activity"
+                initial={reduceMotion ? false : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: reduceMotion ? 0.01 : 0.3, ease: PREMIUM_EASE }}
               >
                 <span className="dashboard-alert-icon"><ClipboardList size={19} /></span>
                 <div className="dashboard-alert-copy">
@@ -323,7 +327,7 @@ export default function DashboardPage() {
                   <p>Request {tx.request_id} <span aria-hidden="true">·</span> {tx.transaction_date}</p>
                 </div>
                 <StatusBadge value={tx.status} />
-              </article>
+              </motion.article>
             ))}
             {positiveTests.length === 0 &&
               highPending.length === 0 &&
@@ -334,8 +338,8 @@ export default function DashboardPage() {
                 />
               )}
           </div>
-        </div>
-      </div>
+        </motion.div>
+      </motion.div>
 
       {/* Quick Actions */}
       <section className="quick-actions-section">
@@ -345,40 +349,40 @@ export default function DashboardPage() {
             <p>Jump straight to the tasks your team handles every day.</p>
           </div>
         </div>
-        <div className="quick-actions-grid">
-          <Link to="/donors" className="quick-action-card">
+        <motion.div className="quick-actions-grid" variants={staggerContainerVariants} initial="hidden" animate="visible">
+          <MotionLink to="/donors" className="quick-action-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
             <span className="quick-action-icon donors"><CalendarPlus size={20} /></span>
             <span className="quick-action-copy">
               <strong>Donor appointments</strong>
               <span>Review donors and manage donation slots.</span>
             </span>
             <span className="quick-action-arrow"><ChevronRight size={18} aria-hidden="true" /></span>
-          </Link>
-          <Link to="/inventory" className="quick-action-card">
+          </MotionLink>
+          <MotionLink to="/inventory" className="quick-action-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
             <span className="quick-action-icon inventory"><Droplets size={20} /></span>
             <span className="quick-action-copy">
               <strong>Blood stock</strong>
               <span>Check available units by group and component.</span>
             </span>
             <span className="quick-action-arrow"><ChevronRight size={18} aria-hidden="true" /></span>
-          </Link>
-          <Link to="/requests" className="quick-action-card">
+          </MotionLink>
+          <MotionLink to="/requests" className="quick-action-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
             <span className="quick-action-icon requests"><ClipboardList size={20} /></span>
             <span className="quick-action-copy">
               <strong>Urgent requests</strong>
               <span>{highPending.length} high-priority requests need review.</span>
             </span>
             <span className="quick-action-arrow"><ChevronRight size={18} aria-hidden="true" /></span>
-          </Link>
-          <Link to="/donations" className="quick-action-card">
+          </MotionLink>
+          <MotionLink to="/donations" className="quick-action-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
             <span className="quick-action-icon screening"><FlaskConical size={20} /></span>
             <span className="quick-action-copy">
               <strong>Lab screening</strong>
               <span>Review test results and donation safety.</span>
             </span>
             <span className="quick-action-arrow"><ChevronRight size={18} aria-hidden="true" /></span>
-          </Link>
-        </div>
+          </MotionLink>
+        </motion.div>
       </section>
 
         </>

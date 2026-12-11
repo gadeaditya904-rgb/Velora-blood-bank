@@ -1,4 +1,5 @@
 import { useEffect, useId, useMemo, useState } from 'react';
+import { motion, useReducedMotion } from 'framer-motion';
 import { Building, Droplets } from 'lucide-react';
 import { BLOOD_GROUPS, COMPONENT_TYPES } from '../config/constants';
 import { bloodBankApi } from '../api/services/bloodBankApi';
@@ -10,9 +11,11 @@ import BloodBadge from '../components/BloodBadge';
 import AnimatedNumber from '../components/AnimatedNumber';
 import StatusBadge from '../components/StatusBadge';
 import { ErrorState } from '../components/StateFeedback';
+import { PREMIUM_EASE, revealItemVariants, reducedRevealItemVariants, staggerContainerVariants } from '../lib/motion';
 
 export default function InventoryPage() {
   const { addToast, refreshTick, triggerRefresh } = useVelora();
+  const reduceMotion = useReducedMotion();
   const idPrefix = useId();
   const [tab, setTab] = useState('stock');
   const [stock, setStock] = useState([]);
@@ -267,12 +270,12 @@ export default function InventoryPage() {
               <strong><AnimatedNumber value={totalFilteredUnits} /> <small>units</small></strong>
             </div>
           </div>
-          <div className="inventory-group-grid">
+          <motion.div className="inventory-group-grid" variants={staggerContainerVariants} initial="hidden" animate="visible">
             {groupTotals.map(({ bloodGroup, units }) => {
               const low = filteredStock.length > 0 && units <= 20;
               const fill = Math.round((units / maxGroupUnits) * 100);
               return (
-                <article key={bloodGroup} className={`inventory-group-card ${low ? 'is-low' : ''}`}>
+                <motion.article key={bloodGroup} className={`inventory-group-card ${low ? 'is-low' : ''}`} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
                   <div className="inventory-group-card-top">
                     <BloodBadge group={bloodGroup} />
                     {low && <span className="inventory-low-indicator"><span /> Low</span>}
@@ -284,12 +287,17 @@ export default function InventoryPage() {
                     role="img"
                     aria-label={`${bloodGroup} stock level: ${units} units`}
                   >
-                    <span style={{ width: `${fill}%` }} />
+                    <motion.span
+                      initial={{ scaleX: reduceMotion ? 1 : 0 }}
+                      animate={{ scaleX: 1 }}
+                      transition={{ duration: reduceMotion ? 0.01 : 0.62, delay: reduceMotion ? 0 : 0.12, ease: PREMIUM_EASE }}
+                      style={{ width: `${fill}%`, transformOrigin: 'left center' }}
+                    />
                   </div>
-                </article>
+                </motion.article>
               );
             })}
-          </div>
+          </motion.div>
         </section>
       )}
 

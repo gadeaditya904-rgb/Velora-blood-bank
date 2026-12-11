@@ -460,14 +460,19 @@ export default function Layout() {
         </footer>
       </div>
 
+      <AnimatePresence>
       {quickNavOpen && (
-        <div className="quick-nav-backdrop" onMouseDown={() => setQuickNavOpen(false)}>
-          <section
+        <motion.div className="quick-nav-backdrop" onMouseDown={() => setQuickNavOpen(false)} initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0.01 : 0.18 }}>
+          <motion.section
             className="quick-nav-dialog"
             role="dialog"
             aria-modal="true"
             aria-labelledby="quick-nav-title"
             onMouseDown={(event) => event.stopPropagation()}
+            initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 8, scale: 0.985 }}
+            animate={{ opacity: 1, y: 0, scale: 1 }}
+            exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: 4, scale: 0.99 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <div className="quick-nav-search-row">
               <Search size={19} aria-hidden="true" />
@@ -502,9 +507,10 @@ export default function Layout() {
               )}
             </div>
             <div className="quick-nav-hint"><kbd>Esc</kbd> to close</div>
-          </section>
-        </div>
+          </motion.section>
+        </motion.div>
       )}
+      </AnimatePresence>
       <ToastContainer />
     </div>
   );

@@ -55,7 +55,7 @@ function RackModel({ reduceMotion, palette }) {
           <meshStandardMaterial color={palette.paper} roughness={0.45} />
         </mesh>
       ))}
-      {TUBE_X.map((x, index) => <TestTube key={x} x={x} index={index} />)}
+      {TUBE_X.map((x, index) => <TestTube key={x} x={x} index={index} palette={palette} />)}
     </group>
   );
 }

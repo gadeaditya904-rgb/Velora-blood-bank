@@ -965,3 +965,11 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .landing-page .premium-hero .hero-photo-frame { height: min(48svh, 250px); }
   .landing-page .premium-hero .hero-blood-bag-scene { height: min(42svh, 220px); }
 }
+
+/* User-requested additional 10% compact scale, centered to preserve full viewport width. */
+.landing-page .premium-hero {
+  zoom: .9;
+  width: 111.1112%;
+  max-width: none;
+  margin-inline: -5.5556%;
+}

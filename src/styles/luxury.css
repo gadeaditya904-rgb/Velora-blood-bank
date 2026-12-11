@@ -131,7 +131,8 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
 .premium-hero .hero-title { color: var(--paper); font-family: var(--font-display); font-weight: 600; letter-spacing: -.045em; }
 .premium-hero .hero-desc { color: var(--paper-muted); font-size: 1rem; }
 .premium-hero-actions .btn-primary { border-color: var(--accent); background: var(--accent); color: var(--paper); box-shadow: 0 12px 28px rgba(215,38,61,.18); }
-.hero-donor-cta,
+.premium-hero-actions .hero-donor-cta { border: 1px solid var(--hairline-strong); background: var(--surface); color: var(--paper); box-shadow: inset 0 1px 0 rgba(241,245,249,.04); }
+.premium-hero-actions .hero-donor-cta:hover:not(:disabled) { border-color: var(--accent-border); background: var(--accent-soft); color: var(--paper); }
 .hero-request-link { color: var(--paper); }
 .premium-hero-stats { border-color: var(--hairline); }
 .premium-hero-stats strong { color: var(--paper); }
@@ -150,7 +151,8 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
 .hero-blood-bag-scene { width: min(100%, 430px); height: 330px; }
 .hero-blood-bag-scene canvas { display: block; width: 100%; height: 100%; }
 .blood-bag-scene-fallback { display: grid; width: 100%; height: 100%; place-items: center; }
-.blood-bag-scene-fallback span { width: 120px; height: 190px; border: 1px solid var(--hairline-strong); border-radius: 24px 24px 32px 32px; background: linear-gradient(180deg, var(--paper) 0 48%, var(--accent) 49% 100%); box-shadow: 0 24px 70px rgba(215,38,61,.2); }
+.blood-bag-fallback-art { display: block; width: min(230px, 75%); height: min(310px, 94%); overflow: visible; filter: drop-shadow(0 18px 24px rgba(215,38,61,.2)); animation: bloodBagFloat 5.4s ease-in-out infinite; }
+@keyframes bloodBagFloat { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-7px) rotate(1deg); } }
 .hero-ecg-line { position: absolute; bottom: 2.65rem; left: 8%; width: 84%; height: 42px; overflow: visible; }
 .hero-ecg-line path { fill: none; stroke: var(--accent); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 520; stroke-dashoffset: 520; animation: heroTrace 4.8s ease-in-out infinite; }
 .hero-blood-bag-frame figcaption { position: absolute; bottom: .9rem; left: 1.15rem; color: var(--paper-muted); font-size: .78rem; }
@@ -437,6 +439,7 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
   10% { opacity: 1; transform: translateY(-6px) scale(1); }
 }
 @media (prefers-reduced-motion: reduce) {
+  .blood-bag-fallback-art { animation: none; }
   .hero-ecg-line path { animation: none; stroke-dashoffset: 0; }
   .workflow-timeline-marker { transition: none; }
   .workflow-route-dot { display: none; }

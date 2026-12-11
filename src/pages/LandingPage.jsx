@@ -48,8 +48,8 @@ function dateForInput(daysFromToday = 0) {
 
 const EDITORIAL_PHOTOS = [
   { ...LOCAL_PHOTOS.tracking, title: 'Blood stock', detail: 'Components are recorded by group, bank, and expiry date.', href: '/inventory', className: 'editorial-photo-stock' },
-  { ...LOCAL_PHOTOS.corridor, title: 'Hospital requests', detail: 'Teams review incoming requests alongside the available stock.', href: '/requests', className: 'editorial-photo-requests' },
-  { ...LOCAL_PHOTOS.microscope, title: 'Laboratory review', detail: 'Screening teams record results before stock is released.', href: '/donations', className: 'editorial-photo-lab' },
+  { ...LOCAL_PHOTOS.dispatch, title: 'Hospital requests', detail: 'Teams review incoming requests alongside the available stock.', href: '/requests', className: 'editorial-photo-requests' },
+  { ...LOCAL_PHOTOS.screening, title: 'Laboratory review', detail: 'Screening teams record results before stock is released.', href: '/donations', className: 'editorial-photo-lab' },
 ];
 
 export default function LandingPage() {
@@ -826,7 +826,8 @@ export default function LandingPage() {
           </div>
         </motion.div>
         <motion.div className="donation-spotlight-visual donation-spotlight-photo photo-frame" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
-          <div className="donation-photo-caption"><span>DONATION VISIT</span><strong>One record at a time.</strong><small>Keep each handoff visible to the team.</small></div>
+          <img className="photo-image" src={LOCAL_PHOTOS.stock.src} width={LOCAL_PHOTOS.stock.width} height={LOCAL_PHOTOS.stock.height} loading="lazy" decoding="async" alt="Blood component bags prepared for storage and tracking" />
+          <div className="donation-photo-caption"><span>INVENTORY IN VIEW</span><strong>Each unit, accounted for.</strong><small>Group, component, and expiry stay visible to the team.</small></div>
         </motion.div>
       </section>
 

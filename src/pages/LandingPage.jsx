@@ -4,6 +4,7 @@ import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
+  MapPin,
   CalendarPlus,
   ChartNoAxesCombined,
   CheckCircle2,
@@ -18,6 +19,7 @@ import {
   ShieldCheck,
   Siren,
   Zap,
+  RefreshCw,
 } from 'lucide-react';
 import { APPOINTMENT_PURPOSES, BLOOD_GROUPS, COMPONENT_TYPES } from '../config/constants';
 import { useVelora } from '../context/VeloraContext';
@@ -37,7 +39,7 @@ const LandingTubeRackScene = lazy(() => import('../components/3d/LandingTubeRack
 const ComponentModelScene = lazy(() => import('../components/3d/ComponentModelScene'));
 
 export default function LandingPage() {
-  const { isAuthenticated, overview, addToast, triggerRefresh } = useVelora();
+  const { isAuthenticated, overview, addToast, triggerRefresh, useMock } = useVelora();
   const reduceMotion = useReducedMotion();
   const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
   const formPrefix = useId();
@@ -48,6 +50,8 @@ export default function LandingPage() {
   const [selectedComponent, setSelectedComponent] = useState(COMPONENT_TYPES[0]);
   const [componentModelPaused, setComponentModelPaused] = useState(false);
   const [mobileWelcomeOpen, setMobileWelcomeOpen] = useState(false);
+  const [selectedBloodGroup, setSelectedBloodGroup] = useState(null);
+  const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
 
   const [apptForm, setApptForm] = useState({
     donor_id: '1',
@@ -100,6 +104,22 @@ export default function LandingPage() {
   );
   const componentScale = Math.max(...Object.values(selectedComponentLevels), 1);
 
+  const selectedGroupBanks = useMemo(() => {
+    if (!selectedBloodGroup) return [];
+    const totals = new Map();
+    overview.bloodStock
+      .filter((item) => item.blood_group === selectedBloodGroup)
+      .forEach((item) => {
+        const bankId = Number(item.bank_id ?? item.blood_bank_id);
+        const bank = overview.bloodBanks.find((entry) => Number(entry.bank_id) === bankId);
+        if (!bank) return;
+        const current = totals.get(bankId) || { bank, units: 0 };
+        current.units += Number(item.units_available || 0);
+        totals.set(bankId, current);
+      });
+    return [...totals.values()].sort((a, b) => b.units - a.units);
+  }, [selectedBloodGroup, overview.bloodStock, overview.bloodBanks]);
+
   useEffect(() => {
     if (typeof window.matchMedia !== 'function' || !window.matchMedia('(max-width: 760px)').matches) {
       return undefined;
@@ -123,6 +143,11 @@ export default function LandingPage() {
 
     return () => window.clearTimeout(timer);
   }, []);
+
+  useEffect(() => {
+    if (overview.loading || overview.error) return;
+    setLastUpdatedAt(new Date());
+  }, [overview.loading, overview.error, overview.bloodStock, overview.bloodBanks]);
 
   useEffect(() => {
     if (reduceMotion || typeof IntersectionObserver === 'undefined') return undefined;
@@ -213,12 +238,12 @@ export default function LandingPage() {
   return (
     <div className="landing-page">
       {/* Hero Section */}
-      <section className="hero-section">
+      <section className="hero-section premium-hero">
         <div className="hero-medical-floats" aria-hidden="true">
           <span className="hero-float-cross">+</span>
           <span className="hero-float-ring" />
         </div>
-        <div className="hero-grid">
+        <div className="hero-grid premium-hero-grid">
           <motion.div
             className="landing-hero-copy"
             variants={reduceMotion ? reducedRevealItemVariants : staggerContainerVariants}
@@ -227,217 +252,175 @@ export default function LandingPage() {
           >
             <motion.div variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} className="hero-eyebrow">
               <Zap size={14} aria-hidden="true" />
-              Velora HealthTech · Blood Logistics & Donor Network
+              Connected care for every blood group
             </motion.div>
             <motion.h1 className="hero-title" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              Every unit tracked. Every request answered.
+              Find the right blood. Bring care closer.
             </motion.h1>
             <motion.p className="hero-desc" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              A trusted network connecting donors, blood banks, and hospitals to help patients get the blood they need.
+              Velora brings donors, hospitals, and blood bank teams together with clear stock records and a simpler way to coordinate care.
             </motion.p>
-            <motion.div className="hero-actions" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              <button
-                type="button"
-                className="btn btn-primary"
-                onClick={() => setApptOpen(true)}
-              >
-                <CalendarPlus size={17} />
-                Book Donation Slot
-              </button>
-              <button
-                type="button"
-                className="btn"
-                style={{
-                  background: 'rgba(255,255,255,0.12)',
-                  color: '#fff',
-                  borderColor: 'rgba(255,255,255,0.22)',
-                }}
-                onClick={() => setReqOpen(true)}
-              >
-                <Siren size={17} />
-                Request Blood Unit
-              </button>
-              {isAuthenticated ? (
-                <Link
-                  to="/dashboard"
-                  className="btn"
-                  style={{ background: '#fff', color: '#0f172a' }}
-                >
-                  Open My Dashboard
-                  <ArrowRight size={16} aria-hidden="true" />
-                </Link>
-              ) : (
-                <Link
-                  to="/login"
-                  className="btn btn-shine"
-                  style={{ background: '#fff', color: '#0f172a' }}
-                >
-                  <LogIn size={16} aria-hidden="true" />
-                  Login to Dashboard
-                </Link>
-              )}
-              <Link to="/learn-more" className="btn hero-learn-more-btn">
-                Learn how donation works
-                <ArrowRight size={16} aria-hidden="true" />
+            <motion.div className="hero-actions premium-hero-actions" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+              <Link to="/inventory" className="btn btn-primary">
+                <Search size={17} aria-hidden="true" /> Find Blood Availability
               </Link>
+              <button type="button" className="btn hero-donor-cta" onClick={() => setApptOpen(true)}>
+                <CalendarPlus size={17} aria-hidden="true" /> Become a Donor
+              </button>
+              <button type="button" className="hero-request-link" onClick={() => setReqOpen(true)}>
+                Need blood for a patient? Submit a request <ArrowRight size={15} aria-hidden="true" />
+              </button>
             </motion.div>
-
-            <motion.div
-              className="landing-hero-stats"
-              variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-              style={{
-                display: 'flex',
-                flexWrap: 'wrap',
-                gap: '1.5rem',
-                marginTop: '1.75rem',
-                paddingTop: '1.25rem',
-                borderTop: '1px solid rgba(255,255,255,0.12)',
-                fontSize: '0.86rem',
-                color: '#cbd5e1',
-              }}
-            >
-              <div>
-                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={totalUnits} startOnView />
-                </strong>
-                Available Units
-              </div>
-              <div>
-                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={overview.bloodBanks.length} startOnView />
-                </strong>
-                Blood Banks
-              </div>
-              <div>
-                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={overview.hospitals.length} startOnView />
-                </strong>
-                Partner Hospitals
-              </div>
-              <div>
-                <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={pendingRequests} startOnView />
-                </strong>
-                Pending Requests
-              </div>
+            <motion.div className="landing-hero-stats premium-hero-stats" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+              <div><strong><AnimatedNumber value={totalUnits} startOnView /></strong><span>Units listed</span></div>
+              <div><strong><AnimatedNumber value={overview.bloodBanks.length} startOnView /></strong><span>Blood bank centers</span></div>
+              <div><strong><AnimatedNumber value={pendingRequests} startOnView /></strong><span>Requests pending</span></div>
             </motion.div>
+            <div className="hero-account-link">
+              {isAuthenticated ? <Link to="/dashboard">Open operations dashboard <ArrowRight size={14} /></Link> : <Link to="/login"><LogIn size={14} /> Sign in to your account</Link>}
+              <Link to="/learn-more">Learn how donation works <ArrowRight size={14} /></Link>
+            </div>
           </motion.div>
 
-          {/* Live Blood Group Availability Panel */}
           <motion.div
-            className="hero-panel landing-hero-visual"
+            className="landing-hero-visual premium-hero-visual"
             initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 20 }}
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            <figure className="hero-donation-photo">
-              <Suspense fallback={<div className="landing-model-placeholder" aria-hidden="true"><span />Preparing sample model</div>}>
-                <LandingTubeRackScene reduceMotion={reduceMotion} />
-              </Suspense>
-              <figcaption>
-                <span>Screened samples, ready for review</span>
-              </figcaption>
+            <figure className="hero-photo-frame">
+              <FadeImage src="/blood-donation.jpg" alt="A donor receiving care during a blood donation" loading="eager" />
+              <figcaption><span className="hero-photo-caption-dot" />Care starts with a safe, supported donation</figcaption>
             </figure>
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                marginBottom: '0.9rem',
-              }}
-            >
-              <span style={{ fontWeight: 700, fontSize: '0.95rem' }}>
-                Live Network Blood Stock
-              </span>
-              <span className="mono" style={{ fontSize: '0.72rem', color: '#8bd6cc' }}>
-                LIVE AVAILABILITY
-              </span>
+            <div className="hero-floating-card hero-floating-stock">
+              <span className="hero-floating-icon"><Droplets size={18} /></span>
+              <span><strong>{overview.loading ? '—' : totalUnits}</strong><small>units recorded</small></span>
             </div>
-            <motion.div
-              className="blood-grid-8 landing-stock-grid"
-              variants={staggerContainerVariants}
-              initial="hidden"
-              animate="visible"
-            >
-              {BLOOD_GROUPS.map((group) => {
-                const units = stockByGroup[group];
-                const fillPct = Math.min(100, Math.round((units / Math.max(totalUnits, 1)) * 320));
-                return (
-                  <motion.div key={group} className="blood-tile" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-                    <div className="blood-tile-group">{group}</div>
-                    <div className="blood-tile-units">{units}</div>
-                    <div className="blood-tile-label">units ready</div>
-                    <div className="blood-tile-meter" aria-hidden="true">
-                      <motion.span
-                        initial={{ scaleX: 0 }}
-                        animate={{ scaleX: fillPct / 100 }}
-                        transition={{ duration: reduceMotion ? 0.01 : 0.65, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
-                      />
-                    </div>
-                  </motion.div>
-                );
-              })}
-            </motion.div>
-            <div
-              style={{
-                marginTop: '0.95rem',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontSize: '0.78rem',
-                color: '#cbd5e1',
-              }}
-            >
-              <span>Whole Blood · Plasma · Platelets</span>
-              <Link to="/inventory" style={{ color: '#8bd6cc', fontWeight: 600 }}>
-                Inspect Stock →
-              </Link>
+            <div className="hero-floating-card hero-floating-banks">
+              <span className="hero-floating-icon mint"><Building2 size={18} /></span>
+              <span><strong>{overview.loading ? '—' : overview.bloodBanks.length}</strong><small>network centers</small></span>
+            </div>
+            <div className="hero-sample-card">
+              <div className="hero-sample-model" aria-hidden="true">
+                <Suspense fallback={<div className="landing-model-placeholder" aria-hidden="true"><span /></div>}>
+                  <LandingTubeRackScene reduceMotion={reduceMotion} />
+                </Suspense>
+              </div>
+              <div><span>TRACKED BY COMPONENT</span><strong>Whole blood · Plasma · Platelets</strong></div>
             </div>
           </motion.div>
         </div>
       </section>
 
-      {/* Animated Clinical Workflow Strip */}
+      <motion.section
+        id="availability"
+        className="availability-section"
+        aria-labelledby="availability-title"
+        initial={supportsViewportMotion && !reduceMotion ? 'hidden' : 'visible'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.12 }}
+        variants={staggerContainerVariants}
+      >
+        <div className="availability-heading">
+          <div>
+            <span className="section-eyebrow"><Droplets size={15} /> Stock across blood groups</span>
+            <h2 id="availability-title">Live Blood Availability</h2>
+            <p>Current quantities from the connected blood stock records. Select a group to see which centers list it.</p>
+          </div>
+          <div className="availability-tools">
+            <span className={`availability-updated ${overview.error ? 'is-error' : ''}`}>
+              <span className="availability-status-dot" />
+              {overview.loading ? 'Updating records' : overview.error ? 'Could not refresh' : `${useMock ? 'Sample records' : 'Network records'}${lastUpdatedAt ? ` · Updated ${lastUpdatedAt.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}` : ''}`}
+            </span>
+            <button className="btn btn-secondary btn-sm availability-refresh" type="button" onClick={triggerRefresh} disabled={overview.loading}>
+              <RefreshCw size={14} className={overview.loading ? 'is-spinning' : ''} /> Refresh
+            </button>
+          </div>
+        </div>
+
+        {overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : null}
+        <motion.div className="availability-grid" variants={staggerContainerVariants}>
+          {BLOOD_GROUPS.map((group) => {
+            const units = stockByGroup[group];
+            const maximum = Math.max(...Object.values(stockByGroup), 1);
+            const status = overview.loading ? 'Updating' : overview.error ? 'Data unavailable' : units === 0 ? 'Unavailable' : units <= 5 ? 'Critical' : units < 20 ? 'Low stock' : 'Available';
+            const statusKey = overview.loading ? 'loading' : overview.error ? 'unavailable' : units === 0 ? 'unavailable' : units <= 5 ? 'critical' : units < 20 ? 'low' : 'available';
+            return (
+              <motion.button
+                type="button"
+                key={group}
+                className={`availability-card status-${statusKey} ${selectedBloodGroup === group ? 'is-selected' : ''}`}
+                variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+                whileHover={reduceMotion ? undefined : { y: -3 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+                aria-expanded={selectedBloodGroup === group}
+                aria-label={`${group}: ${overview.loading || overview.error ? 'quantity unknown' : `${units} units`}, ${status}. Select to see centers.`}
+                onClick={() => setSelectedBloodGroup((current) => current === group ? null : group)}
+              >
+                <span className="availability-card-top">
+                  <span className="availability-blood-drop"><Droplets size={18} /></span>
+                  <span className={`availability-status status-${statusKey}`}><i />{status}</span>
+                </span>
+                <strong className="availability-group">{group}</strong>
+                <span className="availability-units"><b>{overview.loading || overview.error ? '—' : units}</b> units</span>
+                <span className="availability-progress" aria-hidden="true"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: units / maximum }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.65, ease: [0.22, 1, 0.36, 1] }} /></span>
+                <span className="availability-card-foot">{selectedBloodGroup === group ? 'Hide center details' : 'View centers'} <ArrowRight size={13} /></span>
+              </motion.button>
+            );
+          })}
+        </motion.div>
+
+        <AnimatePresence initial={false}>
+          {selectedBloodGroup && (
+            <motion.div className="availability-detail" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -5 }} transition={{ duration: reduceMotion ? 0.01 : 0.22 }}>
+              <div className="availability-detail-heading">
+                <div><span className="section-eyebrow">Center availability</span><h3>{selectedBloodGroup} blood group</h3></div>
+                <Link to="/inventory" className="feature-card-link">Open inventory <ArrowRight size={14} /></Link>
+              </div>
+              {overview.loading ? <p className="availability-detail-empty">Refreshing center-level stock records…</p> : overview.error ? <p className="availability-detail-empty">Center availability cannot be shown until the data source is available.</p> : selectedGroupBanks.length ? <div className="availability-center-list">
+                {selectedGroupBanks.map(({ bank, units }) => <div key={bank.bank_id} className="availability-center-row"><span className="availability-center-mark"><MapPin size={15} /></span><span><strong>{bank.bank_name}</strong><small>{bank.city}{bank.state ? `, ${bank.state}` : ''}</small></span><b>{units} units</b></div>)}
+              </div> : <p className="availability-detail-empty">No bank-level stock records are currently listed for {selectedBloodGroup}.</p>}
+              <button type="button" className="btn btn-primary btn-sm" onClick={() => { setReqForm((current) => ({ ...current, blood_group: selectedBloodGroup })); setReqOpen(true); }}>
+                <Siren size={14} /> Request {selectedBloodGroup}
+              </button>
+            </motion.div>
+          )}
+        </AnimatePresence>
+      </motion.section>
+
       <motion.section
         id="how-it-works"
-        className="workflow-strip"
-        aria-label="Blood Bank Workflow"
-        variants={reduceMotion ? reducedRevealItemVariants : staggerContainerVariants}
-        initial="hidden"
+        className="process-section"
+        aria-labelledby="process-title"
+        initial={supportsViewportMotion && !reduceMotion ? 'hidden' : 'visible'}
         whileInView="visible"
-        viewport={{ once: true, amount: 0.2 }}
+        viewport={{ once: true, amount: 0.16 }}
+        variants={staggerContainerVariants}
       >
-        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-          <span className="workflow-badge mono">01</span>
-          <div>
-            <strong>Donor Intake &amp; Slot Booking</strong>
-            <p>Eligibility checks (age ≥ 18) &amp; real-time appointment scheduling.</p>
-          </div>
-        </motion.div>
-        <div className="workflow-connector" aria-hidden="true" />
-        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-          <span className="workflow-badge mono">02</span>
-          <div>
-            <strong>Lab Safety Screening</strong>
-            <p>HIV, Hepatitis &amp; Malaria clearance before units enter active stock.</p>
-          </div>
-        </motion.div>
-        <div className="workflow-connector" aria-hidden="true" />
-        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-          <span className="workflow-badge mono">03</span>
-          <div>
-            <strong>Store Components</strong>
-            <p>Track blood groups, component batches, availability and expiry dates.</p>
-          </div>
-        </motion.div>
-        <div className="workflow-connector" aria-hidden="true" />
-        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-          <span className="workflow-badge mono">04</span>
-          <div>
-            <strong>Coordinate Fulfillment</strong>
-            <p>Review hospital requests and record each stock movement.</p>
-          </div>
-        </motion.div>
+        <div className="process-heading">
+          <span className="section-eyebrow"><ChartNoAxesCombined size={15} /> A coordinated workflow</span>
+          <h2 id="process-title">What happens behind the scenes?</h2>
+          <p>Each step is recorded by the people managing donations, inventory, and hospital requests.</p>
+        </div>
+        <div className="process-timeline">
+          {[
+            { icon: ClipboardList, title: 'Details are submitted', text: 'A donor books a slot or a hospital enters a blood request.' },
+            { icon: ShieldCheck, title: 'Eligibility and tests are recorded', text: 'Teams review donor eligibility and enter screening results.' },
+            { icon: Droplets, title: 'Stock is recorded', text: 'Available units are organized by blood group, component, and bank.' },
+            { icon: Building2, title: 'Requests are coordinated', text: 'Teams review priority, requested group, and listed stock.' },
+            { icon: CheckCircle2, title: 'Movements are logged', text: 'Issues, transfers, returns, and discards can be tracked in the ledger.' },
+          ].map((step, index) => {
+            const StepIcon = step.icon;
+            return (
+              <motion.article className="process-step" key={step.title} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3 }}>
+                <div className="process-step-art"><span className="process-step-number">{String(index + 1).padStart(2, '0')}</span><span className="process-step-icon"><StepIcon size={22} /></span></div>
+                <h3>{step.title}</h3>
+                <p>{step.text}</p>
+              </motion.article>
+            );
+          })}
+        </div>
+        <p className="process-note">Velora records the workflow and helps teams coordinate. Stock matching and clinical decisions remain with the responsible care teams.</p>
       </motion.section>
 
       {/* Core Platform Pillars */}
@@ -713,125 +696,86 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* Active Network Snapshot */}
-      <section className="two-col network-snapshot">
-        <div className="card network-card network-card-banks">
-          <div className="card-header network-card-header">
-            <div className="network-card-heading">
-              <Droplets size={18} style={{ color: 'var(--crimson)' }} />
-              <div>
-                <h3>Certified Blood Banks</h3>
-                <p>Verified partner locations near you</p>
-              </div>
-            </div>
-            <div className="public-bank-actions">
-              <label className="public-bank-search-wrap">
-                <Search size={15} aria-hidden="true" />
-                <input
-                  className="public-bank-search"
-                  type="search"
-                  value={bankSearch}
-                  onChange={(event) => setBankSearch(event.target.value)}
-                  placeholder="Search city or bank"
-                  aria-label="Search blood banks by name, city, or address"
-                />
-              </label>
-              <Link to="/inventory" className="btn btn-secondary btn-sm">
-                View All ({overview.bloodBanks.length})
-              </Link>
-            </div>
+      <section id="partners" className="partner-section" aria-labelledby="partners-title">
+        <div className="partner-heading">
+          <div>
+            <span className="section-eyebrow"><Building2 size={15} /> Connected locations</span>
+            <h2 id="partners-title">Blood bank centers</h2>
+            <p>Explore the centers and contact details currently listed in the Velora network.</p>
           </div>
-          <div className="card-body network-card-body">
-            {overview.loading ? (
-              <LoadingState label="Loading blood banks..." />
-            ) : overview.error ? (
-              <ErrorState message={overview.error} onRetry={triggerRefresh} />
-            ) : overview.bloodBanks.length === 0 ? (
-              <EmptyState
-                title="No blood banks registered"
-                description="Connect a live backend or add blood banks from the Banks & Stock page."
+          <div className="partner-actions">
+            <label className="public-bank-search-wrap">
+              <Search size={16} aria-hidden="true" />
+              <input
+                className="public-bank-search"
+                type="search"
+                value={bankSearch}
+                onChange={(event) => setBankSearch(event.target.value)}
+                placeholder="Search a bank or city"
+                aria-label="Search blood banks by name, city, or address"
               />
-            ) : filteredBanks.length === 0 ? (
-              <EmptyState
-                title="No matching blood banks"
-                description={`No banks match: ${bankSearch}. Try another city or bank name.`}
-              />
-            ) : (
-              filteredBanks.slice(0, 5).map((bank, index) => (
-                <div
-                  key={bank.bank_id}
-                  className="network-list-item bank-list-item"
-                  style={{ '--item-index': index }}
-                >
-                  <span className="network-item-mark" aria-hidden="true"><Droplets size={16} /></span>
-                  <div className="network-item-copy">
-                    <div className="network-item-title">{bank.bank_name}</div>
-                    <div className="network-item-detail">
-                      {bank.address}, {bank.city}, {bank.state}
-                    </div>
-                  </div>
-                  <a className="public-bank-phone" href={`tel:${bank.phone}`} aria-label={`Call ${bank.bank_name}`}>
-                    {bank.phone}
-                  </a>
-                </div>
-              ))
-            )}
+            </label>
+            <Link to="/inventory" className="btn btn-secondary btn-sm">View all centers <ArrowRight size={14} /></Link>
           </div>
         </div>
-
-        <div className="card network-card network-card-requests">
-          <div className="card-header network-card-header">
-            <div className="network-card-heading">
-              <Building2 size={18} style={{ color: 'var(--sky)' }} />
-              <div>
-                <h3>Recent Blood Requests</h3>
-                <p>Latest activity across the network</p>
-              </div>
-            </div>
-            <Link to="/requests" className="btn btn-secondary btn-sm">
-              Manage Queue
-            </Link>
-          </div>
-          <div className="card-body network-card-body">
-            {overview.loading ? (
-              <LoadingState label="Loading blood requests..." />
-            ) : overview.error ? (
-              <ErrorState message={overview.error} onRetry={triggerRefresh} />
-            ) : overview.requests.length === 0 ? (
-              <EmptyState
-                title="No blood requests queued"
-                description="Submit a new blood request above or manage the queue on the Requests page."
-              />
-            ) : (
-              overview.requests.slice(0, 5).map((req, index) => (
-                <div
-                  key={req.request_id}
-                  className="network-list-item request-list-item"
-                  style={{ '--item-index': index }}
-                >
-                  <div className="request-list-main">
-                    <BloodBadge group={req.blood_group} />
-                    <div className="network-item-copy">
-                      <div className="network-item-title">
-                        Request {req.request_id} · Hospital {req.hospital_id}
-                      </div>
-                      <div className="network-item-detail">
-                        Recipient {req.recipient_id} · {req.request_date}
-                      </div>
-                    </div>
+        {overview.loading ? <LoadingState label="Loading blood bank centers..." /> : overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : overview.bloodBanks.length === 0 ? (
+          <EmptyState title="No blood banks registered" description="Blood bank records will appear here when they are available in the connected data source." />
+        ) : filteredBanks.length === 0 ? (
+          <EmptyState title="No matching centers" description={`No centers match “${bankSearch}”. Try another name or city.`} />
+        ) : (
+          <motion.div className="partner-bank-grid" variants={staggerContainerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
+            {filteredBanks.slice(0, 6).map((bank, index) => {
+              const bankId = Number(bank.bank_id);
+              const records = overview.bloodStock.filter((item) => Number(item.bank_id ?? item.blood_bank_id) === bankId);
+              const units = records.reduce((sum, item) => sum + Number(item.units_available || 0), 0);
+              const groups = [...new Set(records.filter((item) => Number(item.units_available || 0) > 0).map((item) => item.blood_group))];
+              return (
+                <motion.article className="partner-bank-card" key={bank.bank_id} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} style={{ '--card-order': index }} whileHover={reduceMotion ? undefined : { y: -3 }}>
+                  <div className="partner-bank-art">
+                    <span className="partner-art-label">NETWORK CENTER</span>
+                    <span className="partner-art-orbit" aria-hidden="true" />
+                    <span className="partner-art-building"><Building2 size={34} strokeWidth={1.5} /></span>
+                    <span className="partner-art-city"><MapPin size={13} />{bank.city}{bank.state ? ` · ${bank.state}` : ''}</span>
                   </div>
-                  <span
-                    className={`status-badge ${
-                      req.request_status === 'Done' ? 'status-success' : 'status-warning'
-                    }`}
-                  >
-                    <CheckCircle2 size={12} aria-hidden="true" />
-                    {req.priority} · {req.request_status}
-                  </span>
-                </div>
-              ))
-            )}
+                  <div className="partner-bank-content">
+                    <h3>{bank.bank_name}</h3>
+                    <p className="partner-bank-address"><MapPin size={14} />{[bank.address, bank.city, bank.state].filter(Boolean).join(', ')}</p>
+                    <div className="partner-bank-inventory">
+                      <span><Droplets size={14} /> {units} listed units</span>
+                      <span>{groups.length} groups listed</span>
+                    </div>
+                    <div className="partner-bank-groups" aria-label="Blood groups listed at this center">
+                      {groups.length ? groups.slice(0, 5).map((group) => <BloodBadge key={group} group={group} />) : <span className="partner-no-stock">No available groups listed</span>}
+                      {groups.length > 5 ? <span className="partner-more-groups">+{groups.length - 5}</span> : null}
+                    </div>
+                    {bank.phone ? <a className="partner-bank-contact" href={`tel:${bank.phone}`}><span>Contact center</span><strong>{bank.phone}</strong><ArrowRight size={15} /></a> : <Link className="partner-bank-contact" to="/inventory"><span>Explore stock records</span><ArrowRight size={15} /></Link>}
+                  </div>
+                </motion.article>
+              );
+            })}
+          </motion.div>
+        )}
+        {filteredBanks.length > 6 ? <div className="partner-view-all"><span>Showing 6 of {filteredBanks.length} centers</span><Link to="/inventory" className="feature-card-link">View all centers <ArrowRight size={14} /></Link></div> : null}
+
+        <div className="recent-requests-panel">
+          <div className="recent-requests-heading">
+            <div><span className="section-eyebrow"><ClipboardList size={15} /> Network activity</span><h3>Recent blood requests</h3></div>
+            <Link to="/requests" className="btn btn-secondary btn-sm">Manage requests <ArrowRight size={14} /></Link>
           </div>
+          {overview.loading ? <LoadingState label="Loading recent requests..." /> : overview.error ? null : overview.requests.length === 0 ? (
+            <p className="requests-empty-note">No requests are listed yet. Submitted requests will appear here.</p>
+          ) : (
+            <div className="recent-request-grid">
+              {[...overview.requests].sort((a, b) => String(b.request_date || '').localeCompare(String(a.request_date || ''))).slice(0, 3).map((req) => (
+                <article className="recent-request-card" key={req.request_id}>
+                  <BloodBadge group={req.blood_group} />
+                  <div><strong>Request {req.request_id} <span>·</span> Hospital {req.hospital_id}</strong><small>Recipient {req.recipient_id} <span>·</span> {req.request_date}</small></div>
+                  <span className={`request-priority-pill ${req.priority === 'High' ? 'is-high' : ''}`}>{req.priority}</span>
+                  <span className={`request-status-pill ${req.request_status === 'Done' ? 'is-done' : ''}`}>{req.request_status}</span>
+                </article>
+              ))}
+            </div>
+          )}
         </div>
       </section>
 

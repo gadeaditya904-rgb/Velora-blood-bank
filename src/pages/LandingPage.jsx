@@ -81,7 +81,6 @@ export default function LandingPage() {
   const [apptOpen, setApptOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
-  const [bankSearch, setBankSearch] = useState('');
   const [selectedComponent, setSelectedComponent] = useState(COMPONENT_TYPES[0]);
   const [componentModelPaused, setComponentModelPaused] = useState(false);
   const [mobileWelcomeOpen, setMobileWelcomeOpen] = useState(false);
@@ -226,15 +225,6 @@ export default function LandingPage() {
     () => overview.requests.filter((r) => r.request_status === 'Pending').length,
     [overview.requests]
   );
-
-  const filteredBanks = useMemo(() => {
-    const query = bankSearch.trim().toLowerCase();
-    if (!query) return overview.bloodBanks;
-    return overview.bloodBanks.filter((bank) =>
-      [bank.bank_name, bank.address, bank.city, bank.state]
-        .some((value) => String(value || '').toLowerCase().includes(query))
-    );
-  }, [overview.bloodBanks, bankSearch]);
 
   async function handleBookAppointment(e) {
     e.preventDefault();
@@ -813,101 +803,38 @@ export default function LandingPage() {
         </motion.div>
       </section>
 
-      <section id="partners" className="partner-section" aria-labelledby="partners-title">
-        <motion.div className="partner-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-          <div>
-            <span className="section-eyebrow"><Building2 size={15} /> Connected locations</span>
-            <h2 id="partners-title">Blood bank centers</h2>
-            <p>Explore the centers and contact details currently listed in the Velora network.</p>
-          </div>
-          <div className="partner-actions">
-            <label className="public-bank-search-wrap">
-              <Search size={16} aria-hidden="true" />
-              <input
-                className="public-bank-search"
-                type="search"
-                value={bankSearch}
-                onChange={(event) => setBankSearch(event.target.value)}
-                placeholder="Search a bank or city"
-                aria-label="Search blood banks by name, city, or address"
-              />
-            </label>
-            <Link to="/inventory" className="btn btn-secondary btn-sm">View all centers <ArrowRight size={14} /></Link>
-          </div>
+      <motion.section
+        id="quick-start"
+        className="landing-quick-start"
+        aria-labelledby="quick-start-title"
+        initial={reduceMotion ? false : 'hidden'}
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.18 }}
+        variants={staggerContainerVariants}
+      >
+        <motion.div className="quick-start-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+          <span className="section-eyebrow">Start here</span>
+          <h2 id="quick-start-title">What would you like to do?</h2>
+          <p>Choose a next step. Your information will be entered in the existing Velora workflow.</p>
         </motion.div>
-        {!overview.loading && !overview.error && overview.bloodBanks.length > 0 && (
-          <div className="partner-marquee" role="group" aria-label="Blood bank centers in the network">
-            <div className="partner-marquee-track">
-              <div className="partner-marquee-group">
-                {overview.bloodBanks.map((bank) => (
-                  <span className="partner-marquee-item" key={bank.bank_id}>
-                    <Building2 size={15} aria-hidden="true" /> {bank.bank_name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-        {overview.loading ? <LoadingState label="Loading blood bank centers..." /> : overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : overview.bloodBanks.length === 0 ? (
-          <EmptyState title="No blood banks registered" description="Blood bank records will appear here when they are available in the connected data source." />
-        ) : filteredBanks.length === 0 ? (
-          <EmptyState title="No matching centers" description={`No centers match “${bankSearch}”. Try another name or city.`} />
-        ) : (
-          <motion.div className="partner-bank-grid" variants={staggerContainerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.12 }}>
-            {filteredBanks.slice(0, 6).map((bank, index) => {
-              const bankId = Number(bank.bank_id);
-              const records = overview.bloodStock.filter((item) => Number(item.bank_id ?? item.blood_bank_id) === bankId);
-              const units = records.reduce((sum, item) => sum + Number(item.units_available || 0), 0);
-              const groups = [...new Set(records.filter((item) => Number(item.units_available || 0) > 0).map((item) => item.blood_group))];
-              return (
-              <motion.article className="partner-bank-card" key={bank.bank_id} {...recordMotionProps(index)} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} style={{ '--card-order': index }} whileHover={reduceMotion ? undefined : { y: -3 }}>
-                  <div className="partner-bank-art">
-                    <span className="partner-art-label">NETWORK CENTER</span>
-                    <span className="partner-art-orbit" aria-hidden="true" />
-                    <span className="partner-art-building"><Building2 size={34} strokeWidth={1.5} /></span>
-                    <span className="partner-art-city"><MapPin size={13} />{bank.city}{bank.state ? ` · ${bank.state}` : ''}</span>
-                  </div>
-                  <div className="partner-bank-content">
-                    <h3>{bank.bank_name}</h3>
-                    <p className="partner-bank-address"><MapPin size={14} />{[bank.address, bank.city, bank.state].filter(Boolean).join(', ')}</p>
-                    <div className="partner-bank-inventory">
-                      <span><Droplets size={14} /> {units} listed units</span>
-                      <span>{groups.length} groups listed</span>
-                    </div>
-                    <div className="partner-bank-groups" aria-label="Blood groups listed at this center">
-                      {groups.length ? groups.slice(0, 5).map((group) => <BloodBadge key={group} group={group} />) : <span className="partner-no-stock">No available groups listed</span>}
-                      {groups.length > 5 ? <span className="partner-more-groups">+{groups.length - 5}</span> : null}
-                    </div>
-                    {bank.phone ? <a className="partner-bank-contact" href={`tel:${bank.phone}`}><span>Contact center</span><strong>{bank.phone}</strong><ArrowRight size={15} /></a> : <Link className="partner-bank-contact" to="/inventory"><span>Explore stock records</span><ArrowRight size={15} /></Link>}
-                  </div>
-                </motion.article>
-              );
-            })}
-          </motion.div>
-        )}
-        {filteredBanks.length > 6 ? <div className="partner-view-all"><span>Showing 6 of {filteredBanks.length} centers</span><Link to="/inventory" className="feature-card-link">View all centers <ArrowRight size={14} /></Link></div> : null}
-
-        <div className="recent-requests-panel">
-          <div className="recent-requests-heading">
-            <div><span className="section-eyebrow"><ClipboardList size={15} /> Network activity</span><h3>Recent blood requests</h3></div>
-            <Link to="/requests" className="btn btn-secondary btn-sm">Manage requests <ArrowRight size={14} /></Link>
-          </div>
-          {overview.loading ? <LoadingState label="Loading recent requests..." /> : overview.error ? null : overview.requests.length === 0 ? (
-            <p className="requests-empty-note">No requests are listed yet. Submitted requests will appear here.</p>
-          ) : (
-            <motion.div className="recent-request-grid" variants={staggerContainerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }}>
-              {[...overview.requests].sort((a, b) => String(b.request_date || '').localeCompare(String(a.request_date || ''))).slice(0, 3).map((req, index) => (
-                <motion.article className="recent-request-card" key={req.request_id} {...recordMotionProps(index)} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
-                  <BloodBadge group={req.blood_group} />
-                  <div><strong>Request {req.request_id} <span>·</span> Hospital {req.hospital_id}</strong><small>Recipient {req.recipient_id} <span>·</span> {req.request_date}</small></div>
-                  <span className={`request-priority-pill ${req.priority === 'High' ? 'is-high' : ''}`}>{req.priority}</span>
-                  <span className={`request-status-pill ${req.request_status === 'Done' ? 'is-done' : ''}`}>{req.request_status}</span>
-                </motion.article>
-              ))}
-            </motion.div>
-          )}
+        <div className="quick-start-actions">
+          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { x: 3 }}>
+            <span className="quick-start-icon donor"><CalendarPlus size={20} /></span>
+            <div><span className="quick-start-label">FOR DONORS</span><h3>Book a donation visit</h3><p>Choose a blood bank, date, and time for your appointment.</p></div>
+            <button type="button" onClick={() => setApptOpen(true)} aria-label="Book a donation appointment"><ArrowRight size={19} /></button>
+          </motion.article>
+          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { x: 3 }}>
+            <span className="quick-start-icon request"><Siren size={20} /></span>
+            <div><span className="quick-start-label">FOR HOSPITALS</span><h3>Request a blood unit</h3><p>Send a request with the needed blood group and priority.</p></div>
+            <button type="button" onClick={() => setReqOpen(true)} aria-label="Create a blood request"><ArrowRight size={19} /></button>
+          </motion.article>
+          <motion.article className="quick-start-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { x: 3 }}>
+            <span className="quick-start-icon stock"><Droplets size={20} /></span>
+            <div><span className="quick-start-label">CHECK AVAILABILITY</span><h3>Browse blood stock</h3><p>See listed units by group, component, and blood bank.</p></div>
+            <Link to="/inventory" aria-label="Browse blood inventory"><ArrowRight size={19} /></Link>
+          </motion.article>
         </div>
-      </section>
+      </motion.section>
 
       {/* Book Appointment Modal */}
       <Modal

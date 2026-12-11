@@ -3808,6 +3808,21 @@ textarea[aria-invalid="true"],
   transition: opacity .42s cubic-bezier(.22,1,.36,1), transform .42s cubic-bezier(.22,1,.36,1);
 }
 .landing-page-motion-ready > section.is-visible { opacity: 1; transform: translateY(0); }
+.hero-section .hero-eyebrow {
+  width: fit-content;
+  max-width: min(100%, 520px);
+  padding: .48rem .72rem;
+  border: 1px solid #f1c8c4;
+  border-radius: 9px;
+  background-color: #fef3f2;
+  color: #912018;
+  font-size: .68rem;
+  line-height: 1.45;
+  letter-spacing: .055em;
+  text-align: left;
+  text-wrap: balance;
+}
+.hero-section .hero-eyebrow svg { flex: 0 0 auto; color: #b42318; }
 @keyframes landingDropFloat {
   0%, 100% { transform: translateY(0) rotate(0); }
   50% { transform: translateY(-7px) rotate(2deg); }

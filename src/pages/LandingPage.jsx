@@ -1,6 +1,6 @@
-import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion, useScroll, useTransform } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -38,10 +38,45 @@ import {
 const LandingTubeRackScene = lazy(() => import('../components/3d/LandingTubeRackScene'));
 const ComponentModelScene = lazy(() => import('../components/3d/ComponentModelScene'));
 
+const LANDING_TILT_SELECTOR = '.availability-card, .process-step, .feature-card, .partner-bank-card, .recent-request-card, .component-group-row';
+
+function handleLandingCardPointerMove(event) {
+  if (event.pointerType !== 'mouse' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const card = target?.closest(LANDING_TILT_SELECTOR);
+  if (!card) return;
+  const bounds = card.getBoundingClientRect();
+  const x = Math.min(1, Math.max(0, (event.clientX - bounds.left) / bounds.width));
+  const y = Math.min(1, Math.max(0, (event.clientY - bounds.top) / bounds.height));
+  const offsetX = (x - 0.5) * 2;
+  const offsetY = (y - 0.5) * 2;
+  const distance = Math.hypot(offsetX, offsetY);
+  const angle = Math.min(3.2, distance * 3.2);
+  card.style.setProperty('--spotlight-x', `${x * 100}%`);
+  card.style.setProperty('--spotlight-y', `${y * 100}%`);
+  card.style.setProperty('--tilt-axis-x', distance ? -offsetY / distance : '0');
+  card.style.setProperty('--tilt-axis-y', distance ? offsetX / distance : '1');
+  card.style.setProperty('--tilt-angle', `${angle}deg`);
+}
+
+function resetLandingCardPointer(event) {
+  const target = event.target instanceof Element ? event.target : event.target?.parentElement;
+  const card = target?.closest(LANDING_TILT_SELECTOR);
+  if (!card || (event.relatedTarget instanceof Node && card.contains(event.relatedTarget))) return;
+  card.style.setProperty('--tilt-angle', '0deg');
+}
+
 export default function LandingPage() {
   const { isAuthenticated, overview, addToast, triggerRefresh, useMock } = useVelora();
   const reduceMotion = useReducedMotion();
   const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
+  const heroRef = useRef(null);
+  const processRef = useRef(null);
+  const { scrollYProgress } = useScroll();
+  const { scrollYProgress: heroScrollProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
+  const heroImageParallax = useTransform(heroScrollProgress, [0, 1], [0, 22]);
+  const { scrollYProgress: processScrollProgress } = useScroll({ target: processRef, offset: ['start 85%', 'end 30%'] });
+  const processLineProgress = useTransform(processScrollProgress, [0, 1], [0, 1]);
   const formPrefix = useId();
   const [apptOpen, setApptOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState(false);
@@ -247,9 +282,10 @@ export default function LandingPage() {
   }
 
   return (
-    <div className="landing-page">
+    <div className="landing-page" onPointerMove={handleLandingCardPointerMove} onPointerOut={resetLandingCardPointer}>
+      {!reduceMotion && <motion.div className="landing-scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />}
       {/* Hero Section */}
-      <section className="hero-section premium-hero">
+      <section ref={heroRef} className="hero-section premium-hero">
         <div className="hero-medical-floats" aria-hidden="true">
           <span className="hero-float-cross">+</span>
           <span className="hero-float-ring" />
@@ -265,8 +301,9 @@ export default function LandingPage() {
               <Zap size={14} aria-hidden="true" />
               Connected care for every blood group
             </motion.div>
-            <motion.h1 className="hero-title" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              Find the right blood. Bring care closer.
+            <motion.h1 className="hero-title" variants={staggerContainerVariants}>
+              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>Find the right blood.</motion.span>
+              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>Bring care closer.</motion.span>
             </motion.h1>
             <motion.p className="hero-desc" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
               Velora brings donors, hospitals, and blood bank teams together with clear stock records and a simpler way to coordinate care.
@@ -300,7 +337,7 @@ export default function LandingPage() {
             transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <figure className="hero-photo-frame">
-              <FadeImage src="/blood-donation.jpg" alt="A donor receiving care during a blood donation" loading="eager" />
+              <FadeImage src="/blood-donation.jpg" alt="A donor receiving care during a blood donation" loading="eager" style={{ y: reduceMotion ? 0 : heroImageParallax }} />
               <figcaption><span className="hero-photo-caption-dot" />Care starts with a safe, supported donation</figcaption>
             </figure>
             <div className="hero-floating-card hero-floating-stock">
@@ -402,6 +439,7 @@ export default function LandingPage() {
 
       <motion.section
         id="how-it-works"
+        ref={processRef}
         className="process-section"
         aria-labelledby="process-title"
         initial={supportsViewportMotion && !reduceMotion ? 'hidden' : 'visible'}
@@ -415,8 +453,8 @@ export default function LandingPage() {
           <p>Each step is recorded by the people managing donations, inventory, and hospital requests.</p>
         </motion.div>
         <div className="process-timeline">
-          <motion.span className="process-timeline-progress-horizontal" aria-hidden="true" initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 1.1, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }} />
-          <motion.span className="process-timeline-progress-vertical" aria-hidden="true" initial={reduceMotion ? { scaleY: 1 } : { scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 1.1, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }} />
+          <motion.span className="process-timeline-progress-horizontal" aria-hidden="true" style={{ scaleX: reduceMotion ? 1 : processLineProgress }} />
+          <motion.span className="process-timeline-progress-vertical" aria-hidden="true" style={{ scaleY: reduceMotion ? 1 : processLineProgress }} />
           {[
             { icon: ClipboardList, title: 'Details are submitted', text: 'A donor books a slot or a hospital enters a blood request.' },
             { icon: ShieldCheck, title: 'Eligibility and tests are recorded', text: 'Teams review donor eligibility and enter screening results.' },
@@ -738,6 +776,21 @@ export default function LandingPage() {
             <Link to="/inventory" className="btn btn-secondary btn-sm">View all centers <ArrowRight size={14} /></Link>
           </div>
         </motion.div>
+        {!overview.loading && !overview.error && overview.bloodBanks.length > 0 && (
+          <div className="partner-marquee" role="group" aria-label="Blood bank centers in the network">
+            <div className="partner-marquee-track">
+              {[false, true].map((duplicate) => (
+                <div className="partner-marquee-group" key={duplicate ? 'duplicate' : 'centers'} aria-hidden={duplicate || undefined}>
+                  {overview.bloodBanks.map((bank) => (
+                    <span className="partner-marquee-item" key={bank.bank_id}>
+                      <Building2 size={15} aria-hidden="true" /> {bank.bank_name}
+                    </span>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
         {overview.loading ? <LoadingState label="Loading blood bank centers..." /> : overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : overview.bloodBanks.length === 0 ? (
           <EmptyState title="No blood banks registered" description="Blood bank records will appear here when they are available in the connected data source." />
         ) : filteredBanks.length === 0 ? (

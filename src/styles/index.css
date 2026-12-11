@@ -4230,6 +4230,111 @@ textarea[aria-invalid="true"],
 :root[data-theme="dark"] .public-nav .nav-item.active { background: #253b40; color: #a6e1cf; }
 :root[data-theme="dark"] .footer { border-color: #303b4e; background: #101923; color: #c2cbd2; }
 
+/* Keep the landing page readable when the app-wide dark theme is selected. */
+:root[data-theme="dark"] .landing-page {
+  color: #e5edf0;
+  background:
+    radial-gradient(ellipse at 7% 7%, rgba(24,74,67,.22), transparent 25rem),
+    radial-gradient(ellipse at 95% 42%, rgba(110,37,52,.17), transparent 24rem),
+    #0e151d;
+}
+:root[data-theme="dark"] .premium-hero {
+  border-color: #2b3b44;
+  background: radial-gradient(ellipse at 84% 14%,rgba(28,73,66,.4),transparent 22rem),linear-gradient(120deg,#141f29 8%,#17232d 62%,#172b2c 100%);
+  box-shadow: 0 22px 60px rgba(0,0,0,.24),0 3px 10px rgba(0,0,0,.14);
+}
+:root[data-theme="dark"] .premium-hero .hero-title,
+:root[data-theme="dark"] .premium-hero-stats strong { color: #f3f6f5; }
+:root[data-theme="dark"] .premium-hero .hero-desc,
+:root[data-theme="dark"] .premium-hero-stats,
+:root[data-theme="dark"] .premium-hero-stats span { color: #c0ccd0; }
+:root[data-theme="dark"] .premium-hero .hero-eyebrow { border-color: #31584f; background: #1b3934; color: #a7dfcb; }
+:root[data-theme="dark"] .premium-hero .hero-eyebrow svg { color: #81c9ac; }
+:root[data-theme="dark"] .hero-donor-cta { border-color: #41515a; background: #1c2933; color: #edf2f3; }
+:root[data-theme="dark"] .hero-account-link a { color: #c0ccd0; }
+:root[data-theme="dark"] .hero-floating-card,
+:root[data-theme="dark"] .hero-sample-card { border-color: rgba(87,112,119,.65); background: rgba(24,37,46,.94); }
+:root[data-theme="dark"] .hero-floating-card strong,
+:root[data-theme="dark"] .hero-sample-card > div:last-child strong { color: #f1f5f4; }
+:root[data-theme="dark"] .hero-floating-card small,
+:root[data-theme="dark"] .hero-sample-card > div:last-child span { color: #bac8cb; }
+:root[data-theme="dark"] .hero-sample-model { background: #213139; }
+:root[data-theme="dark"] .availability-section,
+:root[data-theme="dark"] .partner-section,
+:root[data-theme="dark"] .home-faq {
+  border-color: #2a3942;
+  background: linear-gradient(140deg,#141e27,#111a22);
+  box-shadow: 0 16px 38px rgba(0,0,0,.18);
+}
+:root[data-theme="dark"] .availability-heading h2,
+:root[data-theme="dark"] .partner-heading h2,
+:root[data-theme="dark"] .process-heading h2,
+:root[data-theme="dark"] .availability-detail-heading h3,
+:root[data-theme="dark"] .recent-requests-heading h3 { color: #f0f4f4; }
+:root[data-theme="dark"] .availability-heading p,
+:root[data-theme="dark"] .partner-heading p,
+:root[data-theme="dark"] .process-heading p,
+:root[data-theme="dark"] .process-note { color: #bac7cc; }
+:root[data-theme="dark"] .availability-updated { color: #b9c9c8; }
+:root[data-theme="dark"] .availability-card { border-color: #30414a; background: linear-gradient(150deg,#1a2731,#17232c); color: #e9eff0; box-shadow: 0 5px 16px rgba(0,0,0,.15); }
+:root[data-theme="dark"] .availability-card:hover,
+:root[data-theme="dark"] .availability-card.is-selected { border-color: #4d7769; box-shadow: 0 12px 25px rgba(0,0,0,.25); }
+:root[data-theme="dark"] .availability-group,
+:root[data-theme="dark"] .availability-units b { color: #f1f5f5; }
+:root[data-theme="dark"] .availability-units,
+:root[data-theme="dark"] .availability-card-foot { color: #b9c7cc; }
+:root[data-theme="dark"] .availability-status { color: #78d5aa; }
+:root[data-theme="dark"] .availability-status.status-low { color: #f2c46b; }
+:root[data-theme="dark"] .availability-status.status-critical { color: #ff9b9e; }
+:root[data-theme="dark"] .availability-status.status-unavailable,
+:root[data-theme="dark"] .availability-status.status-loading { color: #bac7cc; }
+:root[data-theme="dark"] .availability-progress { background: #293840; }
+:root[data-theme="dark"] .availability-detail { border-color: #345348; background: #172a27; }
+:root[data-theme="dark"] .availability-center-row { border-color: #33464a; background: #1b2b31; }
+:root[data-theme="dark"] .availability-center-row strong { color: #eaf0f0; }
+:root[data-theme="dark"] .availability-center-row small,
+:root[data-theme="dark"] .availability-detail-empty { color: #bac7cc; }
+:root[data-theme="dark"] .process-step { border-color: #30414a; background: rgba(24,36,45,.96); box-shadow: 0 10px 26px rgba(0,0,0,.18); }
+:root[data-theme="dark"] .process-step h3 { color: #eef3f3; }
+:root[data-theme="dark"] .process-step p { color: #bac7cc; }
+:root[data-theme="dark"] .process-step-number { border-color: #36554a; background: #1c3931; color: #a8dfc7; }
+:root[data-theme="dark"] .process-step-icon { border-color: #5a3a42; background: linear-gradient(145deg,#34272c,#30242a); color: #ffb5b4; }
+:root[data-theme="dark"] .process-step:nth-child(even) .process-step-icon { border-color: #36554a; background: linear-gradient(145deg,#203b34,#1b332e); color: #9cddc1; }
+:root[data-theme="dark"] .partner-bank-card { border-color: #30414a; background: #18242d; box-shadow: 0 7px 20px rgba(0,0,0,.16); }
+:root[data-theme="dark"] .partner-bank-card:hover { border-color: #4c7065; box-shadow: 0 15px 32px rgba(0,0,0,.28); }
+:root[data-theme="dark"] .partner-bank-art { background: radial-gradient(circle at 74% 36%,rgba(82,119,108,.3),transparent 6rem),linear-gradient(120deg,#21352f,#243038 68%,#39262d); }
+:root[data-theme="dark"] .partner-art-label,
+:root[data-theme="dark"] .partner-art-city { color: #b4c9c0; }
+:root[data-theme="dark"] .partner-art-building { border-color: #3a4b4d; background: rgba(32,48,55,.9); color: #8ad2b3; }
+:root[data-theme="dark"] .partner-bank-content h3 { color: #f0f4f4; }
+:root[data-theme="dark"] .partner-bank-address,
+:root[data-theme="dark"] .partner-bank-inventory,
+:root[data-theme="dark"] .partner-no-stock,
+:root[data-theme="dark"] .partner-more-groups { color: #b7c5ca; }
+:root[data-theme="dark"] .partner-bank-inventory { border-color: #30414a; }
+:root[data-theme="dark"] .partner-bank-contact strong { color: #d0dadd; }
+:root[data-theme="dark"] .recent-requests-panel { border-color: #30414a; }
+:root[data-theme="dark"] .recent-request-card { border-color: #30414a; background: #1a2730; }
+:root[data-theme="dark"] .recent-request-card > div strong { color: #eef3f3; }
+:root[data-theme="dark"] .recent-request-card > div small { color: #b6c3c9; }
+:root[data-theme="dark"] .request-priority-pill { background: #3d3423; color: #f3cd7b; }
+:root[data-theme="dark"] .request-status-pill { background: #2c3940; color: #d0dadd; }
+:root[data-theme="dark"] .request-status-pill.is-done { background: #1c3c33; color: #8dd7b2; }
+:root[data-theme="dark"] .requests-empty-note { color: #b7c5ca; }
+:root[data-theme="dark"] .partner-actions .public-bank-search-wrap { border-color: #3a4a53; background: #17232c; color: #c5d0d4; }
+:root[data-theme="dark"] .partner-actions .public-bank-search { border: 0; background: transparent !important; color: #edf2f3; }
+:root[data-theme="dark"] .partner-actions .public-bank-search::placeholder { color: #9eafb5; }
+:root[data-theme="dark"] .feature-card { border-color: #30414a; background: linear-gradient(150deg,#192630,#16212a); box-shadow: 0 8px 22px rgba(0,0,0,.17); }
+:root[data-theme="dark"] .feature-card h3 { color: #eef3f3; }
+:root[data-theme="dark"] .feature-card p { color: #bcc9ce !important; }
+:root[data-theme="dark"] .home-faq-item { border-color: #30414a; }
+:root[data-theme="dark"] .home-faq-item summary { color: #edf2f3; }
+:root[data-theme="dark"] .home-faq-item p { color: #bcc9ce; }
+:root[data-theme="dark"] .home-faq-item summary::after { background: #293a3c; color: #a8dfc7; }
+@media (prefers-reduced-motion: reduce) {
+  :root[data-theme="dark"] .landing-page * { scroll-behavior: auto; }
+}
+
 /* Landing page motion accents: staggered reveals, gentle depth, and data-led movement. */
 .premium-hero-actions .btn { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, filter .2s ease; }
 .premium-hero-actions .btn:hover { transform: translateY(-2px); filter: brightness(.98); }

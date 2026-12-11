@@ -4229,3 +4229,50 @@ textarea[aria-invalid="true"],
 :root[data-theme="dark"] .public-nav .nav-item:hover,
 :root[data-theme="dark"] .public-nav .nav-item.active { background: #253b40; color: #a6e1cf; }
 :root[data-theme="dark"] .footer { border-color: #303b4e; background: #101923; color: #c2cbd2; }
+
+/* Landing page motion accents: staggered reveals, gentle depth, and data-led movement. */
+.premium-hero-actions .btn { transition: transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s ease, filter .2s ease; }
+.premium-hero-actions .btn:hover { transform: translateY(-2px); filter: brightness(.98); }
+.premium-hero-actions .btn:active { transform: scale(.985); }
+.hero-photo-frame { animation: heroPhotoDrift 8s ease-in-out infinite; }
+.premium-hero .hero-float-cross { animation: heroCrossFloat 7s ease-in-out infinite; }
+.premium-hero .hero-float-ring { animation: heroRingBreath 9s ease-in-out infinite; }
+.availability-status-dot::after { position: absolute; inset: 0; width: 7px; height: 7px; border-radius: 50%; background: inherit; content: ''; animation: availabilityPulse 2.4s ease-out infinite; }
+.availability-status-dot { position: relative; }
+.availability-card.status-critical .availability-status i { animation: criticalStockPulse 2.5s ease-in-out infinite; }
+.availability-card.status-loading .availability-progress i { opacity: .56; }
+.availability-refresh .is-spinning { animation: refreshRotation .9s linear infinite; }
+.process-step-icon { transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease; }
+.process-step:hover .process-step-icon { transform: translateY(-2px) rotate(-4deg); box-shadow: 0 8px 16px rgba(139,30,45,.12); }
+.process-timeline-progress-horizontal, .process-timeline-progress-vertical { position: absolute; z-index: 0; display: block; border-radius: 999px; background: linear-gradient(90deg,#16866a,#8ccab0 62%,#b42335); pointer-events: none; }
+.process-timeline-progress-horizontal { top: 40px; right: 9%; left: 9%; height: 2px; transform-origin: left center; }
+.process-timeline-progress-vertical { display: none; }
+.partner-art-orbit { transition: transform .4s cubic-bezier(.22,1,.36,1), opacity .3s ease; }
+.partner-art-building { transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease; }
+.partner-bank-card:hover .partner-art-building { transform: translateY(-3px) rotate(-3deg); box-shadow: 0 15px 25px rgba(23,43,58,.15); }
+.partner-bank-card:hover .partner-art-orbit { transform: rotateX(63deg) rotateZ(-8deg) scale(1.08); opacity: .82; }
+.recent-request-card { transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s ease, box-shadow .2s ease; }
+.recent-request-card:hover { border-color: #c6ddd2; box-shadow: 0 9px 20px rgba(23,43,58,.075); }
+.donation-spotlight .spotlight-dot { box-shadow: 0 0 0 0 rgba(114,213,178,.4); animation: spotlightDotPulse 2.5s ease-out infinite; }
+.home-faq-item summary::after { transition: transform .22s cubic-bezier(.22,1,.36,1), background-color .22s ease; }
+.home-faq-item[open] summary::after { background: #e5f2eb; }
+@keyframes heroPhotoDrift { 0%,100% { transform: rotate(1deg) translateY(0); } 50% { transform: rotate(1deg) translateY(-3px); } }
+@keyframes heroCrossFloat { 0%,100% { transform: translateY(0); opacity: .55; } 50% { transform: translateY(-7px); opacity: .9; } }
+@keyframes heroRingBreath { 0%,100% { transform: scale(.98); opacity: .6; } 50% { transform: scale(1.035); opacity: 1; } }
+@keyframes availabilityPulse { 0% { transform: scale(1); opacity: .38; } 100% { transform: scale(2.8); opacity: 0; } }
+@keyframes criticalStockPulse { 0%,100% { box-shadow: 0 0 0 0 rgba(180,35,53,.08); } 50% { box-shadow: 0 0 0 4px rgba(180,35,53,.13); } }
+@keyframes spotlightDotPulse { 0% { box-shadow: 0 0 0 0 rgba(114,213,178,.4); } 100% { box-shadow: 0 0 0 8px rgba(114,213,178,0); } }
+@keyframes refreshRotation { to { transform: rotate(360deg); } }
+@media (max-width: 760px) {
+  .process-timeline-progress-horizontal { display: none; }
+  .process-timeline-progress-vertical { top: 12px; bottom: 12px; left: 1.45rem; width: 2px; transform-origin: top center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .hero-photo-frame, .premium-hero .hero-float-cross, .premium-hero .hero-float-ring,
+  .availability-status-dot::after, .availability-card.status-critical .availability-status i,
+  .availability-refresh .is-spinning, .donation-spotlight .spotlight-dot { animation: none !important; }
+  .process-step-icon, .partner-art-orbit, .partner-art-building, .recent-request-card,
+  .premium-hero-actions .btn, .home-faq-item summary::after { transition: none !important; }
+  .premium-hero-actions .btn:hover, .process-step:hover .process-step-icon,
+  .partner-bank-card:hover .partner-art-building { transform: none !important; }
+}

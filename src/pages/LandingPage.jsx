@@ -321,7 +321,7 @@ export default function LandingPage() {
         viewport={{ once: true, amount: 0.12 }}
         variants={staggerContainerVariants}
       >
-        <div className="availability-heading">
+        <motion.div className="availability-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <div>
             <span className="section-eyebrow"><Droplets size={15} /> Stock across blood groups</span>
             <h2 id="availability-title">Live Blood Availability</h2>
@@ -336,7 +336,7 @@ export default function LandingPage() {
               <RefreshCw size={14} className={overview.loading ? 'is-spinning' : ''} /> Refresh
             </button>
           </div>
-        </div>
+        </motion.div>
 
         {overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : null}
         <motion.div className="availability-grid" variants={staggerContainerVariants}>
@@ -362,7 +362,7 @@ export default function LandingPage() {
                   <span className={`availability-status status-${statusKey}`}><i />{status}</span>
                 </span>
                 <strong className="availability-group">{group}</strong>
-                <span className="availability-units"><b>{overview.loading || overview.error ? '—' : units}</b> units</span>
+                <span className="availability-units"><b>{overview.loading || overview.error ? '—' : <AnimatedNumber value={units} startOnView />}</b> units</span>
                 <span className="availability-progress" aria-hidden="true"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: units / maximum }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.65, ease: [0.22, 1, 0.36, 1] }} /></span>
                 <span className="availability-card-foot">{selectedBloodGroup === group ? 'Hide center details' : 'View centers'} <ArrowRight size={13} /></span>
               </motion.button>
@@ -397,12 +397,14 @@ export default function LandingPage() {
         viewport={{ once: true, amount: 0.16 }}
         variants={staggerContainerVariants}
       >
-        <div className="process-heading">
+        <motion.div className="process-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <span className="section-eyebrow"><ChartNoAxesCombined size={15} /> A coordinated workflow</span>
           <h2 id="process-title">What happens behind the scenes?</h2>
           <p>Each step is recorded by the people managing donations, inventory, and hospital requests.</p>
-        </div>
+        </motion.div>
         <div className="process-timeline">
+          <motion.span className="process-timeline-progress-horizontal" aria-hidden="true" initial={reduceMotion ? { scaleX: 1 } : { scaleX: 0 }} whileInView={{ scaleX: 1 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 1.1, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }} />
+          <motion.span className="process-timeline-progress-vertical" aria-hidden="true" initial={reduceMotion ? { scaleY: 1 } : { scaleY: 0 }} whileInView={{ scaleY: 1 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 1.1, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }} />
           {[
             { icon: ClipboardList, title: 'Details are submitted', text: 'A donor books a slot or a hospital enters a blood request.' },
             { icon: ShieldCheck, title: 'Eligibility and tests are recorded', text: 'Teams review donor eligibility and enter screening results.' },
@@ -639,7 +641,7 @@ export default function LandingPage() {
       </section>
 
       <section className="donation-spotlight" aria-labelledby="donation-spotlight-title">
-        <div className="donation-spotlight-copy">
+        <motion.div className="donation-spotlight-copy" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
           <span className="donation-spotlight-eyebrow"><Droplets size={15} /> A little time can save a life</span>
           <h2 id="donation-spotlight-title">Be someone’s reason to hope.</h2>
           <p>Book a donation appointment or submit a blood request. Velora helps connect donors, hospitals, and blood banks.</p>
@@ -651,15 +653,15 @@ export default function LandingPage() {
               Request Blood <ArrowRight size={16} />
             </button>
           </div>
-        </div>
-        <div className="donation-spotlight-visual">
+        </motion.div>
+        <motion.div className="donation-spotlight-visual" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
           <FadeImage src="/blood-donation.jpg" alt="A blood donation helping someone in need" loading="lazy" />
           <div className="donation-spotlight-caption"><span className="spotlight-dot" /> Every donation makes a difference</div>
-        </div>
+        </motion.div>
       </section>
 
       <section className="home-faq" aria-labelledby="home-faq-title">
-        <div className="home-faq-intro">
+        <motion.div className="home-faq-intro" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
           <span className="home-faq-kicker">A clearer view of blood coordination</span>
           <h2 id="home-faq-title">How Velora works</h2>
           <p>
@@ -670,34 +672,34 @@ export default function LandingPage() {
             <CalendarPlus size={16} aria-hidden="true" />
             Start with an appointment
           </button>
-        </div>
-        <div className="home-faq-list">
-          <details className="home-faq-item">
+        </motion.div>
+        <motion.div className="home-faq-list" variants={staggerContainerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
+          <motion.details className="home-faq-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
             <summary>How do I book a donation appointment?</summary>
             <p>
               Choose “Book Donation Slot” to submit a date, time, donor, and blood bank. Your
               appointment is recorded for the team to review.
             </p>
-          </details>
-          <details className="home-faq-item">
+          </motion.details>
+          <motion.details className="home-faq-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
             <summary>What information is included in a blood request?</summary>
             <p>
               Requests include the hospital and recipient, needed blood group, request date, and
               priority. Staff can follow the request status in the Requests &amp; Ledger workspace.
             </p>
-          </details>
-          <details className="home-faq-item">
+          </motion.details>
+          <motion.details className="home-faq-item" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
             <summary>How is available stock organized?</summary>
             <p>
               Stock is grouped by blood group and component, including Whole Blood, Plasma, and
               Platelets. The inventory view provides bank-level records.
             </p>
-          </details>
-        </div>
+          </motion.details>
+        </motion.div>
       </section>
 
       <section id="partners" className="partner-section" aria-labelledby="partners-title">
-        <div className="partner-heading">
+        <motion.div className="partner-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <div>
             <span className="section-eyebrow"><Building2 size={15} /> Connected locations</span>
             <h2 id="partners-title">Blood bank centers</h2>
@@ -717,7 +719,7 @@ export default function LandingPage() {
             </label>
             <Link to="/inventory" className="btn btn-secondary btn-sm">View all centers <ArrowRight size={14} /></Link>
           </div>
-        </div>
+        </motion.div>
         {overview.loading ? <LoadingState label="Loading blood bank centers..." /> : overview.error ? <ErrorState message={overview.error} onRetry={triggerRefresh} /> : overview.bloodBanks.length === 0 ? (
           <EmptyState title="No blood banks registered" description="Blood bank records will appear here when they are available in the connected data source." />
         ) : filteredBanks.length === 0 ? (
@@ -765,16 +767,16 @@ export default function LandingPage() {
           {overview.loading ? <LoadingState label="Loading recent requests..." /> : overview.error ? null : overview.requests.length === 0 ? (
             <p className="requests-empty-note">No requests are listed yet. Submitted requests will appear here.</p>
           ) : (
-            <div className="recent-request-grid">
+            <motion.div className="recent-request-grid" variants={staggerContainerVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.25 }}>
               {[...overview.requests].sort((a, b) => String(b.request_date || '').localeCompare(String(a.request_date || ''))).slice(0, 3).map((req) => (
-                <article className="recent-request-card" key={req.request_id}>
+                <motion.article className="recent-request-card" key={req.request_id} variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -2 }}>
                   <BloodBadge group={req.blood_group} />
                   <div><strong>Request {req.request_id} <span>·</span> Hospital {req.hospital_id}</strong><small>Recipient {req.recipient_id} <span>·</span> {req.request_date}</small></div>
                   <span className={`request-priority-pill ${req.priority === 'High' ? 'is-high' : ''}`}>{req.priority}</span>
                   <span className={`request-status-pill ${req.request_status === 'Done' ? 'is-done' : ''}`}>{req.request_status}</span>
-                </article>
+                </motion.article>
               ))}
-            </div>
+            </motion.div>
           )}
         </div>
       </section>

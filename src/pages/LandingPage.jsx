@@ -361,6 +361,10 @@ export default function LandingPage() {
       </section>
 
       <section className="landing-operations" aria-labelledby="landing-operations-title">
+        <svg className="operations-ecg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true">
+          <path className="operations-ecg-base" d="M0 62H190l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0H1200" />
+          <path className="operations-ecg-trace" pathLength="1000" d="M0 62H190l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0h90l22-1 14-3 13 4 18 0 20-1 14-3 13 4 19 0 13-1 14-37 14 71 17-43 14 10 18 0H1200" />
+        </svg>
         <motion.div
           className="landing-operations-heading"
           initial={reduceMotion ? false : { opacity: 0, y: 14 }}

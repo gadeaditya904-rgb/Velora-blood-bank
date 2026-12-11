@@ -7,10 +7,31 @@
   pointer-events: none;
 }
 
-.galaxy-canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
+.galaxy-container::before,
+.galaxy-container::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  pointer-events: none;
+}
+
+.galaxy-container::before {
+  opacity: var(--galaxy-opacity, .72);
+  background-image:
+    radial-gradient(1px 1px at 7% 13%, rgba(241,245,249,.65) 98%, transparent),
+    radial-gradient(1px 1px at 17% 66%, rgba(215,38,61,.7) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 28% 31%, rgba(241,245,249,.55) 98%, transparent),
+    radial-gradient(1px 1px at 39% 78%, rgba(241,245,249,.5) 98%, transparent),
+    radial-gradient(1.3px 1.3px at 52% 17%, rgba(215,38,61,.72) 98%, transparent),
+    radial-gradient(1px 1px at 63% 55%, rgba(241,245,249,.58) 98%, transparent),
+    radial-gradient(1px 1px at 75% 28%, rgba(241,245,249,.48) 98%, transparent),
+    radial-gradient(1.4px 1.4px at 88% 71%, rgba(215,38,61,.65) 98%, transparent),
+    radial-gradient(1px 1px at 94% 9%, rgba(241,245,249,.6) 98%, transparent);
+}
+
+.galaxy-container::after {
+  opacity: .22;
+  background: radial-gradient(ellipse at 50% 10%, rgba(215,38,61,.2), transparent 58%);
 }
 
 .landing-galaxy-layer {

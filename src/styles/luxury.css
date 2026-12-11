@@ -920,3 +920,48 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .landing-page .premium-hero .hero-floating-banks { right: -.2rem; bottom: 15%; }
   .landing-page .premium-hero .hero-sample-card { max-width: calc(100% - .5rem); }
 }
+
+/* Keep the complete landing hero inside the first viewport on common laptop screens. */
+.landing-page .premium-hero {
+  box-sizing: border-box;
+  min-height: min(720px, calc(100svh - 84px));
+  display: grid;
+  align-items: center;
+}
+.landing-page .premium-hero-grid {
+  align-items: center;
+  gap: clamp(.85rem, 2vw, 1.8rem);
+}
+.landing-page .premium-hero .hero-title {
+  max-width: 14ch;
+  margin: .55rem 0 .45rem;
+  font-size: clamp(2rem, 3.6vw, 3.35rem);
+  line-height: 1;
+}
+.landing-page .premium-hero .hero-desc { line-height: 1.48; }
+.landing-page .premium-hero-actions { margin-top: .75rem; }
+.landing-page .premium-hero-stats { margin-top: .8rem; padding-top: .65rem; }
+.landing-page .premium-hero-visual { min-height: 0; padding-block: .35rem 1.45rem; }
+.landing-page .premium-hero .hero-photo-frame { height: clamp(250px, 43svh, 365px); }
+.landing-page .premium-hero .hero-blood-bag-scene { height: clamp(220px, 37svh, 315px); }
+.landing-page .premium-hero .hero-floating-stock { top: 8%; }
+
+@media (max-height: 820px) and (min-width: 681px) {
+  .landing-page .premium-hero { min-height: calc(100svh - 76px); padding-block: 1rem; }
+  .landing-page .premium-hero .hero-title { font-size: clamp(1.9rem, 3.25vw, 3rem); }
+  .landing-page .premium-hero .hero-desc { font-size: .92rem; }
+  .landing-page .premium-hero .hero-photo-frame { height: clamp(220px, 39svh, 310px); }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: clamp(200px, 33svh, 270px); }
+  .landing-page .premium-hero-stats strong { font-size: 1.12rem; }
+}
+@media (max-width: 680px) {
+  .landing-page .premium-hero { min-height: 0; display: block; }
+  .landing-page .premium-hero .hero-title { font-size: clamp(2rem, 8.2vw, 2.7rem); }
+  .landing-page .premium-hero-visual { padding-top: .45rem; }
+  .landing-page .premium-hero .hero-photo-frame { height: clamp(210px, 62vw, 300px); }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: clamp(190px, 54vw, 250px); }
+}
+@media (max-height: 760px) and (max-width: 680px) {
+  .landing-page .premium-hero .hero-photo-frame { height: min(48svh, 250px); }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: min(42svh, 220px); }
+}

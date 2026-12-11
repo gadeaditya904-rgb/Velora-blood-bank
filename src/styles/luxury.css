@@ -966,10 +966,32 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .landing-page .premium-hero .hero-blood-bag-scene { height: min(42svh, 220px); }
 }
 
-/* User-requested additional 10% compact scale, centered to preserve full viewport width. */
+/* Keep the requested 10% compact sizing without scaling or overflowing the page. */
 .landing-page .premium-hero {
-  zoom: .9;
-  width: 111.1112%;
-  max-width: none;
-  margin-inline: -5.5556%;
+  padding: clamp(.9rem, 1.98vw, 1.8rem);
+  min-height: min(648px, calc(90svh - 76px));
+}
+.landing-page .premium-hero-grid { gap: clamp(.75rem, 1.8vw, 1.62rem); }
+.landing-page .premium-hero .hero-title {
+  margin: .5rem 0 .4rem;
+  font-size: clamp(1.8rem, 3.24vw, 3.02rem);
+}
+.landing-page .premium-hero .hero-desc { font-size: clamp(.85rem, .97vw, .92rem); }
+.landing-page .premium-hero-actions { margin-top: .68rem; gap: .5rem; }
+.landing-page .premium-hero-actions .btn { min-height: 40px; padding-inline: .76rem; }
+.landing-page .premium-hero-stats { margin-top: .72rem; padding-top: .58rem; }
+.landing-page .premium-hero-visual { padding-block: .3rem 1.3rem; }
+.landing-page .premium-hero .hero-photo-frame { height: clamp(225px, 39svh, 328px); }
+.landing-page .premium-hero .hero-blood-bag-scene { height: clamp(198px, 33svh, 284px); }
+@media (max-height: 820px) and (min-width: 681px) {
+  .landing-page .premium-hero { min-height: calc(90svh - 68px); padding-block: .9rem; }
+  .landing-page .premium-hero .hero-title { font-size: clamp(1.7rem, 2.92vw, 2.7rem); }
+  .landing-page .premium-hero .hero-photo-frame { height: clamp(198px, 35svh, 279px); }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: clamp(180px, 30svh, 243px); }
+}
+@media (max-width: 680px) {
+  .landing-page .premium-hero { padding: .9rem; }
+  .landing-page .premium-hero .hero-title { font-size: clamp(1.8rem, 7.38vw, 2.43rem); }
+  .landing-page .premium-hero .hero-photo-frame { height: clamp(190px, 56vw, 270px); }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: clamp(171px, 49vw, 225px); }
 }

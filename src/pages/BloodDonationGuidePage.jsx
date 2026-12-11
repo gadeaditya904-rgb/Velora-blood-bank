@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, Check, Clock3, Droplets, HeartPulse, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, ArrowRight, Check, Clock3, Droplets, ClipboardCheck, ShieldCheck } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 const donationSteps = [
@@ -61,7 +61,7 @@ export default function BloodDonationGuidePage() {
       </section>
 
       <section className="guide-section" aria-labelledby="prepare-title">
-        <div className="guide-section-heading"><div><span className="guide-kicker">BEFORE & AFTER</span><h2 id="prepare-title">Simple steps for a smoother visit</h2></div><span className="guide-heading-icon"><HeartPulse size={22} /></span></div>
+        <div className="guide-section-heading"><div><span className="guide-kicker">BEFORE & AFTER</span><h2 id="prepare-title">Simple steps for a smoother visit</h2></div><span className="guide-heading-icon"><ClipboardCheck size={22} /></span></div>
         <div className="guide-care-grid">
           <CareCard title="Before you donate" items={beforeTips} tone="teal" />
           <CareCard title="After you donate" items={afterTips} tone="red" />

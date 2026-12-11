@@ -4,11 +4,14 @@ import {
   ArrowRight,
   Building2,
   CalendarPlus,
+  ChartNoAxesCombined,
   CheckCircle2,
   CircleDot,
+  Clock3,
+  ClipboardList,
   Droplets,
   FlaskConical,
-  HeartHandshake,
+  UsersRound,
   LogIn,
   Search,
   ShieldCheck,
@@ -179,12 +182,11 @@ export default function LandingPage() {
         <div className="hero-grid">
           <div>
             <div className="hero-eyebrow">
-              <span className="pulse-dot" aria-hidden="true" />
               <Zap size={14} aria-hidden="true" />
               Velora HealthTech · Blood Logistics & Donor Network
             </div>
             <h1 className="hero-title">
-              Closer care starts with a single donation.
+              Every unit tracked. Every request answered.
             </h1>
             <p className="hero-desc">
               A trusted network connecting donors, blood banks, and hospitals to help patients get the blood they need.
@@ -235,10 +237,6 @@ export default function LandingPage() {
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
             </div>
-
-            <svg className="hero-ecg-line" viewBox="0 0 360 48" aria-hidden="true" focusable="false">
-              <path d="M0 25h76l15-1 14-17 13 35 15-27 12 10h47l15-1 13-14 13 27 13-22 12 10h92" />
-            </svg>
 
             <div
               style={{
@@ -360,7 +358,7 @@ export default function LandingPage() {
       </section>
 
       {/* Animated Clinical Workflow Strip */}
-      <section className="workflow-strip" aria-label="Blood Bank Workflow">
+      <section id="how-it-works" className="workflow-strip" aria-label="Blood Bank Workflow">
         <div className="workflow-step">
           <span className="workflow-badge mono">01</span>
           <div>
@@ -380,20 +378,28 @@ export default function LandingPage() {
         <div className="workflow-step">
           <span className="workflow-badge mono">03</span>
           <div>
-            <strong>Hospital Fulfillment</strong>
-            <p>Priority blood requests &amp; audited batch transactions on one ledger.</p>
+            <strong>Store Components</strong>
+            <p>Track blood groups, component batches, availability and expiry dates.</p>
+          </div>
+        </div>
+        <div className="workflow-connector" aria-hidden="true" />
+        <div className="workflow-step">
+          <span className="workflow-badge mono">04</span>
+          <div>
+            <strong>Coordinate Fulfillment</strong>
+            <p>Review hospital requests and record each stock movement.</p>
           </div>
         </div>
       </section>
 
       {/* Core Platform Pillars */}
-      <section className="feature-grid">
+      <section id="features" className="feature-grid" aria-label="Velora platform features">
         <div className="feature-card">
           <div
             className="kpi-icon"
             style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}
           >
-            <HeartHandshake size={21} />
+            <UsersRound size={21} strokeWidth={1.6} />
           </div>
           <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
             Donor Registry & Appointments
@@ -442,6 +448,30 @@ export default function LandingPage() {
           >
             View Lab Screening →
           </Link>
+        </div>
+        <div className="feature-card">
+          <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><Droplets size={21} strokeWidth={1.6} /></div>
+          <h3>Blood inventory tracking</h3>
+          <p>Review units by blood group, component, bank and expiry date, with low-stock visibility.</p>
+          <Link to="/inventory" className="feature-card-link">Explore inventory <ArrowRight size={15} /></Link>
+        </div>
+        <div className="feature-card">
+          <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ClipboardList size={21} strokeWidth={1.6} /></div>
+          <h3>Hospital requests</h3>
+          <p>Track request priority and status alongside the transaction history for each movement.</p>
+          <Link to="/requests" className="feature-card-link">Manage requests <ArrowRight size={15} /></Link>
+        </div>
+        <div className="feature-card">
+          <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}><Clock3 size={21} strokeWidth={1.6} /></div>
+          <h3>Expiry monitoring</h3>
+          <p>Check collection and expiry dates while reviewing available batches across banks.</p>
+          <Link to="/inventory" className="feature-card-link">Review stock dates <ArrowRight size={15} /></Link>
+        </div>
+        <div className="feature-card">
+          <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ChartNoAxesCombined size={21} strokeWidth={1.6} /></div>
+          <h3>Operational insights</h3>
+          <p>See network totals, blood-group levels, screening alerts and recent activity in one view.</p>
+          <Link to="/dashboard" className="feature-card-link">View overview <ArrowRight size={15} /></Link>
         </div>
       </section>
 
@@ -527,7 +557,7 @@ export default function LandingPage() {
 
       <section className="donation-spotlight" aria-labelledby="donation-spotlight-title">
         <div className="donation-spotlight-copy">
-          <span className="donation-spotlight-eyebrow"><HeartHandshake size={15} /> A little time can save a life</span>
+          <span className="donation-spotlight-eyebrow"><Droplets size={15} /> A little time can save a life</span>
           <h2 id="donation-spotlight-title">Be someone’s reason to hope.</h2>
           <p>Book a donation appointment or submit a blood request. Velora helps connect donors, hospitals, and blood banks.</p>
           <div className="donation-spotlight-actions">
@@ -541,7 +571,7 @@ export default function LandingPage() {
         </div>
         <div className="donation-spotlight-visual">
           <img src="/blood-donation.jpg" alt="A blood donation helping someone in need" loading="lazy" />
-          <div className="donation-spotlight-caption"><span className="spotlight-pulse" /> Every donation makes a difference</div>
+          <div className="donation-spotlight-caption"><span className="spotlight-dot" /> Every donation makes a difference</div>
         </div>
       </section>
 

@@ -9,7 +9,7 @@ import {
   Download,
   Droplets,
   FlaskConical,
-  HeartHandshake,
+  UsersRound,
   RefreshCw,
   Siren,
 } from 'lucide-react';
@@ -22,11 +22,13 @@ import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
 
 export default function DashboardPage() {
-  const { overview, refreshTick, triggerRefresh, addToast } = useVelora();
+  const { overview, refreshTick, triggerRefresh, addToast, user } = useVelora();
   const [transactions, setTransactions] = useState([]);
   const [txError, setTxError] = useState(null);
   const [lowStockThreshold, setLowStockThreshold] = useState(20);
   const [showLowStockOnly, setShowLowStockOnly] = useState(false);
+  const greeting = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening';
+  const dashboardDate = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
 
   useEffect(() => {
@@ -111,9 +113,9 @@ export default function DashboardPage() {
     <div>
       <div className="page-header">
         <div>
-          <h1 className="page-title">Velora Operations Dashboard</h1>
+          <h1 className="page-title">{greeting}, {user?.name?.split(' ')[0] || 'there'}</h1>
           <p className="page-subtitle">
-            Real-time overview of blood stock, lab safety screening, hospital requests, and MySQL stored procedures.
+            Here is your blood network overview for {dashboardDate}.
           </p>
         </div>
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
@@ -166,7 +168,7 @@ export default function DashboardPage() {
             <div className="kpi-note">Verified age ≥ 18 records</div>
           </div>
           <div className="kpi-icon" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}>
-            <HeartHandshake size={20} />
+            <UsersRound size={20} strokeWidth={1.6} />
           </div>
         </div>
 
@@ -233,7 +235,7 @@ export default function DashboardPage() {
                   <div key={bloodGroup} className={`dashboard-stock-row ${isLow ? 'is-low-stock' : ''}`}>
                     <BloodBadge group={bloodGroup} />
                     <div className="dashboard-stock-track" aria-label={`${bloodGroup}: ${units} units`}>
-                      <div className="bar-fill" style={{ width: `${pct}%`, height: '100%', background: isLow ? 'linear-gradient(90deg, #fbbf24, #d97706)' : 'linear-gradient(90deg, #ef4444, #b91c1c)', borderRadius: 999 }} />
+                      <div className="bar-fill" style={{ width: `${pct}%`, height: '100%', background: isLow ? '#b54708' : 'var(--crimson)', borderRadius: 999 }} />
                     </div>
                       <span className="mono dashboard-stock-quantity"><AnimatedNumber value={units} /> u</span>
                     {isLow && <span className="low-stock-tag">LOW</span>}

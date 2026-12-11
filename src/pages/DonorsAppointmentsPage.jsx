@@ -270,7 +270,7 @@ export default function DonorsAppointmentsPage() {
           }
           columns={[
             { key: 'donor_id', label: 'ID', render: (r) => <span className="record-id mono">{r.donor_id}</span> },
-            { key: 'name', label: 'Name', render: (r) => <strong>{r.name}</strong> },
+            { key: 'name', label: 'Name', render: (r) => <span className="donor-name-cell"><span className="donor-table-avatar" aria-hidden="true">{String(r.name || 'D').trim().split(/\s+/).slice(0, 2).map((part) => part[0]).join('').toUpperCase()}</span><strong>{r.name}</strong></span> },
             { key: 'age', label: 'Age' },
             { key: 'blood_group', label: 'Blood Group', render: (r) => <BloodBadge group={r.blood_group} /> },
             { key: 'phone', label: 'Phone', render: (r) => <span className="mono">{r.phone}</span> },

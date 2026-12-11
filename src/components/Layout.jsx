@@ -2,57 +2,61 @@ import { useEffect, useId, useState } from 'react';
 import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
+  Bell,
   ChevronLeft,
   ChevronRight,
   ClipboardList,
   Database,
   Droplets,
   FlaskConical,
-  HeartHandshake,
   Home,
   LayoutDashboard,
   LogIn,
   LogOut,
   Menu,
+  Moon,
   Search,
   ShieldAlert,
   Stethoscope,
+  Sun,
   UserCircle2,
   Users,
   X,
+  UsersRound,
+  ChevronDown,
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
 import ToastContainer from './ToastContainer';
 
 const SIDEBAR_GROUPS = [
   {
-    title: 'Overview',
+    title: 'Main',
     items: [
-      { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-      { to: '/', label: 'Public Home', icon: Home, end: true },
+      { to: '/dashboard', label: 'Overview', icon: LayoutDashboard },
     ],
   },
   {
-    title: 'Blood Operations',
+    title: 'Operations',
     items: [
-      { to: '/donors', label: 'Donors & Slots', icon: HeartHandshake },
-      { to: '/inventory', label: 'Banks & Stock', icon: Droplets },
-      { to: '/donations', label: 'Donations & Labs', icon: FlaskConical },
+      { to: '/donors', label: 'Donors', icon: UsersRound },
+      { to: '/inventory', label: 'Blood Inventory', icon: Droplets },
+      { to: '/donations', label: 'Screening Lab', icon: FlaskConical },
       { to: '/hospitals', label: 'Hospitals', icon: Building2 },
-      { to: '/requests', label: 'Requests & Ledger', icon: ClipboardList },
+      { to: '/requests', label: 'Hospital Requests', icon: ClipboardList },
     ],
   },
   {
-    title: 'Clinical & System',
+    title: 'System',
     items: [
       { to: '/team', label: 'Doctors & Staff', icon: Stethoscope },
-      { to: '/api-config', label: 'API & Schema', icon: Database },
+      { to: '/api-config', label: 'API Configuration', icon: Database },
     ],
   },
 ];
 
 const PAGE_LABELS = {
   '/': 'Network Overview',
+  '/learn-more': 'Blood Donation Guide',
   '/login': 'Sign In',
   '/dashboard': 'Operations Dashboard',
   '/donors': 'Donors & Appointments',
@@ -70,6 +74,10 @@ export default function Layout() {
   const [sidebarHidden, setSidebarHidden] = useState(false);
   const [quickNavOpen, setQuickNavOpen] = useState(false);
   const [quickNavQuery, setQuickNavQuery] = useState('');
+  const [isDark, setIsDark] = useState(() => {
+    try { return localStorage.getItem('velora_theme') === 'dark'; } catch { return false; }
+  });
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const sidebarId = useId();
   const isCompactNav = typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
@@ -82,7 +90,13 @@ export default function Layout() {
     logout,
     authAlert,
     dismissAuthAlert,
+    overview,
   } = useVelora();
+
+  useEffect(() => {
+    document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    try { localStorage.setItem('velora_theme', isDark ? 'dark' : 'light'); } catch { /* optional preference */ }
+  }, [isDark]);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -146,7 +160,7 @@ export default function Layout() {
           <div className="topbar-inner">
             <NavLink to="/" className="brand-link">
               <span className="brand-mark" aria-hidden="true">
-                <Droplets size={20} />
+                V
               </span>
               <span>
                 Velora
@@ -164,6 +178,9 @@ export default function Layout() {
                   <Home size={15} aria-hidden="true" />
                   Home
                 </NavLink>
+                <a className="nav-item" href="/#features">Features</a>
+                <a className="nav-item" href="/#how-it-works">How it works</a>
+                <a className="nav-item" href="/#contact">Contact</a>
                 <NavLink
                   to="/learn-more"
                   className={({ isActive }) => `nav-item ${isActive ? 'active' : ''}`}
@@ -176,6 +193,9 @@ export default function Layout() {
                 <LogIn size={14} aria-hidden="true" />
                 Sign In
               </Link>
+              <button type="button" className="theme-toggle" onClick={() => setIsDark((value) => !value)} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
+                {isDark ? <Sun size={17} /> : <Moon size={17} />}
+              </button>
             </div>
           </div>
         </header>
@@ -205,7 +225,7 @@ export default function Layout() {
           </div>
         </main>
 
-        <footer className="footer">
+        <footer id="contact" className="footer">
           <div className="footer-inner">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Users size={15} style={{ color: 'var(--crimson)' }} aria-hidden="true" />
@@ -246,7 +266,7 @@ export default function Layout() {
         <div className="sidebar-brand-row">
           <NavLink to="/dashboard" className="brand-link sidebar-brand" onClick={() => setMobileOpen(false)}>
             <span className="brand-mark" aria-hidden="true">
-              <Droplets size={20} />
+              V
             </span>
             <span className="sidebar-label">
               Velora
@@ -294,7 +314,7 @@ export default function Layout() {
                     className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
                     onClick={() => { setMobileOpen(false); setSidebarHidden(true); }}
                   >
-                    <Icon size={18} className="sidebar-link-icon" aria-hidden="true" />
+                    <Icon size={18} strokeWidth={1.6} className="sidebar-link-icon" aria-hidden="true" />
                     <span className="sidebar-label">{label}</span>
                   </NavLink>
                 ))}
@@ -349,19 +369,27 @@ export default function Layout() {
               <span aria-hidden="true">/</span>
               <span className="portal-breadcrumb-current">{currentPageLabel}</span>
             </div>
-            <button
-              type="button"
-              className="quick-nav-trigger"
-              onClick={() => setQuickNavOpen(true)}
-              aria-label="Search pages"
-              title="Search pages (Ctrl+K)"
-            >
-              <Search size={16} aria-hidden="true" />
-              <span>Search pages</span>
-              <kbd>Ctrl K</kbd>
-            </button>
           </div>
-
+          <div className="portal-topbar-actions">
+            <button type="button" className="quick-nav-trigger" onClick={() => setQuickNavOpen(true)} aria-label="Search pages" title="Search pages (Ctrl+K)">
+              <Search size={16} aria-hidden="true" /><span>Search</span><kbd>Ctrl K</kbd>
+            </button>
+            <Link to="/requests" className="notification-link" aria-label={`${overview.requests.filter((request) => request.request_status === 'Pending').length} pending hospital requests`} title="Pending hospital requests">
+              <Bell size={18} aria-hidden="true" />
+              {overview.requests.some((request) => request.request_status === 'Pending') && <span className="notification-count">{overview.requests.filter((request) => request.request_status === 'Pending').length}</span>}
+            </Link>
+            <button type="button" className="theme-toggle" onClick={() => setIsDark((value) => !value)} aria-label={`Switch to ${isDark ? 'light' : 'dark'} mode`} title={`Switch to ${isDark ? 'light' : 'dark'} mode`}>
+              {isDark ? <Sun size={17} /> : <Moon size={17} />}
+            </button>
+            <div className="topbar-profile-wrap">
+              <button type="button" className="topbar-profile-button" onClick={() => setProfileMenuOpen((open) => !open)} aria-expanded={profileMenuOpen} aria-label="Open user menu">
+                <span className="topbar-avatar">{(user?.name || 'A').trim().charAt(0).toUpperCase()}</span>
+                <span className="topbar-profile-copy"><strong>{user?.name || 'Admin'}</strong><small>{user?.role || 'Administrator'}</small></span>
+                <ChevronDown size={15} aria-hidden="true" />
+              </button>
+              {profileMenuOpen && <div className="topbar-profile-menu" role="menu"><div><strong>{user?.name || 'Admin'}</strong><small>{user?.email || 'Velora account'}</small></div><button type="button" role="menuitem" onClick={handleLogout}><LogOut size={15} /> Sign out</button></div>}
+            </div>
+          </div>
         </header>
 
         {authAlert && (
@@ -389,7 +417,7 @@ export default function Layout() {
           </div>
         </main>
 
-        <footer className="footer">
+        <footer id="contact" className="footer">
           <div className="footer-inner">
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Users size={15} style={{ color: 'var(--crimson)' }} aria-hidden="true" />

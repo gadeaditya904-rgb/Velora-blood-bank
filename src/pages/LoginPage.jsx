@@ -5,14 +5,12 @@ import {
   Droplets,
   Eye,
   EyeOff,
-  HeartPulse,
+  ClipboardCheck,
   LogIn,
-  Sparkles,
+  ShieldCheck,
   UserPlus,
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
-
-const FLOATING_GROUPS = ['A+', 'O+', 'B+', 'AB+', 'O-'];
 
 export default function LoginPage() {
   const { isAuthenticated, login, register } = useVelora();
@@ -67,61 +65,24 @@ export default function LoginPage() {
       <div className="auth-split card">
         {/* Left Animated Brand Showcase */}
         <aside className="auth-showcase" aria-hidden="true">
-          <div className="auth-showcase-bg" />
+          <img className="auth-showcase-bg" src="/blood-donation.jpg" alt="" />
           <div className="auth-showcase-content">
             <div className="hero-eyebrow" style={{ marginBottom: '1.25rem' }}>
-              <span className="pulse-dot" />
-              <Sparkles size={13} />
-              Velora Clinical Command
+              <ShieldCheck size={14} />
+              Velora Operations Network
             </div>
 
             <h2 className="auth-showcase-title">
               Real-time blood inventory, screening &amp; hospital dispatch.
             </h2>
             <p className="auth-showcase-desc">
-              Sign in to access live stock levels across certified banks, donor appointments, lab
-              screening alerts, and SQL stored procedures.
+              A clear workspace for blood banks, donor services, screening teams and hospital requests.
             </p>
 
-            {/* Animated ECG Pulse Wave */}
-            <div className="ecg-card">
-              <div className="ecg-header">
-                <span style={{ display: 'inline-flex', alignItems: 'center', gap: '0.4rem' }}>
-                  <HeartPulse size={15} className="heartbeat-icon" />
-                  Network Pulse · Active
-                </span>
-                <span className="mono" style={{ fontSize: '0.72rem', color: '#8bd6cc' }}>
-                  99.9% Traceability
-                </span>
-              </div>
-              <svg
-                className="ecg-svg"
-                viewBox="0 0 360 64"
-                fill="none"
-                preserveAspectRatio="none"
-              >
-                <path
-                  className="ecg-track"
-                  d="M0 36 H65 L80 36 L90 16 L102 54 L114 8 L126 48 L136 36 H210 L225 36 L235 18 L246 52 L258 10 L270 46 L280 36 H360"
-                />
-                <path
-                  className="ecg-line"
-                  d="M0 36 H65 L80 36 L90 16 L102 54 L114 8 L126 48 L136 36 H210 L225 36 L235 18 L246 52 L258 10 L270 46 L280 36 H360"
-                />
-              </svg>
-            </div>
-
-            {/* Floating Blood Group Pills */}
-            <div className="floating-pills-row">
-              {FLOATING_GROUPS.map((grp, idx) => (
-                <span
-                  key={grp}
-                  className="floating-blood-pill mono"
-                  style={{ animationDelay: `${idx * 0.35}s` }}
-                >
-                  {grp}
-                </span>
-              ))}
+            <div className="auth-showcase-facts">
+              <span><Droplets size={17} /> Inventory visibility</span>
+              <span><ClipboardCheck size={17} /> Screening workflow</span>
+              <span><LogIn size={17} /> Staff access</span>
             </div>
           </div>
         </aside>
@@ -129,9 +90,7 @@ export default function LoginPage() {
         {/* Right Sign-In Form */}
         <div className="auth-panel">
           <div className="auth-header">
-            <div className="brand-mark auth-brand-pulse" aria-hidden="true">
-              <Droplets size={22} />
-            </div>
+            <div className="brand-mark auth-brand-pulse" aria-hidden="true">V</div>
             <div>
               <h1 id="login-heading" className="auth-title">
                 {isRegistering ? 'Create your Velora account' : 'Sign In to Velora'}

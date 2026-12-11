@@ -1,5 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -24,10 +25,18 @@ import { bloodBankApi } from '../api/services/bloodBankApi';
 import Modal from '../components/Modal';
 import BloodBadge from '../components/BloodBadge';
 import AnimatedNumber from '../components/AnimatedNumber';
+import FadeImage from '../components/FadeImage';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
+import {
+  reducedRevealItemVariants,
+  staggerContainerVariants,
+  revealItemVariants,
+} from '../lib/motion';
 
 export default function LandingPage() {
   const { isAuthenticated, overview, addToast, triggerRefresh } = useVelora();
+  const reduceMotion = useReducedMotion();
+  const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
   const formPrefix = useId();
   const [apptOpen, setApptOpen] = useState(false);
   const [reqOpen, setReqOpen] = useState(false);
@@ -112,6 +121,33 @@ export default function LandingPage() {
     return () => window.clearTimeout(timer);
   }, []);
 
+  useEffect(() => {
+    if (reduceMotion || typeof IntersectionObserver === 'undefined') return undefined;
+    const root = document.querySelector('.landing-page');
+    if (!root) return undefined;
+
+    const sections = Array.from(root.children).filter(
+      (child) => child.tagName === 'SECTION' && !child.classList.contains('hero-section')
+    );
+    if (!sections.length) return undefined;
+
+    root.classList.add('landing-page-motion-ready');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach((entry) => {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        observer.unobserve(entry.target);
+      });
+    }, { threshold: 0.12 });
+    sections.forEach((section) => observer.observe(section));
+
+    return () => {
+      observer.disconnect();
+      root.classList.remove('landing-page-motion-ready');
+      sections.forEach((section) => section.classList.remove('is-visible'));
+    };
+  }, [reduceMotion]);
+
   const pendingRequests = useMemo(
     () => overview.requests.filter((r) => r.request_status === 'Pending').length,
     [overview.requests]
@@ -172,7 +208,7 @@ export default function LandingPage() {
   }
 
   return (
-    <div>
+    <div className="landing-page">
       {/* Hero Section */}
       <section className="hero-section">
         <div className="hero-medical-floats" aria-hidden="true">
@@ -180,18 +216,23 @@ export default function LandingPage() {
           <span className="hero-float-ring" />
         </div>
         <div className="hero-grid">
-          <div>
-            <div className="hero-eyebrow">
+          <motion.div
+            className="landing-hero-copy"
+            variants={reduceMotion ? reducedRevealItemVariants : staggerContainerVariants}
+            initial="hidden"
+            animate="visible"
+          >
+            <motion.div variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} className="hero-eyebrow">
               <Zap size={14} aria-hidden="true" />
               Velora HealthTech · Blood Logistics & Donor Network
-            </div>
-            <h1 className="hero-title">
+            </motion.div>
+            <motion.h1 className="hero-title" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
               Every unit tracked. Every request answered.
-            </h1>
-            <p className="hero-desc">
+            </motion.h1>
+            <motion.p className="hero-desc" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
               A trusted network connecting donors, blood banks, and hospitals to help patients get the blood they need.
-            </p>
-            <div className="hero-actions">
+            </motion.p>
+            <motion.div className="hero-actions" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
               <button
                 type="button"
                 className="btn btn-primary"
@@ -236,9 +277,11 @@ export default function LandingPage() {
                 Learn how donation works
                 <ArrowRight size={16} aria-hidden="true" />
               </Link>
-            </div>
+            </motion.div>
 
-            <div
+            <motion.div
+              className="landing-hero-stats"
+              variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
               style={{
                 display: 'flex',
                 flexWrap: 'wrap',
@@ -252,35 +295,40 @@ export default function LandingPage() {
             >
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={totalUnits} />
+                  <AnimatedNumber value={totalUnits} startOnView />
                 </strong>
                 Available Units
               </div>
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={overview.bloodBanks.length} />
+                  <AnimatedNumber value={overview.bloodBanks.length} startOnView />
                 </strong>
                 Blood Banks
               </div>
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={overview.hospitals.length} />
+                  <AnimatedNumber value={overview.hospitals.length} startOnView />
                 </strong>
                 Partner Hospitals
               </div>
               <div>
                 <strong style={{ color: '#fff', fontSize: '1.2rem', display: 'block' }}>
-                  <AnimatedNumber value={pendingRequests} />
+                  <AnimatedNumber value={pendingRequests} startOnView />
                 </strong>
                 Pending Requests
               </div>
-            </div>
-          </div>
+            </motion.div>
+          </motion.div>
 
           {/* Live Blood Group Availability Panel */}
-          <div className="hero-panel">
+          <motion.div
+            className="hero-panel landing-hero-visual"
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 20 }}
+            animate={{ opacity: 1, x: 0 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
+          >
             <figure className="hero-donation-photo">
-              <img
+              <FadeImage
                 src="/blood-donation.jpg"
                 alt="A donor giving blood in a clinical setting"
                 loading="eager"
@@ -353,7 +401,7 @@ export default function LandingPage() {
                 Inspect Stock →
               </Link>
             </div>
-          </div>
+          </motion.div>
         </div>
       </section>
 
@@ -393,8 +441,21 @@ export default function LandingPage() {
       </section>
 
       {/* Core Platform Pillars */}
-      <section id="features" className="feature-grid" aria-label="Velora platform features">
-        <div className="feature-card">
+      <motion.section
+        id="features"
+        className="feature-grid"
+        aria-label="Velora platform features"
+        variants={staggerContainerVariants}
+        initial={supportsViewportMotion ? 'hidden' : 'visible'}
+        animate={supportsViewportMotion ? undefined : 'visible'}
+        whileInView={supportsViewportMotion ? 'visible' : undefined}
+        viewport={supportsViewportMotion ? { once: true, amount: 0.15 } : undefined}
+      >
+        <motion.div
+          className="feature-card"
+          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+        >
           <div
             className="kpi-icon"
             style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}
@@ -420,9 +481,13 @@ export default function LandingPage() {
           >
             Manage Donors & Slots →
           </Link>
-        </div>
+        </motion.div>
 
-        <div className="feature-card">
+        <motion.div
+          className="feature-card"
+          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+        >
           <div
             className="kpi-icon"
             style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}
@@ -448,32 +513,48 @@ export default function LandingPage() {
           >
             View Lab Screening →
           </Link>
-        </div>
-        <div className="feature-card">
+        </motion.div>
+        <motion.div
+          className="feature-card"
+          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+        >
           <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><Droplets size={21} strokeWidth={1.6} /></div>
           <h3>Blood inventory tracking</h3>
           <p>Review units by blood group, component, bank and expiry date, with low-stock visibility.</p>
           <Link to="/inventory" className="feature-card-link">Explore inventory <ArrowRight size={15} /></Link>
-        </div>
-        <div className="feature-card">
+        </motion.div>
+        <motion.div
+          className="feature-card"
+          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+        >
           <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ClipboardList size={21} strokeWidth={1.6} /></div>
           <h3>Hospital requests</h3>
           <p>Track request priority and status alongside the transaction history for each movement.</p>
           <Link to="/requests" className="feature-card-link">Manage requests <ArrowRight size={15} /></Link>
-        </div>
-        <div className="feature-card">
+        </motion.div>
+        <motion.div
+          className="feature-card"
+          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+        >
           <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}><Clock3 size={21} strokeWidth={1.6} /></div>
           <h3>Expiry monitoring</h3>
           <p>Check collection and expiry dates while reviewing available batches across banks.</p>
           <Link to="/inventory" className="feature-card-link">Review stock dates <ArrowRight size={15} /></Link>
-        </div>
-        <div className="feature-card">
+        </motion.div>
+        <motion.div
+          className="feature-card"
+          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
+          whileHover={reduceMotion ? undefined : { y: -2 }}
+        >
           <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ChartNoAxesCombined size={21} strokeWidth={1.6} /></div>
           <h3>Operational insights</h3>
           <p>See network totals, blood-group levels, screening alerts and recent activity in one view.</p>
           <Link to="/dashboard" className="feature-card-link">View overview <ArrowRight size={15} /></Link>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       <section id="component-explorer" className="component-explorer" aria-labelledby="component-explorer-title">
         <div className="component-explorer-main">
@@ -570,7 +651,7 @@ export default function LandingPage() {
           </div>
         </div>
         <div className="donation-spotlight-visual">
-          <img src="/blood-donation.jpg" alt="A blood donation helping someone in need" loading="lazy" />
+          <FadeImage src="/blood-donation.jpg" alt="A blood donation helping someone in need" loading="lazy" />
           <div className="donation-spotlight-caption"><span className="spotlight-dot" /> Every donation makes a difference</div>
         </div>
       </section>

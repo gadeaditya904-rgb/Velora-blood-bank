@@ -1,11 +1,42 @@
 import { useEffect, useRef, useState } from 'react';
 
-export default function AnimatedNumber({ value = 0, className = '', duration = 650 }) {
+export default function AnimatedNumber({
+  value = 0,
+  className = '',
+  duration = 650,
+  startOnView = false,
+}) {
   const target = Number.isFinite(Number(value)) ? Number(value) : 0;
+  const numberRef = useRef(null);
+  const [hasEnteredView, setHasEnteredView] = useState(!startOnView);
   const [displayValue, setDisplayValue] = useState(0);
   const lastValue = useRef(0);
 
   useEffect(() => {
+    if (!startOnView) {
+      setHasEnteredView(true);
+      return undefined;
+    }
+
+    if (typeof IntersectionObserver === 'undefined') {
+      setHasEnteredView(true);
+      return undefined;
+    }
+
+    const element = numberRef.current;
+    if (!element) return undefined;
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) return;
+      setHasEnteredView(true);
+      observer.disconnect();
+    }, { threshold: 0.25 });
+
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [startOnView]);
+
+  useEffect(() => {
+    if (!hasEnteredView) return undefined;
     const startValue = lastValue.current;
     const reduceMotion = typeof window.matchMedia === 'function'
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -34,10 +65,10 @@ export default function AnimatedNumber({ value = 0, className = '', duration = 6
 
     frame = window.requestAnimationFrame(tick);
     return () => window.cancelAnimationFrame(frame);
-  }, [target, duration]);
+  }, [target, duration, hasEnteredView]);
 
   return (
-    <span className={className} aria-label={new Intl.NumberFormat('en-IN').format(target)}>
+    <span ref={numberRef} className={className} aria-label={new Intl.NumberFormat('en-IN').format(target)}>
       {new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(displayValue))}
     </span>
   );

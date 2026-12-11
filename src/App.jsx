@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { VeloraProvider } from './context/VeloraContext';
 import ErrorBoundary from './components/ErrorBoundary';
+import AppLoader from './components/AppLoader';
 import Layout from './components/Layout';
 import ProtectedRoute from './components/ProtectedRoute';
 import LandingPage from './pages/LandingPage';
@@ -115,6 +116,7 @@ export function AppRoutes() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
       </Routes>
+      <AppLoader />
     </>
   );
 }

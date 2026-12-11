@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import FadeImage from '../components/FadeImage';
 import {
   ArrowLeft,
   Droplets,
@@ -65,7 +66,7 @@ export default function LoginPage() {
       <div className="auth-split card">
         {/* Left Animated Brand Showcase */}
         <aside className="auth-showcase" aria-hidden="true">
-          <img className="auth-showcase-bg" src="/blood-donation.jpg" alt="" />
+          <FadeImage className="auth-showcase-bg" src="/blood-donation.jpg" alt="" />
           <div className="auth-showcase-content">
             <div className="hero-eyebrow" style={{ marginBottom: '1.25rem' }}>
               <ShieldCheck size={14} />

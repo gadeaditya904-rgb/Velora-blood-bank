@@ -1,5 +1,6 @@
 import { useEffect, useId, useState } from 'react';
-import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
+import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import {
   Building2,
   Bell,
@@ -27,6 +28,7 @@ import {
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
 import ToastContainer from './ToastContainer';
+import RouteTransition from './RouteTransition';
 
 const SIDEBAR_GROUPS = [
   {
@@ -77,6 +79,7 @@ export default function Layout() {
   const [isDark, setIsDark] = useState(() => {
     try { return localStorage.getItem('velora_theme') === 'dark'; } catch { return false; }
   });
+  const reduceMotion = useReducedMotion();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const sidebarId = useId();
   const isCompactNav = typeof window !== 'undefined'
@@ -220,9 +223,7 @@ export default function Layout() {
         )}
 
         <main id="main-content" tabIndex={-1} className="main-container">
-          <div key={pathname} className="page-transition-surface">
-            <Outlet />
-          </div>
+          <RouteTransition />
         </main>
 
         <footer id="contact" className="footer">
@@ -249,13 +250,19 @@ export default function Layout() {
       </a>
 
       {/* Mobile Sidebar Backdrop */}
-      {mobileOpen && (
-        <div
-          className="sidebar-backdrop"
-          aria-hidden="true"
-          onClick={() => setMobileOpen(false)}
-        />
-      )}
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.div
+            className="sidebar-backdrop"
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          />
+        )}
+      </AnimatePresence>
 
       {/* Left Sidebar Navigation */}
       <aside
@@ -314,8 +321,20 @@ export default function Layout() {
                     className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
                     onClick={() => { setMobileOpen(false); setSidebarHidden(true); }}
                   >
-                    <Icon size={18} strokeWidth={1.6} className="sidebar-link-icon" aria-hidden="true" />
-                    <span className="sidebar-label">{label}</span>
+                    {({ isActive }) => (
+                      <>
+                        <Icon size={18} strokeWidth={1.6} className="sidebar-link-icon" aria-hidden="true" />
+                        <span className="sidebar-label">{label}</span>
+                        {isActive && (
+                          <motion.span
+                            className="sidebar-active-indicator"
+                            layoutId="sidebar-active-indicator"
+                            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                            aria-hidden="true"
+                          />
+                        )}
+                      </>
+                    )}
                   </NavLink>
                 ))}
               </div>
@@ -387,7 +406,21 @@ export default function Layout() {
                 <span className="topbar-profile-copy"><strong>{user?.name || 'Admin'}</strong><small>{user?.role || 'Administrator'}</small></span>
                 <ChevronDown size={15} aria-hidden="true" />
               </button>
-              {profileMenuOpen && <div className="topbar-profile-menu" role="menu"><div><strong>{user?.name || 'Admin'}</strong><small>{user?.email || 'Velora account'}</small></div><button type="button" role="menuitem" onClick={handleLogout}><LogOut size={15} /> Sign out</button></div>}
+              <AnimatePresence>
+                {profileMenuOpen && (
+                  <motion.div
+                    className="topbar-profile-menu"
+                    role="menu"
+                    initial={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={reduceMotion ? { opacity: 0 } : { opacity: 0, y: -4 }}
+                    transition={{ duration: reduceMotion ? 0.01 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+                  >
+                    <div><strong>{user?.name || 'Admin'}</strong><small>{user?.email || 'Velora account'}</small></div>
+                    <button type="button" role="menuitem" onClick={handleLogout}><LogOut size={15} /> Sign out</button>
+                  </motion.div>
+                )}
+              </AnimatePresence>
             </div>
           </div>
         </header>
@@ -412,9 +445,7 @@ export default function Layout() {
         )}
 
         <main id="main-content" tabIndex={-1} className="portal-content">
-          <div key={pathname} className="page-transition-surface">
-            <Outlet />
-          </div>
+          <RouteTransition />
         </main>
 
         <footer id="contact" className="footer">

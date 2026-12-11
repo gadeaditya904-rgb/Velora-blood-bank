@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { motion, useReducedMotion } from 'framer-motion';
 import {
   AlertTriangle,
   CalendarPlus,
@@ -20,9 +21,11 @@ import AnimatedNumber from '../components/AnimatedNumber';
 import BloodBadge from '../components/BloodBadge';
 import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
+import { PREMIUM_EASE } from '../lib/motion';
 
 export default function DashboardPage() {
   const { overview, refreshTick, triggerRefresh, addToast, user } = useVelora();
+  const reduceMotion = useReducedMotion();
   const [transactions, setTransactions] = useState([]);
   const [txError, setTxError] = useState(null);
   const [lowStockThreshold, setLowStockThreshold] = useState(20);
@@ -228,14 +231,30 @@ export default function DashboardPage() {
               <span>units</span>
             </div>
             <div className="dashboard-stock-list">
-              {visibleStockLevels.map(({ bloodGroup, units }) => {
+              {visibleStockLevels.map(({ bloodGroup, units }, index) => {
                 const pct = Math.min(100, Math.round((units / Math.max(totalUnits, 1)) * 300));
                 const isLow = overview.bloodStock.length > 0 && units <= lowStockThreshold;
                 return (
                   <div key={bloodGroup} className={`dashboard-stock-row ${isLow ? 'is-low-stock' : ''}`}>
                     <BloodBadge group={bloodGroup} />
                     <div className="dashboard-stock-track" aria-label={`${bloodGroup}: ${units} units`}>
-                      <div className="bar-fill" style={{ width: `${pct}%`, height: '100%', background: isLow ? '#b54708' : 'var(--crimson)', borderRadius: 999 }} />
+                      <motion.div
+                        className="bar-fill"
+                        initial={{ scaleX: reduceMotion ? 1 : 0 }}
+                        animate={{ scaleX: 1 }}
+                        transition={{
+                          duration: reduceMotion ? 0.01 : 0.65,
+                          delay: reduceMotion ? 0 : index * 0.06,
+                          ease: PREMIUM_EASE,
+                        }}
+                        style={{
+                          width: `${pct}%`,
+                          height: '100%',
+                          background: isLow ? '#b54708' : 'var(--crimson)',
+                          borderRadius: 999,
+                          transformOrigin: 'left center',
+                        }}
+                      />
                     </div>
                       <span className="mono dashboard-stock-quantity"><AnimatedNumber value={units} /> u</span>
                     {isLow && <span className="low-stock-tag">LOW</span>}

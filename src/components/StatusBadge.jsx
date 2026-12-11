@@ -9,6 +9,8 @@ export default function StatusBadge({ value }) {
       normalized === 'scheduled' || normalized === 'low' ? 'status-info' : 'status-success';
   } else if (['pending', 'expiring soon'].includes(normalized)) {
     variant = 'status-warning';
+  } else if (normalized === 'critical') {
+    variant = 'status-critical';
   } else if (
     ['high', 'positive', 'cancelled', 'discard', 'expired'].includes(normalized)
   ) {
@@ -17,5 +19,10 @@ export default function StatusBadge({ value }) {
     variant = 'status-info';
   }
 
-  return <span className={`status-badge ${variant}`}>{value || '—'}</span>;
+  return (
+    <span className={`status-badge ${variant}`}>
+      {normalized === 'critical' && <span className="critical-status-dot" aria-hidden="true" />}
+      {value || '—'}
+    </span>
+  );
 }

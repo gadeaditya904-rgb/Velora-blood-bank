@@ -29,6 +29,7 @@ import BloodBadge from '../components/BloodBadge';
 import AnimatedNumber from '../components/AnimatedNumber';
 import FadeImage from '../components/FadeImage';
 import Galaxy from '../components/Galaxy';
+import BounceCards from '../components/BounceCards';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
 import {
   reducedRevealItemVariants,
@@ -552,21 +553,24 @@ export default function LandingPage() {
       </motion.section>
 
       {/* Core Platform Pillars */}
-      <motion.section
+      <section
         id="features"
-        className="feature-grid"
         aria-label="Velora platform features"
-        variants={staggerContainerVariants}
-        initial={supportsViewportMotion ? 'hidden' : 'visible'}
-        animate={supportsViewportMotion ? undefined : 'visible'}
-        whileInView={supportsViewportMotion ? 'visible' : undefined}
-        viewport={supportsViewportMotion ? { once: true, amount: 0.15 } : undefined}
       >
-        <motion.div
+        <BounceCards
+          layout="grid"
+          className="feature-grid"
+          containerWidth="100%"
+          cardSize={190}
+          animationDelay={0.12}
+          animationStagger={0.075}
+          bounciness={0.28}
+          hoverScale={1.012}
+          borderWidth={0}
+          shadow={false}
+        >
+        <article
           className="feature-card"
-          {...recordMotionProps(0)}
-          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-          whileHover={reduceMotion ? undefined : { y: -2 }}
         >
           <div
             className="kpi-icon"
@@ -593,13 +597,10 @@ export default function LandingPage() {
           >
             Manage Donors & Slots →
           </Link>
-        </motion.div>
+        </article>
 
-        <motion.div
+        <article
           className="feature-card"
-          {...recordMotionProps(1)}
-          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-          whileHover={reduceMotion ? undefined : { y: -2 }}
         >
           <div
             className="kpi-icon"
@@ -626,52 +627,41 @@ export default function LandingPage() {
           >
             View Lab Screening →
           </Link>
-        </motion.div>
-        <motion.div
+        </article>
+        <article
           className="feature-card"
-          {...recordMotionProps(2)}
-          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-          whileHover={reduceMotion ? undefined : { y: -2 }}
         >
           <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><Droplets size={21} strokeWidth={1.6} /></div>
           <h3>Blood inventory tracking</h3>
           <p>Review units by blood group, component, bank and expiry date, with low-stock visibility.</p>
           <Link to="/inventory" className="feature-card-link">Explore inventory <ArrowRight size={15} /></Link>
-        </motion.div>
-        <motion.div
+        </article>
+        <article
           className="feature-card"
-          {...recordMotionProps(3)}
-          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-          whileHover={reduceMotion ? undefined : { y: -2 }}
         >
           <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ClipboardList size={21} strokeWidth={1.6} /></div>
           <h3>Hospital requests</h3>
           <p>Track request priority and status alongside the transaction history for each movement.</p>
           <Link to="/requests" className="feature-card-link">Manage requests <ArrowRight size={15} /></Link>
-        </motion.div>
-        <motion.div
+        </article>
+        <article
           className="feature-card"
-          {...recordMotionProps(4)}
-          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-          whileHover={reduceMotion ? undefined : { y: -2 }}
         >
           <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}><Clock3 size={21} strokeWidth={1.6} /></div>
           <h3>Expiry monitoring</h3>
           <p>Check collection and expiry dates while reviewing available batches across banks.</p>
           <Link to="/inventory" className="feature-card-link">Review stock dates <ArrowRight size={15} /></Link>
-        </motion.div>
-        <motion.div
+        </article>
+        <article
           className="feature-card"
-          {...recordMotionProps(5)}
-          variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
-          whileHover={reduceMotion ? undefined : { y: -2 }}
         >
           <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ChartNoAxesCombined size={21} strokeWidth={1.6} /></div>
           <h3>Operational insights</h3>
           <p>See network totals, blood-group levels, screening alerts and recent activity in one view.</p>
           <Link to="/dashboard" className="feature-card-link">View overview <ArrowRight size={15} /></Link>
-        </motion.div>
-      </motion.section>
+        </article>
+        </BounceCards>
+      </section>
 
       <section id="component-explorer" className="component-explorer" aria-labelledby="component-explorer-title">
         <div className="component-explorer-main">

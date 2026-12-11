@@ -23,13 +23,13 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
     renderAtRoute('/');
 
     expect(
-      await screen.findByText(/Closer care starts with a single donation\./i)
+      await screen.findByRole('heading', { name: /Find the right blood\./i })
     ).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: /Login to Dashboard/i })).toHaveAttribute(
+    expect(screen.getByRole('link', { name: /Sign in to your account/i })).toHaveAttribute(
       'href',
       '/login'
     );
-    expect(await screen.findByText('Life Care Blood Bank')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Blood care, from people to hospitals' })).toBeInTheDocument();
   });
 
   it('redirects unauthenticated /dashboard visit to /login and opens /dashboard after login', async () => {
@@ -40,7 +40,7 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
 
     fireEvent.click(screen.getByRole('button', { name: /Sign In & Open Dashboard/i }));
 
-    expect(await screen.findByText('Velora Operations Dashboard')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: /Good (morning|afternoon|evening), Dr\./i })).toBeInTheDocument();
     expect(await screen.findByText('Component & Blood Group Inventory')).toBeInTheDocument();
     expect(screen.getByLabelText('Sidebar Navigation')).toBeInTheDocument();
   });
@@ -126,8 +126,7 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
     renderAtRoute('/');
 
     await waitFor(() => {
-      expect(screen.getByText('No blood banks registered')).toBeInTheDocument();
-      expect(screen.getByText('No blood requests queued')).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: /A\+: 0 units, Unavailable/i })).toBeInTheDocument();
     });
     expect(screen.queryByText('Life Care Blood Bank')).not.toBeInTheDocument();
   });

@@ -30,6 +30,7 @@ export default function DashboardPage() {
   const { overview, refreshTick, triggerRefresh, addToast, user } = useVelora();
   const reduceMotion = useReducedMotion();
   const [transactions, setTransactions] = useState([]);
+  const [donations, setDonations] = useState([]);
   const [txError, setTxError] = useState(null);
   const [lowStockThreshold, setLowStockThreshold] = useState(20);
   const [showLowStockOnly, setShowLowStockOnly] = useState(false);
@@ -40,14 +41,16 @@ export default function DashboardPage() {
   useEffect(() => {
     let active = true;
     setTxError(null);
-    bloodBankApi.transactions
-      .getAll()
-      .then((rows) => {
-        if (active) setTransactions(Array.isArray(rows) ? rows : []);
+    Promise.all([bloodBankApi.transactions.getAll(), bloodBankApi.donations.getAll()])
+      .then(([rows, donationRows]) => {
+        if (!active) return;
+        setTransactions(Array.isArray(rows) ? rows : []);
+        setDonations(Array.isArray(donationRows) ? donationRows : []);
       })
       .catch((err) => {
         if (active) {
           setTransactions([]);
+          setDonations([]);
           setTxError(err.message);
         }
       });
@@ -98,6 +101,46 @@ export default function DashboardPage() {
     ? stockLevels.filter(({ units }) => units <= lowStockThreshold).length : 0;
   const visibleStockLevels = showLowStockOnly
     ? stockLevels.filter(({ units }) => units <= lowStockThreshold) : stockLevels;
+  const expiringUnits = useMemo(() => {
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+    const horizon = new Date(today);
+    horizon.setDate(horizon.getDate() + 14);
+    return overview.bloodStock.reduce((sum, row) => {
+      if (!row.expiry_date) return sum;
+      const expiry = new Date(`${String(row.expiry_date).slice(0, 10)}T00:00:00`);
+      return expiry >= today && expiry <= horizon ? sum + Number(row.units_available || 0) : sum;
+    }, 0);
+  }, [overview.bloodStock]);
+  const completedDonations = useMemo(() => donations.filter((row) =>
+    ['done', 'completed'].includes(String(row.donation_status || row.status || '').toLowerCase())
+  ).length, [donations]);
+  const recentTransactions = useMemo(() => [...transactions]
+    .sort((a, b) => String(b.transaction_date || '').localeCompare(String(a.transaction_date || '')))
+    .slice(0, 4), [transactions]);
+  const monthlyDonationSeries = useMemo(() => {
+    const firstMonth = new Date();
+    firstMonth.setDate(1);
+    firstMonth.setHours(0, 0, 0, 0);
+    firstMonth.setMonth(firstMonth.getMonth() - 5);
+    const series = Array.from({ length: 6 }, (_, index) => {
+      const date = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + index, 1);
+      const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+      return { key, label: date.toLocaleDateString(undefined, { month: 'short' }), count: 0 };
+    });
+    const counts = new Map(series.map(({ key }) => [key, 0]));
+    donations.forEach((row) => {
+      const date = String(row.donation_date || '').slice(0, 7);
+      if (counts.has(date)) counts.set(date, counts.get(date) + 1);
+    });
+    return series.map((month) => ({ ...month, count: counts.get(month.key) || 0 }));
+  }, [donations]);
+  const maxMonthlyDonations = Math.max(1, ...monthlyDonationSeries.map(({ count }) => count));
+  const donationLine = monthlyDonationSeries.map(({ count }, index) => {
+    const x = 24 + index * 84;
+    const y = 132 - (count / maxMonthlyDonations) * 92;
+    return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
+  }).join(' ');
 
   function exportStockCsv() {
     const columns = ['stock_id', 'bank_id', 'blood_group', 'component_type', 'units_available', 'collection_date', 'expiry_date'];
@@ -158,7 +201,7 @@ export default function DashboardPage() {
         <LoadingState label="Loading operations dashboard..." />
       ) : (
         <>
-          <motion.div className="kpi-grid" variants={staggerContainerVariants} initial="hidden" animate="visible">
+          <motion.div className="kpi-grid dashboard-kpi-grid" variants={staggerContainerVariants} initial="hidden" animate="visible">
         <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Total Units Available</div>
@@ -194,6 +237,28 @@ export default function DashboardPage() {
 
         <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
+            <div className="kpi-label">Completed Donations</div>
+            <div className="kpi-value"><AnimatedNumber value={completedDonations} /></div>
+            <div className="kpi-note">Recorded in the donation register</div>
+          </div>
+          <div className="kpi-icon" style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}>
+            <Droplets size={20} />
+          </div>
+        </motion.div>
+
+        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+          <div>
+            <div className="kpi-label">Units Expiring Soon</div>
+            <div className="kpi-value"><AnimatedNumber value={expiringUnits} /></div>
+            <div className="kpi-note">Expiry within the next 14 days</div>
+          </div>
+          <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}>
+            <AlertTriangle size={20} />
+          </div>
+        </motion.div>
+
+        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+          <div>
             <div className="kpi-label">Positive Screening Alerts</div>
             <div className="kpi-value"><AnimatedNumber value={positiveTests.length} /></div>
             <div className="kpi-note">Quarantined from release</div>
@@ -203,6 +268,65 @@ export default function DashboardPage() {
           </div>
         </motion.div>
       </motion.div>
+
+      {/* Data-led operational summaries */}
+      <motion.section className="dashboard-analytics" variants={staggerContainerVariants} initial="hidden" animate="visible" aria-label="Operational analytics">
+        <motion.article className="card dashboard-chart-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+          <div className="dashboard-chart-heading">
+            <div><span className="dashboard-chart-kicker">CURRENT INVENTORY</span><h2>Blood group distribution</h2></div>
+            <span className="dashboard-chart-total"><AnimatedNumber value={totalUnits} /> units</span>
+          </div>
+          <div className="blood-distribution-list">
+            {stockLevels.map(({ bloodGroup, units }) => (
+              <div className="blood-distribution-row" key={bloodGroup}>
+                <BloodBadge group={bloodGroup} />
+                <div className="blood-distribution-track" aria-label={`${bloodGroup}: ${units} units`}>
+                  <motion.span initial={{ scaleX: reduceMotion ? 1 : 0 }} animate={{ scaleX: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.58, delay: reduceMotion ? 0 : BLOOD_GROUPS.indexOf(bloodGroup) * 0.035, ease: PREMIUM_EASE }} style={{ width: `${Math.min(100, Math.round((units / Math.max(...stockLevels.map((item) => item.units), 1)) * 100))}%`, transformOrigin: 'left center' }} />
+                </div>
+                <strong>{units}</strong>
+              </div>
+            ))}
+          </div>
+          <p className="dashboard-chart-footnote">Available units summed from current stock records.</p>
+        </motion.article>
+
+        <motion.article className="card dashboard-chart-card donation-trend-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+          <div className="dashboard-chart-heading">
+            <div><span className="dashboard-chart-kicker">DONATION REGISTER</span><h2>Monthly donation activity</h2></div>
+            <span className="dashboard-chart-total">Last 6 months</span>
+          </div>
+          <div className="donation-trend-chart">
+            <svg viewBox="0 0 460 160" role="img" aria-label={`Monthly donation counts: ${monthlyDonationSeries.map(({ label, count }) => `${label} ${count}`).join(', ')}`}>
+              <title>Donations recorded per month over the last six months</title>
+              {[40, 86, 132].map((y) => <line key={y} x1="20" x2="440" y1={y} y2={y} className="trend-grid-line" />)}
+              <motion.path d={donationLine} fill="none" className="donation-trend-line" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.85, ease: PREMIUM_EASE }} />
+              {monthlyDonationSeries.map(({ key, label, count }, index) => {
+                const x = 24 + index * 84;
+                const y = 132 - (count / maxMonthlyDonations) * 92;
+                return <g key={key}><circle className="donation-trend-dot" cx={x} cy={y} r="4"><title>{label}: {count} donations</title></circle><text className="donation-trend-label" x={x} y="154" textAnchor="middle">{label}</text></g>;
+              })}
+            </svg>
+          </div>
+          <p className="dashboard-chart-footnote">Counts use donation dates recorded in the connected register.</p>
+        </motion.article>
+
+        <motion.article className="card dashboard-chart-card request-status-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+          <div className="dashboard-chart-heading">
+            <div><span className="dashboard-chart-kicker">HOSPITAL QUEUE</span><h2>Request status</h2></div>
+            <span className="dashboard-chart-total"><AnimatedNumber value={overview.requests.length} /> total</span>
+          </div>
+          <div className="request-status-visual">
+            <motion.div className="request-status-ring" initial={reduceMotion ? false : { scale: 0.92, opacity: 0 }} animate={{ scale: 1, opacity: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.45, ease: PREMIUM_EASE }} style={{ '--done-share': `${overview.requests.length ? (overview.requests.filter((request) => ['done', 'completed'].includes(String(request.request_status).toLowerCase())).length / overview.requests.length) * 100 : 0}%` }}>
+              <strong><AnimatedNumber value={highPending.length} /></strong><span>pending high</span>
+            </motion.div>
+            <div className="request-status-legend">
+              <div><i className="request-legend-dot pending" /><span>Pending</span><strong>{overview.requests.filter((request) => String(request.request_status).toLowerCase() === 'pending').length}</strong></div>
+              <div><i className="request-legend-dot done" /><span>Completed</span><strong>{overview.requests.filter((request) => ['done', 'completed'].includes(String(request.request_status).toLowerCase())).length}</strong></div>
+            </div>
+          </div>
+          <p className="dashboard-chart-footnote">Status counts reflect the current request records.</p>
+        </motion.article>
+      </motion.section>
 
       {/* Inventory & Alerts */}
       <motion.div className="two-col" style={{ marginBottom: '1.5rem' }} variants={staggerContainerVariants} initial="hidden" animate="visible">
@@ -314,7 +438,8 @@ export default function DashboardPage() {
               </motion.article>
             ))}
 
-            {transactions.slice(0, 3).map((tx) => (
+            {transactions.length > 0 && <h4 className="activity-timeline-heading">Recent inventory activity</h4>}
+              {recentTransactions.map((tx) => (
               <motion.article
                 key={tx.transaction_id}
                 className="dashboard-alert-card is-activity"

@@ -58,6 +58,7 @@ export default function LandingPage() {
   const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
   const heroRef = useRef(null);
   const featureTrackRef = useRef(null);
+  const availabilityTrackRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const { scrollYProgress: heroScrollProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroImageParallax = useTransform(heroScrollProgress, [0, 1], [0, 22]);
@@ -81,7 +82,15 @@ export default function LandingPage() {
   const [heroSceneReady, setHeroSceneReady] = useState(false);
   const [mobileWelcomeOpen, setMobileWelcomeOpen] = useState(false);
   const [selectedBloodGroup, setSelectedBloodGroup] = useState(null);
+  const [activeBloodGroupIndex, setActiveBloodGroupIndex] = useState(0);
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
+
+  const showBloodGroup = (index) => {
+    const nextIndex = Math.max(0, Math.min(BLOOD_GROUPS.length - 1, index));
+    setActiveBloodGroupIndex(nextIndex);
+    const track = availabilityTrackRef.current;
+    if (track) track.scrollTo({ left: nextIndex * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
 
   useEffect(() => {
     if (reduceMotion || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches || window.matchMedia?.('(max-width: 760px)').matches) return undefined;
@@ -535,7 +544,27 @@ export default function LandingPage() {
         </motion.div>
 
         {(overview.errors?.bloodStock || overview.errors?.bloodBanks) ? <ErrorState message={overview.errors?.bloodStock || overview.errors?.bloodBanks} onRetry={triggerRefresh} /> : null}
-        <motion.div className="availability-grid" variants={staggerContainerVariants}>
+        <div className="availability-carousel-controls" aria-label="Blood group navigation">
+          <button type="button" onClick={() => showBloodGroup(activeBloodGroupIndex - 1)} aria-label="Previous blood group" disabled={activeBloodGroupIndex === 0}><ChevronLeft size={19} /></button>
+          <span aria-live="polite"><strong>{activeBloodGroupIndex + 1}</strong> / {BLOOD_GROUPS.length}<small>{BLOOD_GROUPS[activeBloodGroupIndex]}</small></span>
+          <button type="button" onClick={() => showBloodGroup(activeBloodGroupIndex + 1)} aria-label="Next blood group" disabled={activeBloodGroupIndex === BLOOD_GROUPS.length - 1}><ChevronRight size={19} /></button>
+        </div>
+        <div
+          className="availability-grid availability-carousel"
+          ref={availabilityTrackRef}
+          role="region"
+          aria-label="Blood group stock carousel"
+          tabIndex={0}
+          onScroll={(event) => {
+            const width = event.currentTarget.clientWidth || 1;
+            const index = Math.round(event.currentTarget.scrollLeft / width);
+            setActiveBloodGroupIndex((current) => current === index ? current : index);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === 'ArrowRight') showBloodGroup(activeBloodGroupIndex + 1);
+            if (event.key === 'ArrowLeft') showBloodGroup(activeBloodGroupIndex - 1);
+          }}
+        >
           {BLOOD_GROUPS.map((group, index) => {
             const units = stockByGroup[group];
             const maximum = Math.max(...Object.values(stockByGroup), 1);
@@ -543,9 +572,9 @@ export default function LandingPage() {
             const status = overview.loading ? 'Updating' : stockUnavailable ? 'Data unavailable' : units === 0 ? 'Unavailable' : units <= 5 ? 'Critical' : units < 20 ? 'Low stock' : 'Available';
             const statusKey = overview.loading ? 'loading' : stockUnavailable ? 'unavailable' : units === 0 ? 'unavailable' : units <= 5 ? 'critical' : units < 20 ? 'low' : 'available';
             return (
+              <div className="availability-slide" role="group" aria-roledescription="slide" aria-label={`${group}, ${index + 1} of ${BLOOD_GROUPS.length}`} key={group}>
               <motion.button
                 type="button"
-                key={group}
                 {...recordMotionProps(index)}
                 initial={reduceMotion || !supportsViewportMotion ? false : { opacity: 0, y: index % 2 === 0 ? 18 : 10, scale: index % 3 === 0 ? 0.97 : 1 }}
                 animate={!supportsViewportMotion && !reduceMotion ? { opacity: 1, y: 0, scale: 1 } : undefined}
@@ -568,9 +597,10 @@ export default function LandingPage() {
                 <span className="availability-progress" aria-hidden="true"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: units / maximum }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.65, ease: [0.22, 1, 0.36, 1] }} /></span>
                 <span className="availability-card-foot">{selectedBloodGroup === group ? 'Hide center details' : 'View centers'} <ArrowRight size={13} /></span>
               </motion.button>
+              </div>
             );
           })}
-        </motion.div>
+        </div>
 
         <AnimatePresence initial={false}>
           {selectedBloodGroup && (

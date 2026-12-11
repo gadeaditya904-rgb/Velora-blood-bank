@@ -4669,6 +4669,7 @@ html[data-theme="dark"] .data-table-card .data-table tbody tr:nth-child(even) td
 html[data-theme="dark"] .data-table-card .data-table tbody tr:hover td { background:rgba(56,72,80,.72); }
 html[data-theme="dark"] .form-control, html[data-theme="dark"] input, html[data-theme="dark"] select, html[data-theme="dark"] textarea, html[data-theme="dark"] .btn-secondary, html[data-theme="dark"] .btn-ghost { border-color:var(--border); background:rgba(17,26,35,.8); color:var(--text); color-scheme:dark; }
 html[data-theme="dark"] .dashboard-chart-heading h2, html[data-theme="dark"] .blood-distribution-row>strong, html[data-theme="dark"] .request-status-ring>strong, html[data-theme="dark"] .request-status-legend strong { color:var(--text); }
+html .landing-page .donation-spotlight-copy h2 { color: #f7fbff; }
 html[data-theme="dark"] .request-status-ring::before { background:#1d2731; }
 html[data-theme="dark"] .blood-distribution-track { background:rgba(181,201,207,.13); }
 html[data-theme="dark"] .donation-trend-dot { fill:#1d2731; }

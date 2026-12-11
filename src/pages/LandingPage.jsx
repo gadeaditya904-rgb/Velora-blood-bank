@@ -813,6 +813,10 @@ export default function LandingPage() {
         variants={staggerContainerVariants}
       >
         <motion.div className="quick-start-heading" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
+          <svg className="quick-start-ecg" viewBox="0 0 220 44" aria-hidden="true">
+            <path className="quick-start-ecg-base" d="M0 22H63l9-1 6-3 6 4h12l8-1 5-3 6 4h13l8-1 9-16 8 31 9-19 7 6h12l7-1 5-3 6 4h13l8-1 9-16 8 31 9-19 7 6h12l8-1 6-3 6 4H220" />
+            <path className="quick-start-ecg-trace" pathLength="1000" d="M0 22H63l9-1 6-3 6 4h12l8-1 5-3 6 4h13l8-1 9-16 8 31 9-19 7 6h12l7-1 5-3 6 4h13l8-1 9-16 8 31 9-19 7 6h12l8-1 6-3 6 4H220" />
+          </svg>
           <span className="section-eyebrow">Start here</span>
           <h2 id="quick-start-title">What would you like to do?</h2>
           <p>Choose a next step. Your information will be entered in the existing Velora workflow.</p>

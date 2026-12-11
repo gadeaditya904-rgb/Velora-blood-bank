@@ -1023,6 +1023,9 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   }
   .landing-page .premium-hero-grid { grid-template-columns: minmax(0, 1fr); }
   .landing-page .premium-hero-visual { padding-inline: .35rem; }
+  .landing-page .premium-hero-visual,
+  .landing-page .availability-section,
+  .landing-page .landing-operations { overflow-x: clip; }
   .landing-page .premium-hero .hero-photo-frame { width: 100%; max-width: 100%; }
   .landing-page .premium-hero .hero-floating-stock { left: .45rem; max-width: calc(100% - .9rem); }
   .landing-page .premium-hero .hero-floating-banks { right: .45rem; max-width: calc(100% - .9rem); }
@@ -1031,4 +1034,26 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .landing-page .workflow-timeline-step { padding-inline: .45rem; }
   .landing-page .workflow-timeline-link,
   .landing-page .workflow-timeline-detail { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+  .landing-page .hero-sample-card > div:last-child { min-width: 0; }
+  .landing-page .hero-sample-card > div:last-child strong { white-space: normal; overflow-wrap: anywhere; }
+  .landing-page .workflow-timeline-step strong,
+  .landing-page .workflow-timeline-detail,
+  .landing-page .workflow-timeline-action { max-width: 100%; overflow-wrap: anywhere; }
+  .landing-page .availability-heading,
+  .landing-page .availability-tools { min-width: 0; max-width: 100%; }
+  .landing-page .availability-updated { max-width: 100%; white-space: normal; overflow-wrap: anywhere; }
+  .landing-page .availability-carousel { width: 100%; max-width: 100%; }
+  .landing-page .availability-slide { flex-basis: 100%; min-width: 0; max-width: 100%; }
+  .landing-page .availability-slide .availability-card { width: 100%; max-width: 100%; }
+  .landing-page .availability-detail { min-width: 0; max-width: 100%; }
+  .landing-page .availability-center-row { min-width: 0; max-width: 100%; }
+  .landing-page .availability-center-row strong { min-width: 0; overflow-wrap: anywhere; }
+  .landing-page .feature-carousel-track { max-width: 100%; }
+  .landing-page .process-step,
+  .landing-page .feature-card,
+  .landing-page .partner-bank-card { min-width: 0; max-width: 100%; }
+  .landing-page .process-step,
+  .landing-page .feature-card { rotate: none; transform: none; }
+  .landing-page .process-step:hover,
+  .landing-page .feature-card:hover { rotate: none; transform: none; }
 }

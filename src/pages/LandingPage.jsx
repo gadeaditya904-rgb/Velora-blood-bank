@@ -30,7 +30,7 @@ import AnimatedNumber from '../components/AnimatedNumber';
 import FadeImage from '../components/FadeImage';
 import Galaxy from '../components/Galaxy';
 import BounceCards from '../components/BounceCards';
-import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
+import { ErrorState } from '../components/StateFeedback';
 import {
   reducedRevealItemVariants,
   staggerContainerVariants,

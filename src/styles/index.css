@@ -68,6 +68,9 @@ body {
 html,
 body,
 #root { min-height: 100%; }
+html,
+body,
+#root { max-width: 100%; overflow-x: clip; }
 body { background-color: var(--ink); color: var(--paper); }
 .brand-mark > svg,
 .app-loader-mark > svg { display: block; width: 32px; height: 32px; }

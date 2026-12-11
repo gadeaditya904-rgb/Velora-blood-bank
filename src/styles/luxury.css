@@ -271,11 +271,12 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
 .landing-page .availability-carousel::-webkit-scrollbar { display: none; }
 .availability-carousel:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 16px; }
 .availability-slide { display: flex; flex: 0 0 100%; align-items: stretch; justify-content: center; padding: 2px 1rem 12px; scroll-snap-align: center; scroll-snap-stop: always; }
-.landing-page .availability-slide .availability-card { width: min(100%, 560px); min-height: 292px; padding: clamp(1.25rem, 3vw, 2rem); }
-.landing-page .availability-slide .availability-group { font-size: clamp(2.5rem, 5vw, 3.4rem); }
-.landing-page .availability-slide .availability-units b { font-size: 1.8rem; }
-.landing-page .availability-slide .availability-progress { height: 9px; }
-.landing-page .availability-slide .availability-card::before { font-size: 8rem; }
+.landing-page .availability-slide .availability-card { width: min(100%, 420px); min-height: 238px; gap: .65rem; padding: 1.1rem 1.25rem; }
+.landing-page .availability-slide .availability-blood-drop { width: 40px; height: 40px; }
+.landing-page .availability-slide .availability-group { font-size: 2.35rem; }
+.landing-page .availability-slide .availability-units b { font-size: 1.4rem; }
+.landing-page .availability-slide .availability-progress { height: 7px; }
+.landing-page .availability-slide .availability-card::before { font-size: 6.5rem; }
 .landing-page .availability-section .availability-detail { max-width: 760px; margin-inline: auto; }
 .availability-card h3,
 .process-step h3,
@@ -426,6 +427,9 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
   .dashboard-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 620px) {
+  .landing-page .availability-slide { padding-inline: .35rem; }
+  .landing-page .availability-slide .availability-card { min-height: 220px; padding: 1rem; }
+  .landing-page .availability-slide .availability-group { font-size: 2.15rem; }
   .landing-feature-heading { align-items: flex-start; }
   .landing-feature-heading p { max-width: 35ch; font-size: .92rem; }
   .landing-feature-controls { display: none; }

@@ -131,6 +131,11 @@ export async function apiRequest(path, options = {}) {
   const forceLive = options.forceLive === true;
   if (!forceLive && getUseMockApi()) {
     await new Promise((resolve) => setTimeout(resolve, 60));
+    if (options.signal?.aborted) {
+      const abortError = new Error('Request was cancelled.');
+      abortError.name = 'AbortError';
+      throw abortError;
+    }
     const { handleMockRequest } = await import('./mockService');
     try {
       return handleMockRequest(path, options);
@@ -144,6 +149,9 @@ export async function apiRequest(path, options = {}) {
 
   const timeoutMs = options.timeoutMs || API_CONFIG.timeoutMs;
   const controller = new AbortController();
+  const abortFromCaller = () => controller.abort();
+  if (options.signal?.aborted) abortFromCaller();
+  else options.signal?.addEventListener('abort', abortFromCaller, { once: true });
   const timer = setTimeout(() => controller.abort(), timeoutMs);
 
   const isFormData = typeof FormData !== 'undefined' && options.body instanceof FormData;
@@ -211,6 +219,7 @@ export async function apiRequest(path, options = {}) {
       throw err;
     }
     if (err.name === 'AbortError') {
+      if (options.signal?.aborted) throw err;
       throw new ApiError(
         `Request timed out after ${Math.round(timeoutMs / 1000)}s while contacting ${baseUrl}.`,
         { status: 408, code: 'TIMEOUT' }
@@ -228,5 +237,6 @@ export async function apiRequest(path, options = {}) {
     });
   } finally {
     clearTimeout(timer);
+    options.signal?.removeEventListener('abort', abortFromCaller);
   }
 }

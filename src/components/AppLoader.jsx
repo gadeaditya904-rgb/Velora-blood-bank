@@ -5,9 +5,9 @@ import { MOTION_CONFIG } from '../config/motionConfig';
 import { PREMIUM_EASE } from '../lib/motion';
 import BrandMark from './BrandMark';
 
-const MINIMUM_DISPLAY_MS = 650;
-const EXIT_DURATION_MS = 260;
-const MAXIMUM_DISPLAY_MS = 1120;
+const MINIMUM_DISPLAY_MS = 180;
+const EXIT_DURATION_MS = 140;
+const MAXIMUM_DISPLAY_MS = 650;
 
 export default function AppLoader() {
   const { overview } = useVelora();

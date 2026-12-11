@@ -3,12 +3,12 @@ import { ENDPOINTS } from '../config';
 
 function createCrudService(endpointGroup) {
   return {
-    getAll: (queryParams = {}) => {
+    getAll: (queryParams = {}, options = {}) => {
       const qs = new URLSearchParams(
         Object.entries(queryParams).filter(([, v]) => v !== undefined && v !== null && v !== '')
       ).toString();
       const url = qs ? `${endpointGroup.base}?${qs}` : endpointGroup.base;
-      return apiRequest(url, { method: 'GET' });
+      return apiRequest(url, { ...options, method: 'GET' });
     },
     getById: (id) => apiRequest(endpointGroup.byId(id), { method: 'GET' }),
     create: (payload) =>

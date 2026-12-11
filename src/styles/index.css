@@ -4649,3 +4649,32 @@ html[data-theme="dark"] .topbar-profile-menu > button { background:transparent; 
 @media (max-width: 720px) { .dashboard-kpi-grid { grid-template-columns:repeat(2,minmax(0,1fr)); } .dashboard-analytics { grid-template-columns:minmax(0,1fr); } .request-status-card { grid-column:auto; } }
 @media (max-width: 420px) { .dashboard-kpi-grid { grid-template-columns:minmax(0,1fr); } .request-status-visual { justify-content:space-evenly; gap:.65rem; } .request-status-ring { width:112px; height:112px; } }
 @media (prefers-reduced-motion: reduce) { .dashboard-chart-card, .blood-distribution-track>span, .donation-trend-line { transition:none!important; animation:none!important; } }
+
+
+/* Keep expensive glass effects for top-level chrome; repeated records use solid surfaces. */
+.data-table-card, .network-list-item, .partner-bank-card, .recent-request-card, .inventory-group-card, .dashboard-alert-card, .quick-action-card { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; }
+.data-table-card { box-shadow: none !important; }
+.data-table-row, .network-list-item, .partner-bank-card, .recent-request-card, .inventory-group-card, .dashboard-alert-card, .quick-action-card { box-shadow: none !important; }
+.data-table-row:hover, .network-list-item:hover, .partner-bank-card:hover, .recent-request-card:hover, .inventory-group-card:hover, .dashboard-alert-card:hover, .quick-action-card:hover { box-shadow: none !important; }
+.data-table-row, .network-list-item, .partner-bank-card, .recent-request-card, .inventory-group-card { transition-property: transform, border-color, background-color !important; }
+
+.app-route-loading { min-height: 45vh; display: grid; place-items: center; color: var(--text-muted); font-size: .9rem; }
+
+/* Dashboard-specific hierarchy, scoped to this operations page. */
+.dashboard-page { width:100%; min-width:0; }
+.dashboard-page > .page-header { align-items:flex-end; gap:1rem 1.5rem; padding-bottom:1.2rem; border-bottom:1px solid var(--border); }
+.dashboard-page > .page-header > div:last-child { margin-left:auto; }
+.dashboard-page .dashboard-kpi-grid { gap:.85rem; margin:1.2rem 0 1.5rem; }
+.dashboard-page .dashboard-analytics { gap:1rem; margin-bottom:1.5rem; }
+.dashboard-page .dashboard-chart-card,
+.dashboard-page .dashboard-inventory-card,
+.dashboard-page .dashboard-alert-list { min-width:0; }
+.dashboard-page .two-col { grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr); gap:1rem; }
+.dashboard-page .quick-actions-section { margin-top:1.5rem; }
+@media (max-width: 900px) {
+  .dashboard-page .two-col { grid-template-columns:minmax(0,1fr); }
+}
+@media (max-width: 680px) {
+  .dashboard-page > .page-header { align-items:flex-start; }
+  .dashboard-page > .page-header > div:last-child { margin-left:0; }
+}

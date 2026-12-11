@@ -109,7 +109,7 @@ export default function HospitalsRecipientsPage() {
         addToast('Hospital registered.', 'success');
       }
       setHospModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['hospitals']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -167,7 +167,7 @@ export default function HospitalsRecipientsPage() {
         addToast('Recipient registered.', 'success');
       }
       setRecModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['recipients']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -191,7 +191,7 @@ export default function HospitalsRecipientsPage() {
         addToast(`Deleted recipient ${confirmState.row.recipient_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
-      triggerRefresh();
+      triggerRefresh(confirmState.type === 'hospital' ? ['hospitals'] : ['recipients']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {

@@ -1,5 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 
+const numberFormatter = new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 });
+const formatNumber = (value) => numberFormatter.format(Math.round(value));
+
 export default function AnimatedNumber({
   value = 0,
   className = '',
@@ -9,7 +12,6 @@ export default function AnimatedNumber({
   const target = Number.isFinite(Number(value)) ? Number(value) : 0;
   const numberRef = useRef(null);
   const [hasEnteredView, setHasEnteredView] = useState(!startOnView);
-  const [displayValue, setDisplayValue] = useState(0);
   const lastValue = useRef(0);
 
   useEffect(() => {
@@ -42,12 +44,12 @@ export default function AnimatedNumber({
       && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduceMotion || startValue === target) {
       lastValue.current = target;
-      setDisplayValue(target);
+      if (numberRef.current) numberRef.current.textContent = formatNumber(target);
       return undefined;
     }
     if (typeof window.requestAnimationFrame !== 'function') {
       lastValue.current = target;
-      setDisplayValue(target);
+      if (numberRef.current) numberRef.current.textContent = formatNumber(target);
       return undefined;
     }
 
@@ -58,7 +60,7 @@ export default function AnimatedNumber({
       const eased = 1 - Math.pow(1 - progress, 3);
       const nextValue = startValue + (target - startValue) * eased;
       lastValue.current = nextValue;
-      setDisplayValue(nextValue);
+      if (numberRef.current) numberRef.current.textContent = formatNumber(nextValue);
       if (progress < 1) frame = window.requestAnimationFrame(tick);
       else lastValue.current = target;
     };
@@ -69,7 +71,7 @@ export default function AnimatedNumber({
 
   return (
     <span ref={numberRef} className={className} aria-label={new Intl.NumberFormat('en-IN').format(target)}>
-      {new Intl.NumberFormat('en-IN', { maximumFractionDigits: 0 }).format(Math.round(displayValue))}
+      {formatNumber(0)}
     </span>
   );
 }

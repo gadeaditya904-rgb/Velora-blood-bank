@@ -1,4 +1,4 @@
-import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'framer-motion';
 import {
@@ -23,7 +23,6 @@ import StatusBadge from '../components/StatusBadge';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
 import { PREMIUM_EASE, revealItemVariants, reducedRevealItemVariants, staggerContainerVariants } from '../lib/motion';
 
-const DashboardBloodCellsScene = lazy(() => import('../components/3d/DashboardBloodCellsScene'));
 const MotionLink = motion.create(Link);
 
 export default function DashboardPage() {
@@ -159,7 +158,7 @@ export default function DashboardPage() {
 
 
   return (
-    <div>
+    <div className="dashboard-page">
       <div className="page-header">
         <div>
           <h1 className="page-title">{greeting}, {user?.name?.split(' ')[0] || 'there'}</h1>
@@ -167,9 +166,6 @@ export default function DashboardPage() {
             Here is your blood network overview for {dashboardDate}.
           </p>
         </div>
-        <Suspense fallback={<div className="dashboard-cells-loading" aria-hidden="true" />}>
-          <DashboardBloodCellsScene reduceMotion={reduceMotion} />
-        </Suspense>
         <div style={{ display: 'flex', gap: '0.6rem', flexWrap: 'wrap' }}>
           <button
             type="button"

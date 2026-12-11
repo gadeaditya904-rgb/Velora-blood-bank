@@ -118,7 +118,7 @@ export default function ClinicalStaffPage() {
         addToast('Doctor added.', 'success');
       }
       setDocModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh([]);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -177,7 +177,7 @@ export default function ClinicalStaffPage() {
         addToast('Staff member added.', 'success');
       }
       setStaffModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh([]);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -201,7 +201,7 @@ export default function ClinicalStaffPage() {
         addToast(`Deleted staff ${confirmState.row.staff_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
-      triggerRefresh();
+      triggerRefresh([]);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {

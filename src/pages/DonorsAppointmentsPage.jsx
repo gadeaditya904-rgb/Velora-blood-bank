@@ -121,7 +121,7 @@ export default function DonorsAppointmentsPage() {
         addToast('New donor registered.', 'success');
       }
       setDonorModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['donors']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -177,7 +177,7 @@ export default function DonorsAppointmentsPage() {
         addToast('Appointment scheduled.', 'success');
       }
       setApptModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh([]);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -201,7 +201,7 @@ export default function DonorsAppointmentsPage() {
         addToast(`Deleted appointment ${confirmState.row.appointment_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
-      triggerRefresh();
+      triggerRefresh(confirmState.type === 'donor' ? ['donors'] : []);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {

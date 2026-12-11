@@ -4,7 +4,14 @@ import { Loader2, Pencil, Plus, Search, Trash2 } from 'lucide-react';
 
 function cleanRecordReferences(content) {
   if (typeof content === 'string') return content.replace(/#(?=\s*\d)/g, '');
-  if (Array.isArray(content)) return content.map(cleanRecordReferences);
+  if (Array.isArray(content)) {
+    return content.map((child, index) => {
+      const cleaned = cleanRecordReferences(child);
+      return isValidElement(cleaned) && cleaned.key == null
+        ? cloneElement(cleaned, { key: `cell-child-${index}` })
+        : cleaned;
+    });
+  }
   if (isValidElement(content) && content.props.children !== undefined) {
     return cloneElement(content, content.props, cleanRecordReferences(content.props.children));
   }
@@ -153,7 +160,7 @@ export default function DataTable({
               {filtered.map((row, index) => (
                 <motion.tr
                   className="data-table-row"
-                  key={row[rowKey]}
+                  key={row[rowKey] ?? row.id ?? `row-${index}`}
                   layout={!reduceMotion}
                   initial={reduceMotion ? false : { opacity: 0, y: 7 }}
                   animate={{ opacity: 1, y: 0 }}
@@ -177,7 +184,7 @@ export default function DataTable({
                             type="button"
                             className="btn btn-secondary btn-sm"
                             onClick={() => onEdit(row)}
-                            aria-label={`Edit ${title} record ${row[rowKey]}`}
+                            aria-label={`Edit ${title} record ${row[rowKey] ?? row.id ?? index + 1}`}
                             title="Edit"
                           >
                             <Pencil size={13} aria-hidden="true" />
@@ -188,7 +195,7 @@ export default function DataTable({
                             type="button"
                             className="btn btn-danger-soft btn-sm"
                             onClick={() => onDelete(row)}
-                            aria-label={`Delete ${title} record ${row[rowKey]}`}
+                            aria-label={`Delete ${title} record ${row[rowKey] ?? row.id ?? index + 1}`}
                             title="Delete"
                           >
                             <Trash2 size={13} aria-hidden="true" />

@@ -247,7 +247,7 @@ export default function Layout() {
                 <strong>Velora</strong> — Blood Bank Management System
               </span>
             </div>
-            <small className="photo-credit">Photography: local project assets; original creators and licenses were not documented.</small>
+            <small className="photo-credit">Workflow photos: Pavel Danilyuk and Lucas Oliveira via Pexels.</small>
           </div>
         </footer>
 
@@ -468,7 +468,7 @@ export default function Layout() {
                 <strong>Velora</strong> — Blood Bank Management System
               </span>
             </div>
-            <small className="photo-credit">Photography: local project assets; original creators and licenses were not documented.</small>
+            <small className="photo-credit">Workflow photos: Pavel Danilyuk and Lucas Oliveira via Pexels.</small>
           </div>
         </footer>
       </div>

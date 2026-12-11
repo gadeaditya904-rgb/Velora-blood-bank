@@ -124,7 +124,7 @@ export default function RequestsTransactionsPage() {
         addToast('Blood request created.', 'success');
       }
       setReqModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['requests']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -178,7 +178,7 @@ export default function RequestsTransactionsPage() {
         addToast('Transaction logged.', 'success');
       }
       setTxModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['requests']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -202,7 +202,7 @@ export default function RequestsTransactionsPage() {
         addToast(`Deleted transaction ${confirmState.row.transaction_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
-      triggerRefresh();
+      triggerRefresh(['requests']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {

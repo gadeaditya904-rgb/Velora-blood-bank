@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   getApiBaseUrl,
   getUseMockApi,
@@ -18,6 +18,9 @@ export function VeloraProvider({ children }) {
   const [user, setUser] = useState(() => getStoredUser());
   const [toasts, setToasts] = useState([]);
   const [refreshTick, setRefreshTick] = useState(0);
+  const refreshScopeRef = useRef(null);
+  const overviewLoadedRef = useRef(false);
+  const privateOverviewLoadedRef = useRef(false);
   const [authAlert, setAuthAlert] = useState(null);
   const [overview, setOverview] = useState({
     donors: [],
@@ -29,6 +32,7 @@ export function VeloraProvider({ children }) {
     bloodTests: [],
     loading: true,
     error: null,
+    errors: {},
   });
 
   const addToast = useCallback((message, type = 'success') => {
@@ -43,7 +47,13 @@ export function VeloraProvider({ children }) {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
-  const triggerRefresh = useCallback(() => {
+  const triggerRefresh = useCallback((scope = null) => {
+    if (scope == null) {
+      refreshScopeRef.current = '*';
+    } else if (refreshScopeRef.current !== '*') {
+      const next = Array.isArray(scope) ? scope : [scope];
+      refreshScopeRef.current = [...new Set([...(refreshScopeRef.current || []), ...next])];
+    }
     setRefreshTick((t) => t + 1);
   }, []);
 
@@ -74,8 +84,11 @@ export function VeloraProvider({ children }) {
   const logout = useCallback(async () => {
     await authService.logout({ useMock });
     setUser(null);
+    setOverview((prev) => ({ ...prev, donors: [], recipients: [], hospitals: [], bloodTests: [], loading: true, error: null, errors: {} }));
+    privateOverviewLoadedRef.current = false;
+    triggerRefresh();
     addToast('Signed out of Velora Operations Portal.', 'info');
-  }, [useMock, addToast]);
+  }, [useMock, addToast, triggerRefresh]);
 
   const toggleMockMode = useCallback(
     (nextMock) => {
@@ -128,56 +141,61 @@ export function VeloraProvider({ children }) {
 
   useEffect(() => {
     let active = true;
-    setOverview((prev) => ({ ...prev, loading: true, error: null }));
+    const controller = new AbortController();
+    const allResources = {
+      donors: bloodBankApi.donors,
+      recipients: bloodBankApi.recipients,
+      bloodStock: bloodBankApi.bloodStock,
+      bloodBanks: bloodBankApi.bloodBanks,
+      hospitals: bloodBankApi.hospitals,
+      requests: bloodBankApi.requests,
+      bloodTests: bloodBankApi.bloodTests,
+    };
+    const publicResources = ['bloodStock', 'bloodBanks', 'requests'];
+    const requestedScope = refreshScopeRef.current;
+    refreshScopeRef.current = null;
+    const keys = requestedScope === null || requestedScope === '*'
+      ? (user ? Object.keys(allResources) : publicResources)
+      : requestedScope.filter((key) => allResources[key]);
+    if (!keys.length) return () => controller.abort();
 
-    async function loadOverview() {
-      try {
-        const [donors, recipients, bloodStock, bloodBanks, hospitals, requests, bloodTests] =
-          await Promise.all([
-            bloodBankApi.donors.getAll(),
-            bloodBankApi.recipients.getAll(),
-            bloodBankApi.bloodStock.getAll(),
-            bloodBankApi.bloodBanks.getAll(),
-            bloodBankApi.hospitals.getAll(),
-            bloodBankApi.requests.getAll(),
-            bloodBankApi.bloodTests.getAll(),
-          ]);
-        if (active) {
-          setAuthAlert(null);
-          setOverview({
-            donors: Array.isArray(donors) ? donors : [],
-            recipients: Array.isArray(recipients) ? recipients : [],
-            bloodStock: Array.isArray(bloodStock) ? bloodStock : [],
-            bloodBanks: Array.isArray(bloodBanks) ? bloodBanks : [],
-            hospitals: Array.isArray(hospitals) ? hospitals : [],
-            requests: Array.isArray(requests) ? requests : [],
-            bloodTests: Array.isArray(bloodTests) ? bloodTests : [],
-            loading: false,
-            error: null,
-          });
-        }
-      } catch (err) {
-        if (active) {
-          setOverview({
-            donors: [],
-            recipients: [],
-            bloodStock: [],
-            bloodBanks: [],
-            hospitals: [],
-            requests: [],
-            bloodTests: [],
-            loading: false,
-            error: err.message || 'Unable to load network overview.',
-          });
-          addToast(`API connection notice: ${err.message}`, 'error');
-        }
-      }
-    }
-    loadOverview();
+    const loadingPrivateOverview = Boolean(user && !privateOverviewLoadedRef.current && keys.some((key) => !publicResources.includes(key)));
+    setOverview((prev) => ({ ...prev, loading: prev.loading || !overviewLoadedRef.current || loadingPrivateOverview, error: null }));
+    const options = { signal: controller.signal };
+    Promise.allSettled(keys.map((key) => allResources[key].getAll({}, options))).then((results) => {
+      if (!active) return;
+      let failure = null;
+      const failedKeys = [];
+      setOverview((prev) => {
+        const next = { ...prev };
+        const errors = { ...prev.errors };
+        results.forEach((result, index) => {
+          if (result.status === 'fulfilled') {
+            next[keys[index]] = Array.isArray(result.value) ? result.value : [];
+            delete errors[keys[index]];
+          } else if (result.reason?.name !== 'AbortError' && !controller.signal.aborted) {
+            errors[keys[index]] = result.reason?.message || 'Unable to load this resource.';
+            failedKeys.push(keys[index]);
+            failure ||= result.reason;
+          }
+        });
+        overviewLoadedRef.current = true;
+        if (user && keys.some((key) => !publicResources.includes(key))) privateOverviewLoadedRef.current = true;
+        next.loading = false;
+        next.errors = errors;
+        next.error = Object.values(errors)[0] || null;
+        return next;
+      });
+      if (failure) {
+        if (failure.status === 401 || failure.status === 403) setAuthAlert(failure.message);
+        addToast(`Could not refresh ${failedKeys.join(', ')}: ${failure.message}`, 'error');
+      } else setAuthAlert(null);
+    });
     return () => {
       active = false;
+      controller.abort();
     };
-  }, [refreshTick, useMock, addToast]);
+  }, [refreshTick, useMock, user?.email, addToast]);
 
   return (
     <VeloraContext.Provider

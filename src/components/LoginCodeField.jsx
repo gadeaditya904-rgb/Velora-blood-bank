@@ -25,7 +25,7 @@ export default function LoginCodeField({ reduceMotion = false }) {
       canvas.width = Math.round(width * pixelRatio);
       canvas.height = Math.round(height * pixelRatio);
       context.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
-      const count = Math.min(92, Math.max(30, Math.round((width * height) / 6300)));
+      const count = Math.min(30, Math.max(12, Math.round((width * height) / 18000)));
       particles = Array.from({ length: count }, (_, index) => ({
         x: (index * 97.31) % Math.max(width, 1),
         y: (index * 53.73) % Math.max(height, 1),
@@ -38,8 +38,9 @@ export default function LoginCodeField({ reduceMotion = false }) {
     }
 
     let lastFrameAt = 0;
+    let visible = true;
     function draw(time = 0) {
-      if (document.visibilityState === 'hidden') {
+      if (!visible || document.visibilityState === 'hidden') {
         frame = 0;
         return;
       }
@@ -69,9 +70,17 @@ export default function LoginCodeField({ reduceMotion = false }) {
       frame = window.requestAnimationFrame(draw);
     }
 
+    const observer = typeof IntersectionObserver !== 'undefined'
+      ? new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible && document.visibilityState === 'visible' && !frame) frame = window.requestAnimationFrame(draw);
+        else if (!visible && frame) { window.cancelAnimationFrame(frame); frame = 0; }
+      }, { rootMargin: '80px' })
+      : null;
+    observer?.observe(canvas);
     resize();
-    frame = window.requestAnimationFrame(draw);
-    window.addEventListener('resize', resize);
+    if (visible) frame = window.requestAnimationFrame(draw);
+    window.addEventListener('resize', resize, { passive: true });
     function resumeWhenVisible() {
       if (document.visibilityState === 'visible' && !frame) frame = window.requestAnimationFrame(draw);
       else if (document.visibilityState === 'hidden' && frame) {
@@ -84,6 +93,7 @@ export default function LoginCodeField({ reduceMotion = false }) {
       window.cancelAnimationFrame(frame);
       window.removeEventListener('resize', resize);
       document.removeEventListener('visibilitychange', resumeWhenVisible);
+      observer?.disconnect();
     };
   }, [reduceMotion]);
 

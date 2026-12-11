@@ -130,7 +130,7 @@ export default function InventoryPage() {
         addToast('Blood stock batch added.', 'success');
       }
       setStockModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['bloodStock']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -183,7 +183,7 @@ export default function InventoryPage() {
         addToast('New blood bank registered.', 'success');
       }
       setBankModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['bloodBanks']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -207,7 +207,7 @@ export default function InventoryPage() {
         addToast(`Deleted blood bank ${confirmState.row.bank_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
-      triggerRefresh();
+      triggerRefresh(confirmState.type === 'stock' ? ['bloodStock'] : ['bloodBanks']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {

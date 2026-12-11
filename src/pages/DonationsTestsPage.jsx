@@ -120,7 +120,7 @@ export default function DonationsTestsPage() {
         addToast('Donation recorded.', 'success');
       }
       setDonationModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh([]);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -175,7 +175,7 @@ export default function DonationsTestsPage() {
         addToast('Lab screening recorded.', 'success');
       }
       setTestModal({ open: false, editing: null });
-      triggerRefresh();
+      triggerRefresh(['bloodTests']);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {
@@ -199,7 +199,7 @@ export default function DonationsTestsPage() {
         addToast(`Deleted blood test ${confirmState.row.test_id}.`, 'info');
       }
       setConfirmState({ open: false, type: null, row: null });
-      triggerRefresh();
+      triggerRefresh(confirmState.type === 'test' ? ['bloodTests'] : []);
     } catch (err) {
       addToast(err.message, 'error');
     } finally {

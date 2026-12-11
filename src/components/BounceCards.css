@@ -11,9 +11,9 @@
   width: var(--bounce-cards-size, 200px);
   aspect-ratio: 1;
   overflow: hidden;
-  border: var(--bounce-cards-border, 5px) solid var(--bounce-cards-border-color, #fff);
+  border: var(--bounce-cards-border, 5px) solid var(--bounce-cards-border-color, var(--paper));
   border-radius: var(--bounce-cards-radius, 25px);
-  background: #fff;
+  background: var(--surface);
   box-shadow: var(--bounce-cards-shadow, none);
   transform: translate(-50%, -50%) scale(0);
   transform-origin: center;

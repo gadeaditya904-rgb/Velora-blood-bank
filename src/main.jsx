@@ -2,6 +2,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import './styles/index.css';
+import './styles/luxury.css';
 
 // A cached HTML shell can reference a page chunk from an older deployment.
 // Ask Vite for one fresh document when that happens, while preventing a loop

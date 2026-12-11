@@ -29,6 +29,7 @@ import {
 import { useVelora } from '../context/VeloraContext';
 import ToastContainer from './ToastContainer';
 import RouteTransition from './RouteTransition';
+import BrandMark from './BrandMark';
 
 const SIDEBAR_GROUPS = [
   {
@@ -77,14 +78,14 @@ export default function Layout() {
   const [quickNavOpen, setQuickNavOpen] = useState(false);
   const [quickNavQuery, setQuickNavQuery] = useState('');
   const [isDark, setIsDark] = useState(() => {
-    try { return localStorage.getItem('velora_theme') === 'dark'; } catch { return false; }
+    try { return localStorage.getItem('velora_theme') !== 'light'; } catch { return true; }
   });
   const reduceMotion = useReducedMotion();
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const sidebarId = useId();
-  const isCompactNav = typeof window !== 'undefined'
+  const [isCompactNav, setIsCompactNav] = useState(() => typeof window !== 'undefined'
     && typeof window.matchMedia === 'function'
-    && window.matchMedia('(max-width: 1024px)').matches;
+    && window.matchMedia('(max-width: 1024px)').matches);
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const {
@@ -100,6 +101,19 @@ export default function Layout() {
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
     try { localStorage.setItem('velora_theme', isDark ? 'dark' : 'light'); } catch { /* optional preference */ }
   }, [isDark]);
+
+  useEffect(() => {
+    const query = window.matchMedia?.('(max-width: 1024px)');
+    const updateCompactNav = () => {
+      if (query) setIsCompactNav(query.matches);
+    };
+    query?.addEventListener?.('change', updateCompactNav);
+    window.addEventListener('resize', updateCompactNav, { passive: true });
+    return () => {
+      query?.removeEventListener?.('change', updateCompactNav);
+      window.removeEventListener('resize', updateCompactNav);
+    };
+  }, []);
 
   useEffect(() => {
     setMobileOpen(false);
@@ -162,9 +176,7 @@ export default function Layout() {
         <header className="topbar">
           <div className="topbar-inner">
             <NavLink to="/" className="brand-link">
-              <span className="brand-mark" aria-hidden="true">
-                V
-              </span>
+              <span className="brand-mark" aria-hidden="true"><BrandMark /></span>
               <span>
                 Velora
                 <span className="brand-sub">Blood Network</span>
@@ -272,12 +284,10 @@ export default function Layout() {
       >
         <div className="sidebar-brand-row">
           <NavLink to="/dashboard" className="brand-link sidebar-brand" onClick={() => setMobileOpen(false)}>
-            <span className="brand-mark" aria-hidden="true">
-              V
-            </span>
+            <span className="brand-mark" aria-hidden="true"><BrandMark /></span>
             <span className="sidebar-label">
               Velora
-              <span className="brand-sub" style={{ color: '#94a3b8' }}>
+              <span className="brand-sub">
                 Blood Network
               </span>
             </span>
@@ -319,7 +329,7 @@ export default function Layout() {
                     end={end}
                     title={sidebarCollapsed ? label : undefined}
                     className={({ isActive }) => `sidebar-link ${isActive ? 'active' : ''}`}
-                    onClick={() => { setMobileOpen(false); setSidebarHidden(true); }}
+                    onClick={() => { setMobileOpen(false); if (!isCompactNav) setSidebarHidden(true); }}
                   >
                     {({ isActive }) => (
                       <>
@@ -495,7 +505,7 @@ export default function Layout() {
                   key={to}
                   to={to}
                   className="quick-nav-result"
-                  onClick={() => { setQuickNavOpen(false); setSidebarHidden(true); }}
+                  onClick={() => { setQuickNavOpen(false); if (!isCompactNav) setSidebarHidden(true); }}
                 >
                   <span className="quick-nav-result-icon"><Icon size={17} aria-hidden="true" /></span>
                   <span className="quick-nav-result-label">{label}</span>

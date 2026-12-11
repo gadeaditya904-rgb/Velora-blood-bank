@@ -81,7 +81,7 @@ function colorToRgb(color) {
 }
 
 export default function Galaxy({
-  starColors = ['#f3d5c5', '#e9968b', '#d8b8c3', '#8dc9bd'],
+  starColors = ['#F1F5F9', '#D7263D', '#D7263D', '#F1F5F9'],
   density = 1,
   glowIntensity = 0.6,
   twinkleIntensity = 0.24,

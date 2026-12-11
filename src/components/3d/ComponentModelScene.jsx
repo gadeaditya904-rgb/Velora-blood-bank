@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
 import SceneControls from './SceneControls';
+import { readVeloraPalette } from '../../config/palette';
 
 const DISC_PROFILE = [
   new Vector2(0, -0.05), new Vector2(0.34, -0.11), new Vector2(0.72, -0.17),
@@ -9,7 +10,7 @@ const DISC_PROFILE = [
   new Vector2(0.72, 0.17), new Vector2(0.34, 0.11), new Vector2(0, 0.05),
 ];
 
-function RedCell({ paused, reduceMotion }) {
+function RedCell({ paused, reduceMotion, palette }) {
   const cellRef = useRef(null);
   useFrame(({ clock }, delta) => {
     if (paused || reduceMotion || !cellRef.current) return;
@@ -20,17 +21,17 @@ function RedCell({ paused, reduceMotion }) {
     <group ref={cellRef}>
       <mesh rotation={[Math.PI / 2, 0, -0.12]} castShadow>
         <latheGeometry args={[DISC_PROFILE, 64]} />
-        <meshPhysicalMaterial color="#c72c31" roughness={0.3} metalness={0.01} clearcoat={0.42} clearcoatRoughness={0.22} />
+        <meshPhysicalMaterial color={palette.accent} roughness={0.3} metalness={0.01} clearcoat={0.42} clearcoatRoughness={0.22} />
       </mesh>
       <mesh position={[0, 0.055, 0]} rotation={[Math.PI / 2, 0, -0.12]}>
         <cylinderGeometry args={[0.47, 0.47, 0.014, 56]} />
-        <meshPhysicalMaterial color="#8f1d27" roughness={0.4} clearcoat={0.2} />
+        <meshPhysicalMaterial color={palette.accent} roughness={0.4} clearcoat={0.2} />
       </mesh>
     </group>
   );
 }
 
-function PlasmaModel({ paused, reduceMotion }) {
+function PlasmaModel({ paused, reduceMotion, palette }) {
   const plasmaRef = useRef(null);
   useFrame(({ clock }, delta) => {
     if (paused || reduceMotion || !plasmaRef.current) return;
@@ -41,11 +42,11 @@ function PlasmaModel({ paused, reduceMotion }) {
     <group ref={plasmaRef} rotation={[0, 0, -0.08]}>
       <mesh scale={[0.48, 1.03, 0.36]} castShadow>
         <sphereGeometry args={[1, 56, 40]} />
-        <meshPhysicalMaterial color="#e6b753" roughness={0.27} metalness={0.01} clearcoat={0.42} clearcoatRoughness={0.2} />
+        <meshPhysicalMaterial color={palette.paper} roughness={0.27} metalness={0.01} clearcoat={0.42} clearcoatRoughness={0.2} />
       </mesh>
       <mesh position={[-0.12, 0.33, 0.28]} scale={[0.13, 0.22, 0.025]} rotation={[0, 0, -0.3]}>
         <sphereGeometry args={[1, 24, 16]} />
-        <meshBasicMaterial color="#fff7dc" transparent opacity={0.48} />
+        <meshBasicMaterial color={palette.paper} transparent opacity={0.48} />
       </mesh>
     </group>
   );
@@ -59,7 +60,7 @@ const PLATELETS = [
   { position: [0.69, -0.69, 0.28], scale: [0.23, 0.21, 0.13], rotate: [0.16, 0.08, -0.12] },
 ];
 
-function PlateletCluster({ paused, reduceMotion }) {
+function PlateletCluster({ paused, reduceMotion, palette }) {
   const clusterRef = useRef(null);
   useFrame(({ clock }, delta) => {
     if (paused || reduceMotion || !clusterRef.current) return;
@@ -71,7 +72,7 @@ function PlateletCluster({ paused, reduceMotion }) {
       {PLATELETS.map((platelet, index) => (
         <mesh key={index} position={platelet.position} scale={platelet.scale} rotation={platelet.rotate} castShadow>
           <sphereGeometry args={[1, 40, 28]} />
-          <meshPhysicalMaterial color="#b9e2da" roughness={0.32} metalness={0.01} clearcoat={0.3} clearcoatRoughness={0.28} />
+          <meshPhysicalMaterial color={palette.accent} roughness={0.32} metalness={0.01} clearcoat={0.3} clearcoatRoughness={0.28} />
         </mesh>
       ))}
     </group>
@@ -87,6 +88,7 @@ function StaticFallback({ component }) {
 }
 
 export default function ComponentModelScene({ component, paused = false, reduceMotion = false }) {
+  const palette = readVeloraPalette();
   return (
     <div className="component-model-canvas" role="img" aria-label={`Three-dimensional ${component.toLowerCase()} model. Drag to rotate.`}>
       <Canvas
@@ -98,10 +100,10 @@ export default function ComponentModelScene({ component, paused = false, reduceM
       >
         <ambientLight intensity={1.05} />
         <directionalLight position={[2.2, 3.4, 4]} intensity={2.25} />
-        <pointLight position={[-2, 1, 2]} intensity={0.52} color="#ffffff" />
-        {component === 'Whole Blood' && <RedCell paused={paused} reduceMotion={reduceMotion} />}
-        {component === 'Plasma' && <PlasmaModel paused={paused} reduceMotion={reduceMotion} />}
-        {component === 'Platelets' && <PlateletCluster paused={paused} reduceMotion={reduceMotion} />}
+        <pointLight position={[-2, 1, 2]} intensity={0.52} color={palette.paper} />
+        {component === 'Whole Blood' && <RedCell paused={paused} reduceMotion={reduceMotion} palette={palette} />}
+        {component === 'Plasma' && <PlasmaModel paused={paused} reduceMotion={reduceMotion} palette={palette} />}
+        {component === 'Platelets' && <PlateletCluster paused={paused} reduceMotion={reduceMotion} palette={palette} />}
         <SceneControls autoRotate={!paused && !reduceMotion} autoRotateSpeed={0.28} minPolarAngle={Math.PI / 3.6} maxPolarAngle={Math.PI / 1.85} />
       </Canvas>
     </div>

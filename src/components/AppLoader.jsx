@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { useVelora } from '../context/VeloraContext';
 import { PREMIUM_EASE } from '../lib/motion';
+import BrandMark from './BrandMark';
 
 const MINIMUM_DISPLAY_MS = 650;
 const EXIT_DURATION_MS = 260;
@@ -64,7 +65,7 @@ export default function AppLoader() {
                 : { duration: reduceMotion ? 0.01 : 0.35, ease: PREMIUM_EASE }
             }
           >
-            <span className="app-loader-mark" aria-hidden="true">V</span>
+            <span className="app-loader-mark" aria-hidden="true"><BrandMark /></span>
             <span className="app-loader-name">Velora</span>
             <span className="app-loader-caption">Blood Network</span>
           </motion.div>

@@ -380,7 +380,7 @@ export default function DashboardPage() {
                         style={{
                           width: `${pct}%`,
                           height: '100%',
-                          background: isLow ? '#b54708' : 'var(--crimson)',
+                          background: isLow ? 'var(--crimson-dark)' : 'var(--crimson)',
                           borderRadius: 999,
                           transformOrigin: 'left center',
                         }}

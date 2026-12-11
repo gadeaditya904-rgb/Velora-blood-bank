@@ -30,7 +30,7 @@ export default function BounceCards({
   pushDistance = 160,
   hoverScale = 1.035,
   borderWidth = 5,
-  borderColor = '#ffffff',
+  borderColor = 'var(--paper)',
   radius = 25,
   shadow = true,
   transformStyles,

@@ -1,6 +1,7 @@
 import { useRef } from 'react';
 import { Canvas, useFrame } from '@react-three/fiber';
 import { Vector2 } from 'three';
+import { readVeloraPalette } from '../../config/palette';
 
 const DISC_PROFILE = [
   new Vector2(0, -0.045), new Vector2(0.38, -0.105), new Vector2(0.78, -0.16),
@@ -16,7 +17,7 @@ const CELLS = [
   { position: [0.12, 0.82, -0.38], scale: 0.42, rotate: [1.28, 0.4, 0.1] },
 ];
 
-function BloodCell({ position, scale, rotate, reduceMotion }) {
+function BloodCell({ position, scale, rotate, reduceMotion, palette }) {
   const cellRef = useRef(null);
   useFrame(({ clock }, delta) => {
     const cell = cellRef.current;
@@ -30,7 +31,7 @@ function BloodCell({ position, scale, rotate, reduceMotion }) {
     <group ref={cellRef} position={position} scale={scale}>
       <mesh rotation={rotate} castShadow>
         <latheGeometry args={[DISC_PROFILE, 36]} />
-        <meshPhysicalMaterial color="#b42318" roughness={0.32} metalness={0.02} clearcoat={0.34} clearcoatRoughness={0.28} />
+        <meshPhysicalMaterial color={palette.accent} roughness={0.32} metalness={0.02} clearcoat={0.34} clearcoatRoughness={0.28} />
       </mesh>
     </group>
   );
@@ -41,6 +42,7 @@ function StaticCellsFallback() {
 }
 
 export default function DashboardBloodCellsScene({ reduceMotion = false }) {
+  const palette = readVeloraPalette();
   return (
     <div className="dashboard-blood-cells-scene" role="img" aria-label="Floating three-dimensional red blood cells">
       <Canvas
@@ -52,8 +54,8 @@ export default function DashboardBloodCellsScene({ reduceMotion = false }) {
       >
         <ambientLight intensity={1.15} />
         <directionalLight position={[2.5, 3, 4]} intensity={2.2} />
-        <pointLight position={[-2, 0.5, 2]} intensity={0.7} color="#fca5a5" />
-        {CELLS.map((cell, index) => <BloodCell key={index} {...cell} reduceMotion={reduceMotion} />)}
+        <pointLight position={[-2, 0.5, 2]} intensity={0.7} color={palette.accent} />
+        {CELLS.map((cell, index) => <BloodCell key={index} {...cell} reduceMotion={reduceMotion} palette={palette} />)}
       </Canvas>
     </div>
   );

@@ -82,6 +82,24 @@ export default function DataTable({
         </div>
       </div>
 
+      <div className="table-summary-strip" aria-label={`${title} summary`}>
+        <div className="table-summary-stat">
+          <span>Records</span>
+          <strong>{loading ? '—' : rows.length}</strong>
+          <small>In this register</small>
+        </div>
+        <div className="table-summary-stat">
+          <span>Visible results</span>
+          <strong>{loading ? '—' : filtered.length}</strong>
+          <small>{query.trim() ? 'Match the current search' : 'All records shown'}</small>
+        </div>
+        <div className="table-summary-stat">
+          <span>Fields tracked</span>
+          <strong>{columns.length}</strong>
+          <small>In this table view</small>
+        </div>
+      </div>
+
       <div
         className="table-scroll"
         tabIndex={0}
@@ -123,10 +141,11 @@ export default function DataTable({
                   colSpan={columns.length + (onEdit || onDelete ? 1 : 0)}
                   style={{ textAlign: 'center', padding: '2.25rem', color: 'var(--text-soft)' }}
                 >
-                  <div style={{ fontWeight: 600, color: 'var(--text-muted)', marginBottom: '0.25rem' }}>
-                    {emptyTitle}
+                  <div className="table-empty-state">
+                    <span className="table-empty-icon"><Search size={18} aria-hidden="true" /></span>
+                    <strong>{emptyTitle}</strong>
+                    <span>{emptyDescription}</span>
                   </div>
-                  <div style={{ fontSize: '0.82rem' }}>{emptyDescription}</div>
                 </td>
               </tr>
             ) : (

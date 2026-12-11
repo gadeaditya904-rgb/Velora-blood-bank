@@ -1,7 +1,6 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
-import FadeImage from '../components/FadeImage';
 import LoginCodeField from '../components/LoginCodeField';
 import {
   ArrowLeft,
@@ -14,6 +13,7 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
+import BrandMark from '../components/BrandMark';
 
 export default function LoginPage() {
   const { isAuthenticated, login, register } = useVelora();
@@ -69,7 +69,6 @@ export default function LoginPage() {
       <div className="auth-split card">
         {/* Left Animated Brand Showcase */}
         <aside className="auth-showcase" aria-hidden="true">
-          <FadeImage className="auth-showcase-bg" src="/blood-donation.jpg" alt="" />
           <LoginCodeField reduceMotion={reduceMotion} />
           <div className="auth-showcase-content">
             <div className="hero-eyebrow" style={{ marginBottom: '1.25rem' }}>
@@ -95,7 +94,7 @@ export default function LoginPage() {
         {/* Right Sign-In Form */}
         <div className="auth-panel">
           <div className="auth-header">
-            <div className="brand-mark auth-brand-pulse" aria-hidden="true">V</div>
+            <div className="brand-mark auth-brand-pulse" aria-hidden="true"><BrandMark /></div>
             <div>
               <h1 id="login-heading" className="auth-title">
                 {isRegistering ? 'Create your Velora account' : 'Sign In to Velora'}

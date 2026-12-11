@@ -29,7 +29,7 @@ export default function ToastContainer() {
               style={{
                 background: 'transparent',
                 border: 'none',
-                color: '#fff',
+                color: 'var(--paper)',
                 cursor: 'pointer',
                 padding: 0,
                 opacity: 0.8,

@@ -23,7 +23,7 @@ describe('Landing -> Login -> Dashboard flow, 404, Seed Mode, and Error States',
     renderAtRoute('/');
 
     expect(
-      await screen.findByRole('heading', { name: /Find the right blood\./i })
+      await screen.findByRole('heading', { name: /A clearer view of/i })
     ).toBeInTheDocument();
     expect(screen.getByRole('link', { name: /Sign in to your account/i })).toHaveAttribute(
       'href',

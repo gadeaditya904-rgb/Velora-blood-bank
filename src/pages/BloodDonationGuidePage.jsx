@@ -63,7 +63,7 @@ export default function BloodDonationGuidePage() {
       <section className="guide-section" aria-labelledby="prepare-title">
         <div className="guide-section-heading"><div><span className="guide-kicker">BEFORE & AFTER</span><h2 id="prepare-title">Simple steps for a smoother visit</h2></div><span className="guide-heading-icon"><ClipboardCheck size={22} /></span></div>
         <div className="guide-care-grid">
-          <CareCard title="Before you donate" items={beforeTips} tone="teal" />
+          <CareCard title="Before you donate" items={beforeTips} tone="red" />
           <CareCard title="After you donate" items={afterTips} tone="red" />
         </div>
       </section>

@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 
 const GLYPHS = '01ACGT+-·';
-const COLORS = ['#d65a60', '#58ad91', '#d5e2dc'];
+const COLORS = ['#D7263D', '#F1F5F9', 'rgba(241,245,249,.5)'];
 
 export default function LoginCodeField({ reduceMotion = false }) {
   const canvasRef = useRef(null);

@@ -27,7 +27,6 @@ import { bloodBankApi } from '../api/services/bloodBankApi';
 import Modal from '../components/Modal';
 import BloodBadge from '../components/BloodBadge';
 import AnimatedNumber from '../components/AnimatedNumber';
-import FadeImage from '../components/FadeImage';
 import Galaxy from '../components/Galaxy';
 import BounceCards from '../components/BounceCards';
 import { ErrorState } from '../components/StateFeedback';
@@ -39,6 +38,7 @@ import {
 
 const LandingTubeRackScene = lazy(() => import('../components/3d/LandingTubeRackScene'));
 const ComponentModelScene = lazy(() => import('../components/3d/ComponentModelScene'));
+const BloodBagScene = lazy(() => import('../components/3d/BloodBagScene'));
 
 const LANDING_TILT_SELECTOR = '.availability-card, .process-step, .feature-card, .partner-bank-card, .recent-request-card, .component-group-row';
 
@@ -277,7 +277,7 @@ export default function LandingPage() {
     <div className="landing-page" onPointerMove={handleLandingCardPointerMove} onPointerOut={resetLandingCardPointer}>
       <Galaxy
         className="landing-galaxy-layer"
-        starColors={['#f3d5c5', '#e9968b', '#d8b8c3', '#8dc9bd']}
+        starColors={['#F1F5F9', '#D7263D', '#D7263D', '#F1F5F9']}
         density={0.82}
         glowIntensity={0.55}
         twinkleIntensity={0.2}
@@ -304,14 +304,14 @@ export default function LandingPage() {
           >
             <motion.div variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} className="hero-eyebrow">
               <Zap size={14} aria-hidden="true" />
-              Connected care for every blood group
+              Blood stock, donor records, and requests in one place
             </motion.div>
             <motion.h1 className="hero-title" variants={staggerContainerVariants}>
-              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>Find the right blood.</motion.span>
-              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>Bring care closer.</motion.span>
+              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>A clearer view of</motion.span>
+              <motion.span className="hero-title-line" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>blood bank operations.</motion.span>
             </motion.h1>
             <motion.p className="hero-desc" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
-              Velora brings donors, hospitals, and blood bank teams together with clear stock records and a simpler way to coordinate care.
+              Follow each recorded unit from donor screening to a hospital request, with one shared view for the teams involved.
             </motion.p>
             <motion.div className="hero-actions premium-hero-actions" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
               <Link to="/inventory" className="btn btn-primary">
@@ -341,9 +341,16 @@ export default function LandingPage() {
             animate={{ opacity: 1, x: 0 }}
             transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
-            <figure className="hero-photo-frame">
-              <FadeImage src="/blood-donation.jpg" alt="A donor receiving care during a blood donation" loading="eager" style={{ y: reduceMotion ? 0 : heroImageParallax }} />
-              <figcaption><span className="hero-photo-caption-dot" />Care starts with a safe, supported donation</figcaption>
+            <figure className="hero-photo-frame hero-blood-bag-frame">
+              <motion.div className="hero-blood-bag-scene" style={{ y: reduceMotion ? 0 : heroImageParallax }}>
+                <Suspense fallback={<div className="blood-bag-scene-fallback" aria-hidden="true"><span /></div>}>
+                  <BloodBagScene reduceMotion={reduceMotion} />
+                </Suspense>
+              </motion.div>
+              <svg className="hero-ecg-line" viewBox="0 0 520 58" role="img" aria-label="A red line representing a clinical monitoring trace">
+                <path d="M0 30h110l18-1 12-15 15 31 14-26 11 11h76l13-1 13-13 14 26 15-22 12 9h90l14-1 11-13 15 26 14-22 14 11h49" />
+              </svg>
+              <figcaption><span className="hero-photo-caption-dot" />A traceable path from donation to request</figcaption>
             </figure>
             <div className="hero-floating-card hero-floating-stock">
               <span className="hero-floating-icon"><Droplets size={18} /></span>
@@ -378,28 +385,31 @@ export default function LandingPage() {
           <p>See the real work behind every donation, every recorded unit, and every hospital request.</p>
         </motion.div>
 
-        <div className="operations-photo-grid">
-          {[
-            { src: '/blood-donation.jpg', alt: 'A donor receiving care during blood collection', label: 'Donation', detail: 'A donor gives blood at a collection center.', link: '/donors', action: 'Donor records' },
-            { src: '/blood-batches.jpg', alt: 'Labeled blood bags prepared for storage and use', label: 'Blood stock', detail: 'Units are recorded by group and component.', link: '/inventory', action: 'View inventory' },
-            { src: '/ambulance-logistics.jpg', alt: 'Paramedics beside an ambulance', label: 'Hospital requests', detail: 'Care teams coordinate requests across centers.', link: '/requests', action: 'View requests' },
-          ].map((item, index) => (
-            <motion.article
-              className="operations-photo-item"
-              key={item.label}
-              initial={reduceMotion || !supportsViewportMotion ? false : index === 0 ? { opacity: 0, x: -20 } : index === 1 ? { opacity: 0, y: 20, scale: 0.97 } : { opacity: 0, x: 20 }}
-              animate={!supportsViewportMotion && !reduceMotion ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
-              whileInView={supportsViewportMotion && !reduceMotion ? { opacity: 1, x: 0, y: 0, scale: 1 } : undefined}
-              viewport={{ once: true, amount: 0.18 }}
-              transition={{ duration: reduceMotion ? 0.01 : 0.38, delay: reduceMotion ? 0 : index * 0.07, ease: [0.22, 1, 0.36, 1] }}
-            >
-              <Link to={item.link} className="operations-photo-link">
-                <div className="operations-photo-frame"><FadeImage src={item.src} alt={item.alt} loading="lazy" /></div>
-                <div className="operations-photo-caption"><span>{item.label}</span><p>{item.detail}</p><strong>{item.action} <ArrowRight size={14} /></strong></div>
-              </Link>
-            </motion.article>
-          ))}
-        </div>
+          <div className="workflow-timeline" aria-label="Blood coordination workflow">
+            {[
+              { icon: UsersRound, label: 'Register', detail: 'Record donor eligibility and appointments.', link: '/donors' },
+              { icon: FlaskConical, label: 'Screen', detail: 'Record tests before stock is released.', link: '/donations' },
+              { icon: Droplets, label: 'Track stock', detail: 'Follow groups, components, and expiry.', link: '/inventory' },
+              { icon: ClipboardList, label: 'Respond', detail: 'Review hospital requests and movement.', link: '/requests' },
+            ].map(({ icon: Icon, label, detail, link }, index) => (
+              <motion.div
+                className="workflow-timeline-step"
+                key={label}
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: reduceMotion ? 0.01 : 0.38, delay: reduceMotion ? 0 : index * 0.075, ease: [0.22, 1, 0.36, 1] }}
+              >
+                <Link to={link} className="workflow-timeline-link">
+                  <span className="workflow-timeline-marker"><Icon size={19} strokeWidth={1.7} /></span>
+                  <span className="workflow-timeline-index">0{index + 1}</span>
+                  <strong>{label}</strong>
+                  <span className="workflow-timeline-detail">{detail}</span>
+                  <span className="workflow-timeline-action">Open workflow <ArrowRight size={14} /></span>
+                </Link>
+              </motion.div>
+            ))}
+          </div>
 
         <motion.div
           className="operations-coverage"
@@ -764,9 +774,9 @@ export default function LandingPage() {
 
       <section className="donation-spotlight" aria-labelledby="donation-spotlight-title">
         <motion.div className="donation-spotlight-copy" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} initial="hidden" whileInView="visible" viewport={{ once: true, amount: 0.2 }}>
-          <span className="donation-spotlight-eyebrow"><Droplets size={15} /> A little time can save a life</span>
-          <h2 id="donation-spotlight-title">Be someone’s reason to hope.</h2>
-          <p>Book a donation appointment or submit a blood request. Velora helps connect donors, hospitals, and blood banks.</p>
+          <span className="donation-spotlight-eyebrow"><Droplets size={15} /> Take the next step</span>
+          <h2 id="donation-spotlight-title">Book a visit or start a request.</h2>
+          <p>Donors can reserve a screening slot. Hospital teams can submit the blood group and quantity they need.</p>
           <div className="donation-spotlight-actions">
             <button type="button" className="btn btn-primary" onClick={() => setApptOpen(true)}>
               <CalendarPlus size={16} /> Book an Appointment
@@ -776,9 +786,12 @@ export default function LandingPage() {
             </button>
           </div>
         </motion.div>
-        <motion.div className="donation-spotlight-visual" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
-          <FadeImage src="/blood-donation.jpg" alt="A blood donation helping someone in need" loading="lazy" />
-          <div className="donation-spotlight-caption"><span className="spotlight-dot" /> Every donation makes a difference</div>
+        <motion.div className="donation-spotlight-visual donation-spotlight-data" initial={reduceMotion ? { opacity: 1 } : { opacity: 0, x: 18 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, amount: 0.2 }} transition={{ duration: reduceMotion ? 0.01 : 0.55, ease: [0.22, 1, 0.36, 1] }}>
+          <div className="donation-spotlight-data-mark" aria-hidden="true"><Droplets size={30} /></div>
+          <strong>One record at a time</strong>
+          <span>Screening · stock · request</span>
+          <div className="donation-spotlight-data-rule" aria-hidden="true" />
+          <small>Keep every handoff visible to the team.</small>
         </motion.div>
       </section>
 

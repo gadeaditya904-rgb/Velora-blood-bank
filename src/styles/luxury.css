@@ -995,3 +995,40 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .landing-page .premium-hero .hero-photo-frame { height: clamp(190px, 56vw, 270px); }
   .landing-page .premium-hero .hero-blood-bag-scene { height: clamp(171px, 49vw, 225px); }
 }
+
+/* Mobile/tablet containment: keep every landing panel and overlay inside the viewport. */
+@media (max-width: 760px) {
+  html, body, #root,
+  .app-shell, .portal-shell, .portal-main-wrap, .portal-content,
+  .page-transition-surface, .landing-page {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  html, body, #root, .landing-page { overflow-x: clip; }
+  .landing-page > section,
+  .landing-page .premium-hero-grid,
+  .landing-page .premium-hero-grid > *,
+  .landing-page .landing-hero-copy,
+  .landing-page .premium-hero-visual,
+  .landing-page .workflow-timeline,
+  .landing-page .workflow-timeline-step,
+  .landing-page .availability-section,
+  .landing-page .landing-operations,
+  .landing-page .operations-coverage,
+  .landing-page .donation-spotlight {
+    width: 100%;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .landing-page .premium-hero-grid { grid-template-columns: minmax(0, 1fr); }
+  .landing-page .premium-hero-visual { padding-inline: .35rem; }
+  .landing-page .premium-hero .hero-photo-frame { width: 100%; max-width: 100%; }
+  .landing-page .premium-hero .hero-floating-stock { left: .45rem; max-width: calc(100% - .9rem); }
+  .landing-page .premium-hero .hero-floating-banks { right: .45rem; max-width: calc(100% - .9rem); }
+  .landing-page .premium-hero .hero-sample-card { right: .45rem; left: .45rem; width: auto; max-width: none; }
+  .landing-page .workflow-timeline { grid-template-columns: minmax(0, 1fr); }
+  .landing-page .workflow-timeline-step { padding-inline: .45rem; }
+  .landing-page .workflow-timeline-link,
+  .landing-page .workflow-timeline-detail { width: 100%; min-width: 0; overflow-wrap: anywhere; }
+}

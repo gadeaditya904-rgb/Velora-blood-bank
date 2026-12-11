@@ -1,6 +1,6 @@
 import { useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, useReducedMotion } from 'framer-motion';
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
   Building2,
@@ -370,22 +370,31 @@ export default function LandingPage() {
                 LIVE AVAILABILITY
               </span>
             </div>
-            <div className="blood-grid-8">
+            <motion.div
+              className="blood-grid-8 landing-stock-grid"
+              variants={staggerContainerVariants}
+              initial="hidden"
+              animate="visible"
+            >
               {BLOOD_GROUPS.map((group) => {
                 const units = stockByGroup[group];
                 const fillPct = Math.min(100, Math.round((units / Math.max(totalUnits, 1)) * 320));
                 return (
-                  <div key={group} className="blood-tile">
+                  <motion.div key={group} className="blood-tile" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
                     <div className="blood-tile-group">{group}</div>
                     <div className="blood-tile-units">{units}</div>
                     <div className="blood-tile-label">units ready</div>
                     <div className="blood-tile-meter" aria-hidden="true">
-                      <span style={{ width: `${fillPct}%` }} />
+                      <motion.span
+                        initial={{ scaleX: 0 }}
+                        animate={{ scaleX: fillPct / 100 }}
+                        transition={{ duration: reduceMotion ? 0.01 : 0.65, delay: reduceMotion ? 0 : 0.18, ease: [0.22, 1, 0.36, 1] }}
+                      />
                     </div>
-                  </div>
+                  </motion.div>
                 );
               })}
-            </div>
+            </motion.div>
             <div
               style={{
                 marginTop: '0.95rem',
@@ -406,39 +415,47 @@ export default function LandingPage() {
       </section>
 
       {/* Animated Clinical Workflow Strip */}
-      <section id="how-it-works" className="workflow-strip" aria-label="Blood Bank Workflow">
-        <div className="workflow-step">
+      <motion.section
+        id="how-it-works"
+        className="workflow-strip"
+        aria-label="Blood Bank Workflow"
+        variants={reduceMotion ? reducedRevealItemVariants : staggerContainerVariants}
+        initial="hidden"
+        whileInView="visible"
+        viewport={{ once: true, amount: 0.2 }}
+      >
+        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <span className="workflow-badge mono">01</span>
           <div>
             <strong>Donor Intake &amp; Slot Booking</strong>
             <p>Eligibility checks (age ≥ 18) &amp; real-time appointment scheduling.</p>
           </div>
-        </div>
+        </motion.div>
         <div className="workflow-connector" aria-hidden="true" />
-        <div className="workflow-step">
+        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <span className="workflow-badge mono">02</span>
           <div>
             <strong>Lab Safety Screening</strong>
             <p>HIV, Hepatitis &amp; Malaria clearance before units enter active stock.</p>
           </div>
-        </div>
+        </motion.div>
         <div className="workflow-connector" aria-hidden="true" />
-        <div className="workflow-step">
+        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <span className="workflow-badge mono">03</span>
           <div>
             <strong>Store Components</strong>
             <p>Track blood groups, component batches, availability and expiry dates.</p>
           </div>
-        </div>
+        </motion.div>
         <div className="workflow-connector" aria-hidden="true" />
-        <div className="workflow-step">
+        <motion.div className="workflow-step" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <span className="workflow-badge mono">04</span>
           <div>
             <strong>Coordinate Fulfillment</strong>
             <p>Review hospital requests and record each stock movement.</p>
           </div>
-        </div>
-      </section>
+        </motion.div>
+      </motion.section>
 
       {/* Core Platform Pillars */}
       <motion.section
@@ -573,6 +590,14 @@ export default function LandingPage() {
                 aria-pressed={selectedComponent === component}
                 onClick={() => setSelectedComponent(component)}
               >
+                {selectedComponent === component && (
+                  <motion.span
+                    className="component-selector-indicator"
+                    layoutId="component-selector-indicator"
+                    transition={{ duration: reduceMotion ? 0.01 : 0.24, ease: [0.22, 1, 0.36, 1] }}
+                    aria-hidden="true"
+                  />
+                )}
                 {component === 'Whole Blood' ? <Droplets size={16} aria-hidden="true" /> : null}
                 {component === 'Plasma' ? <FlaskConical size={16} aria-hidden="true" /> : null}
                 {component === 'Platelets' ? <CircleDot size={16} aria-hidden="true" /> : null}
@@ -580,7 +605,13 @@ export default function LandingPage() {
               </button>
             ))}
           </div>
-          <div className="component-group-grid">
+          <motion.div
+            key={selectedComponent}
+            className="component-group-grid"
+            initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 5 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.22, ease: [0.22, 1, 0.36, 1] }}
+          >
             {BLOOD_GROUPS.map((group) => {
               const units = selectedComponentLevels[group];
               const fill = Math.round((units / componentScale) * 100);
@@ -588,13 +619,17 @@ export default function LandingPage() {
                 <div className="component-group-row" key={group}>
                   <BloodBadge group={group} />
                   <div className="component-group-track" aria-hidden="true">
-                    <span style={{ width: `${fill}%` }} />
+                    <motion.span
+                      initial={{ scaleX: 0 }}
+                      animate={{ scaleX: fill / 100 }}
+                      transition={{ duration: reduceMotion ? 0.01 : 0.45, delay: reduceMotion ? 0 : 0.04, ease: [0.22, 1, 0.36, 1] }}
+                    />
                   </div>
                   <strong className="component-group-units">{units} <span>units</span></strong>
                 </div>
               );
             })}
-          </div>
+          </motion.div>
           <Link to="/inventory" className="component-explorer-link">
             Open full inventory <ArrowRight size={15} aria-hidden="true" />
           </Link>
@@ -611,11 +646,18 @@ export default function LandingPage() {
               {componentModelPaused ? 'Resume rotation' : 'Pause rotation'}
             </button>
           </div>
-          <div
-            className={`component-model-scene component-model-${selectedComponent.toLowerCase().replaceAll(' ', '-')} ${componentModelPaused ? 'paused' : ''}`}
-            role="img"
-            aria-label={`Animated 3D illustration for ${selectedComponent}`}
-          >
+          <AnimatePresence mode="wait" initial={false}>
+            <motion.div
+              key={selectedComponent}
+              className="component-model-stage"
+              initial={reduceMotion ? { opacity: 1 } : { opacity: 0, y: 7, scale: 0.985 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -5 }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
+              role="img"
+              aria-label={`Animated 3D illustration for ${selectedComponent}`}
+            >
+            <div className={`component-model-scene component-model-${selectedComponent.toLowerCase().replaceAll(' ', '-')} ${componentModelPaused ? 'paused' : ''}`}>
             {selectedComponent === 'Whole Blood' && (
               <div className="component-model-red-cell"><span /></div>
             )}
@@ -627,7 +669,9 @@ export default function LandingPage() {
                 <span /><span /><span /><span /><span /><span />
               </div>
             )}
-          </div>
+            </div>
+            </motion.div>
+          </AnimatePresence>
           <div className="component-visual-total">
             <strong><AnimatedNumber value={selectedComponentTotal} /></strong>
             <span>units available in this component</span>

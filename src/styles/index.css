@@ -3750,6 +3750,19 @@ textarea[aria-invalid="true"],
 .hero-drop-illustration { animation: landingDropFloat 5.5s ease-in-out infinite; }
 .feature-card { transition: transform .22s cubic-bezier(.22,1,.36,1), box-shadow .22s ease, border-color .22s ease; }
 .feature-card:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(15,23,42,.08); }
+.feature-card .kpi-icon { transition: transform .22s cubic-bezier(.22,1,.36,1); }
+.feature-card:hover .kpi-icon { transform: translateY(-2px) rotate(-3deg); }
+.workflow-step .workflow-badge { transition: transform .2s cubic-bezier(.22,1,.36,1), background-color .2s ease, color .2s ease; }
+.workflow-step:hover .workflow-badge { transform: translateY(-2px); }
+.blood-tile { transition: transform .2s cubic-bezier(.22,1,.36,1), border-color .2s ease, background-color .2s ease; }
+.blood-tile:hover { transform: translateY(-2px); }
+.blood-tile-meter > span { width: 100%; transform-origin: left center; will-change: transform; }
+.component-selector-button { position: relative; overflow: hidden; isolation: isolate; }
+.component-selector-button > :not(.component-selector-indicator) { position: relative; z-index: 1; }
+.component-selector-button.active { background: transparent; }
+.component-selector-indicator { position: absolute; z-index: 0; inset: 0; border-radius: inherit; background: var(--crimson); }
+.component-model-stage { display: grid; width: 100%; place-items: center; }
+.component-group-track span { width: 100%; transform-origin: left center; will-change: transform; }
 .landing-page-motion-ready > section:not(.hero-section) {
   opacity: 0;
   transform: translateY(12px);
@@ -3762,6 +3775,11 @@ textarea[aria-invalid="true"],
 }
 @media (prefers-reduced-motion: reduce) {
   .hero-drop-illustration { animation: none !important; }
-  .feature-card, .feature-card:hover { transition: none !important; transform: none !important; }
+  .feature-card, .feature-card:hover, .feature-card .kpi-icon,
+  .feature-card:hover .kpi-icon, .blood-tile, .blood-tile:hover,
+  .workflow-step .workflow-badge, .workflow-step:hover .workflow-badge {
+    transition: none !important;
+    transform: none !important;
+  }
   .landing-page-motion-ready > section:not(.hero-section) { opacity: 1; transform: none; transition: none; }
 }

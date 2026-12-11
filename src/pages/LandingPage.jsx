@@ -360,6 +360,103 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <section className="landing-operations" aria-labelledby="landing-operations-title">
+        <motion.div
+          className="landing-operations-heading"
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.25 }}
+          transition={{ duration: reduceMotion ? 0.01 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <span className="landing-operations-kicker"><span /> A clearer way to coordinate</span>
+          <h2 id="landing-operations-title">From donation to available stock</h2>
+          <p>Give teams one calm, practical view of the records that keep blood moving safely.</p>
+        </motion.div>
+
+        <div className="landing-operations-grid">
+          <motion.article
+            className="operations-photo-card"
+            initial={reduceMotion ? false : { opacity: 0, y: 18 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, amount: 0.18 }}
+            transition={{ duration: reduceMotion ? 0.01 : 0.48, ease: [0.22, 1, 0.36, 1] }}
+          >
+            <FadeImage src="/blood-donation.jpg" alt="A donor receiving attentive care during a blood donation" loading="lazy" />
+            <div className="operations-photo-shade" />
+            <div className="operations-photo-copy">
+              <span>DONOR CARE</span>
+              <h3>Every unit starts with a person.</h3>
+              <p>Appointments and donor records help teams keep each visit organized.</p>
+              <Link to="/donors">Explore donor records <ArrowRight size={15} /></Link>
+            </div>
+            <div className="operations-photo-index"><span>01</span><i /> DONATION RECORD</div>
+          </motion.article>
+
+          <div className="operations-workflow">
+            <motion.article
+              className="operations-workflow-card batch-card"
+              initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.42, delay: reduceMotion ? 0 : 0.08, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="workflow-card-top"><span>02 / BATCH RECORD</span><span className="workflow-card-icon"><Droplets size={17} /></span></div>
+              <div className="handmade-blood-bag" aria-hidden="true">
+                <span className="blood-bag-cap" /><span className="blood-bag-neck" />
+                <div className="blood-bag-body"><i /><b>VELORA</b><small>UNIT · VERIFIED</small><em /></div>
+                <span className="blood-bag-tube" />
+              </div>
+              <div className="workflow-card-copy"><h3>Track each batch.</h3><p>Group, component, collection and expiry stay together in one record.</p></div>
+              <Link to="/inventory" aria-label="Explore blood inventory"><ArrowRight size={17} /></Link>
+            </motion.article>
+
+            <motion.article
+              className="operations-workflow-card route-card"
+              initial={reduceMotion ? false : { opacity: 0, x: 14 }}
+              whileInView={{ opacity: 1, x: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: reduceMotion ? 0.01 : 0.42, delay: reduceMotion ? 0 : 0.16, ease: [0.22, 1, 0.36, 1] }}
+            >
+              <div className="workflow-card-top"><span>03 / CARE COORDINATION</span><span className="workflow-card-icon route-icon"><Building2 size={17} /></span></div>
+              <div className="route-visual" aria-hidden="true">
+                <span className="route-node route-node-start"><Droplets size={17} /></span>
+                <span className="route-dash route-dash-one" /><span className="route-dash route-dash-two" />
+                <span className="route-node route-node-end"><Building2 size={17} /></span>
+                <span className="route-waypoint"><i /></span>
+              </div>
+              <div className="workflow-card-copy"><h3>Make the next step clear.</h3><p>Requests and movement history help teams coordinate with their network.</p></div>
+              <Link to="/requests" aria-label="Explore blood requests"><ArrowRight size={17} /></Link>
+            </motion.article>
+          </div>
+        </div>
+
+        <motion.div
+          className="operations-coverage"
+          initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true, amount: 0.18 }}
+          transition={{ duration: reduceMotion ? 0.01 : 0.42, ease: [0.22, 1, 0.36, 1] }}
+        >
+          <div className="coverage-summary">
+            <span className="coverage-summary-icon"><ShieldCheck size={20} /></span>
+            <div><span>NETWORK SNAPSHOT</span><h3>Eight blood groups, one connected view.</h3><p>Live totals from the stock records currently available to Velora.</p></div>
+          </div>
+          <div className="coverage-groups" aria-label="Current units by blood group">
+            {BLOOD_GROUPS.map((group, index) => {
+              const units = stockByGroup[group];
+              const percent = Math.min(100, Math.round((units / Math.max(...Object.values(stockByGroup), 1)) * 100));
+              return (
+                <motion.div className="coverage-group" key={group} initial={reduceMotion ? false : { opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.28, delay: reduceMotion ? 0 : index * 0.035 }}>
+                  <div><strong>{group}</strong><span>{overview.loading || overview.error ? '—' : units}</span></div>
+                  <span className="coverage-track"><motion.i initial={{ scaleX: 0 }} whileInView={{ scaleX: overview.loading || overview.error ? 0 : percent / 100 }} viewport={{ once: true }} transition={{ duration: reduceMotion ? 0.01 : 0.65, delay: reduceMotion ? 0 : 0.1 + index * 0.035 }} /></span>
+                </motion.div>
+              );
+            })}
+          </div>
+          <div className="coverage-total"><span>UNITS RECORDED</span><strong>{overview.loading || overview.error ? '—' : <AnimatedNumber value={totalUnits} startOnView />}</strong><small>{overview.bloodBanks.length} network centers</small></div>
+        </motion.div>
+      </section>
+
       <motion.section
         id="availability"
         className="availability-section"

@@ -860,3 +860,63 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .table-summary-strip { grid-template-columns: repeat(2, minmax(0,1fr)); }
   .table-summary-stat:last-child { grid-column: 1 / -1; }
 }
+
+/* Compact landing hero: fit the full headline, actions, and visual without viewport clipping. */
+.landing-page .premium-hero {
+  width: 100%;
+  max-width: 100%;
+  padding: clamp(1rem, 2.2vw, 2rem);
+}
+.landing-page .premium-hero-grid {
+  width: 100%;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1.04fr) minmax(0, .96fr);
+  gap: clamp(1rem, 2.5vw, 2.25rem);
+}
+.landing-page .premium-hero-grid > *,
+.landing-page .premium-hero .landing-hero-copy,
+.landing-page .premium-hero-visual { min-width: 0; max-width: 100%; }
+.landing-page .premium-hero .hero-title {
+  max-width: 15ch;
+  margin: .8rem 0 .65rem;
+  font-size: clamp(2.15rem, 4.1vw, 3.8rem);
+  line-height: 1.02;
+}
+.landing-page .premium-hero .hero-desc {
+  max-width: 48ch;
+  font-size: clamp(.9rem, 1.08vw, 1.02rem);
+  line-height: 1.58;
+}
+.landing-page .premium-hero-actions { gap: .55rem; margin-top: 1rem; flex-wrap: wrap; }
+.landing-page .premium-hero-actions .btn { min-height: 44px; padding-inline: .85rem; font-size: .88rem; }
+.landing-page .premium-hero-stats { gap: clamp(.8rem, 1.8vw, 1.4rem); margin-top: 1.15rem; padding-top: .8rem; }
+.landing-page .premium-hero-visual { min-height: 350px; padding: .6rem .8rem 1.9rem 0; }
+.landing-page .premium-hero .hero-photo-frame { height: clamp(280px, 30vw, 380px); min-height: 0; }
+.landing-page .premium-hero .hero-blood-bag-frame { min-height: 0; }
+.landing-page .premium-hero .hero-blood-bag-scene { height: clamp(230px, 25vw, 310px); }
+.landing-page .premium-hero .hero-floating-stock { left: -.5rem; }
+.landing-page .premium-hero .hero-floating-banks { right: -.4rem; }
+
+@media (max-width: 900px) {
+  .landing-page .premium-hero { padding: clamp(1rem, 3vw, 1.5rem); }
+  .landing-page .premium-hero-grid { grid-template-columns: minmax(0, 1fr) minmax(0, .9fr); gap: 1rem; }
+  .landing-page .premium-hero .hero-title { font-size: clamp(2rem, 4.6vw, 3rem); }
+  .landing-page .premium-hero-visual { min-height: 300px; }
+  .landing-page .premium-hero .hero-photo-frame { height: clamp(250px, 34vw, 320px); }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: clamp(210px, 27vw, 270px); }
+}
+@media (max-width: 680px) {
+  .landing-page .premium-hero { padding: 1rem; border-radius: 20px; }
+  .landing-page .premium-hero-grid { grid-template-columns: minmax(0, 1fr); gap: .5rem; }
+  .landing-page .premium-hero .hero-title { max-width: 13ch; font-size: clamp(2.15rem, 9vw, 3.1rem); }
+  .landing-page .premium-hero .hero-desc { font-size: .94rem; }
+  .landing-page .premium-hero-actions { align-items: stretch; }
+  .landing-page .premium-hero-actions .btn { flex: 1 1 100%; justify-content: center; }
+  .landing-page .premium-hero-visual { min-height: 0; padding: .8rem .35rem 2rem; }
+  .landing-page .premium-hero .hero-photo-frame { height: min(78vw, 330px); border-radius: 18px; transform: none; }
+  .landing-page .premium-hero .hero-blood-bag-scene { height: min(62vw, 260px); }
+  .landing-page .premium-hero .hero-floating-card { min-width: 0; padding: .5rem .6rem; }
+  .landing-page .premium-hero .hero-floating-stock { top: 4%; left: -.2rem; }
+  .landing-page .premium-hero .hero-floating-banks { right: -.2rem; bottom: 15%; }
+  .landing-page .premium-hero .hero-sample-card { max-width: calc(100% - .5rem); }
+}

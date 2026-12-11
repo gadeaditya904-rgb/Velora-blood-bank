@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { useReducedMotion } from 'framer-motion';
 import FadeImage from '../components/FadeImage';
 import {
   ArrowLeft,
@@ -13,8 +14,11 @@ import {
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
 
+const LoginDnaScene = lazy(() => import('../components/3d/LoginDnaScene'));
+
 export default function LoginPage() {
   const { isAuthenticated, login, register } = useVelora();
+  const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const location = useLocation();
   const targetRoute = location.state?.from || '/dashboard';
@@ -67,6 +71,9 @@ export default function LoginPage() {
         {/* Left Animated Brand Showcase */}
         <aside className="auth-showcase" aria-hidden="true">
           <FadeImage className="auth-showcase-bg" src="/blood-donation.jpg" alt="" />
+          <Suspense fallback={<div className="login-dna-loading" />}>
+            <LoginDnaScene reduceMotion={reduceMotion} />
+          </Suspense>
           <div className="auth-showcase-content">
             <div className="hero-eyebrow" style={{ marginBottom: '1.25rem' }}>
               <ShieldCheck size={14} />

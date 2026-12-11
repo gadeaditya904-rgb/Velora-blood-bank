@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
@@ -32,6 +32,8 @@ import {
   staggerContainerVariants,
   revealItemVariants,
 } from '../lib/motion';
+
+const LandingTubeRackScene = lazy(() => import('../components/3d/LandingTubeRackScene'));
 
 export default function LandingPage() {
   const { isAuthenticated, overview, addToast, triggerRefresh } = useVelora();
@@ -328,31 +330,11 @@ export default function LandingPage() {
             transition={{ duration: reduceMotion ? 0.01 : 0.55, delay: reduceMotion ? 0 : 0.2, ease: [0.22, 1, 0.36, 1] }}
           >
             <figure className="hero-donation-photo">
-              <FadeImage
-                src="/blood-donation.jpg"
-                alt="A donor giving blood in a clinical setting"
-                loading="eager"
-                fetchPriority="high"
-              />
-              <svg className="hero-drop-illustration" viewBox="0 0 100 120" aria-hidden="true" focusable="false">
-                <defs>
-                  <linearGradient id="velora-drop-body" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#f15a4a" />
-                    <stop offset=".48" stopColor="#c62828" />
-                    <stop offset="1" stopColor="#8f1525" />
-                  </linearGradient>
-                  <radialGradient id="velora-drop-gloss" cx=".28" cy=".22" r=".75">
-                    <stop offset="0" stopColor="#fff" stopOpacity=".85" />
-                    <stop offset="1" stopColor="#fff" stopOpacity="0" />
-                  </radialGradient>
-                </defs>
-                <path d="M50 5C42 21 17 46 17 71a33 33 0 0 0 66 0C83 46 58 21 50 5Z" fill="url(#velora-drop-body)" />
-                <path d="M50 5C42 21 17 46 17 71a33 33 0 0 0 66 0C83 46 58 21 50 5Z" fill="url(#velora-drop-gloss)" />
-                <path d="M34 65c2-10 8-19 14-26" fill="none" stroke="#fff" strokeLinecap="round" strokeOpacity=".72" strokeWidth="5" />
-                <ellipse cx="39" cy="89" rx="8" ry="3" fill="#7f1525" fillOpacity=".25" />
-              </svg>
+              <Suspense fallback={<div className="landing-model-placeholder" aria-hidden="true"><span />Preparing sample model</div>}>
+                <LandingTubeRackScene reduceMotion={reduceMotion} />
+              </Suspense>
               <figcaption>
-                <span>Every donation can help save a life</span>
+                <span>Screened samples, ready for review</span>
               </figcaption>
             </figure>
             <div

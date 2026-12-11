@@ -3590,3 +3590,70 @@ html[data-theme="dark"] body,
   .hero-title { max-width: 100%; font-size: clamp(1.9rem, 9vw, 2.5rem); }
   .hero-actions .btn { width: 100%; min-width: 0; }
 }
+
+/* Restore the Velora red accent and keep every surface readable in both themes. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --surface-subtle: #f1f5f9;
+  --border: #e5e7eb;
+  --border-strong: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --text-soft: #64748b;
+  --crimson: #b42318;
+  --crimson-dark: #912018;
+  --crimson-deep: #7f1d1d;
+  --crimson-soft: #fef2f2;
+  --crimson-border: #fecaca;
+  --emerald: #067647;
+  --emerald-soft: #ecfdf3;
+  --amber: #b54708;
+  --amber-soft: #fffaeb;
+}
+
+.inventory-overview { background: var(--surface); }
+.inventory-group-card { background: var(--surface); }
+.inventory-group-units { color: var(--text); }
+.inventory-group-label { color: var(--text-soft); }
+.inventory-group-meter { background: #e8edf3; }
+.inventory-group-meter > span { background-color: var(--crimson); }
+.inventory-group-card.is-low .inventory-group-meter > span { background-color: #d97706; }
+.blood-badge { border-color: #fecaca; background: #fef2f2; color: #b42318; }
+.component-group-track span { background-color: var(--crimson); }
+.component-explorer-visual { background-color: #f8fafc; }
+.component-model-red-cell { background-color: #c62828; }
+.component-model-red-cell::before { background-color: #8f1d24; }
+.component-model-plasma { background-color: #e7b85d; }
+.component-model-platelets span { background-color: #b9e2da; }
+.component-selector-button.active { border-color: #b42318; background: #b42318; }
+.component-explorer-link { color: #b42318; }
+.component-selector-button:hover,
+.component-model-toggle:hover { border-color: #b42318; color: #912018; }
+.sidebar-logout-btn { color: #475569; }
+.sidebar-logout-btn svg { color: #64748b; }
+.sidebar-logout-btn:hover { border-color: #fecaca; background: #fef2f2; color: #912018; }
+
+html[data-theme="dark"] .inventory-overview,
+html[data-theme="dark"] .inventory-group-card { border-color: #273244; background: #111827; }
+html[data-theme="dark"] .inventory-group-units,
+html[data-theme="dark"] .inventory-overview-total strong { color: #f1f5f9; }
+html[data-theme="dark"] .inventory-group-label,
+html[data-theme="dark"] .inventory-overview-heading p { color: #94a3b8; }
+html[data-theme="dark"] .inventory-group-meter,
+html[data-theme="dark"] .component-group-track { background: #273244; }
+html[data-theme="dark"] .inventory-group-meter > span,
+html[data-theme="dark"] .component-group-track span { background-color: #ef4444; }
+html[data-theme="dark"] .inventory-group-card.is-low .inventory-group-meter > span { background-color: #f59e0b; }
+html[data-theme="dark"] .blood-badge { border-color: #613033; background: #321b1d; color: #fca5a5; }
+html[data-theme="dark"] .component-explorer-visual { border-color: #273244; background-color: #0b0f17; }
+html[data-theme="dark"] .component-visual-label { color: #f1f5f9; }
+html[data-theme="dark"] .component-model-toggle { border-color: #3b4758; background: #172131; color: #e2e8f0; }
+html[data-theme="dark"] .component-visual-total { border-color: #273244; background: #111827; color: #f1f5f9; }
+html[data-theme="dark"] .component-visual-total span,
+html[data-theme="dark"] .component-visual-caption { color: #94a3b8; }
+html[data-theme="dark"] .component-group-units { color: #f1f5f9; }
+html[data-theme="dark"] .component-group-units span { color: #94a3b8; }
+html[data-theme="dark"] .sidebar-logout-btn { border-color: #273244; background: #172131; color: #e2e8f0; }
+html[data-theme="dark"] .sidebar-logout-btn svg { color: #cbd5e1; }
+html[data-theme="dark"] .sidebar-logout-btn:hover { border-color: #613033; background: #321b1d; color: #fecaca; }

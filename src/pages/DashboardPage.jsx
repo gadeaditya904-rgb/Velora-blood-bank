@@ -280,82 +280,50 @@ export default function DashboardPage() {
               Lab Console
             </Link>
           </div>
-          <div className="card-body" style={{ display: 'grid', gap: '0.75rem' }}>
+          <div className="card-body dashboard-alert-list">
             {positiveTests.map((t) => (
-              <div
+              <article
                 key={t.test_id}
-                style={{
-                  padding: '0.8rem 0.95rem',
-                  borderRadius: '10px',
-                  background: 'var(--crimson-soft)',
-                  border: '1px solid var(--crimson-border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.75rem',
-                }}
+                className="dashboard-alert-card is-critical"
               >
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: 'var(--crimson-deep)' }}>
-                    Lab Alert · Test {t.test_id} (Donor {t.donor_id})
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: 'var(--crimson-dark)' }}>
-                    HIV: {t.HIV_result} · Hepatitis: {t.Hepatitis_result} · Malaria: {t.malaria_result}
-                  </div>
+                <span className="dashboard-alert-icon"><AlertTriangle size={19} /></span>
+                <div className="dashboard-alert-copy">
+                  <span className="dashboard-alert-kicker">Screening alert</span>
+                  <strong>Test {t.test_id} <span aria-hidden="true">·</span> Donor {t.donor_id}</strong>
+                  <p>HIV: {t.HIV_result} <span aria-hidden="true">·</span> Hepatitis: {t.Hepatitis_result} <span aria-hidden="true">·</span> Malaria: {t.malaria_result}</p>
                 </div>
-                <BloodBadge group={t.blood_group} />
-              </div>
+                <span className="dashboard-alert-blood"><BloodBadge group={t.blood_group} /></span>
+              </article>
             ))}
 
             {highPending.map((req) => (
-              <div
+              <article
                 key={req.request_id}
-                style={{
-                  padding: '0.8rem 0.95rem',
-                  borderRadius: '10px',
-                  background: 'var(--amber-soft)',
-                  border: '1px solid #fde68a',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  gap: '0.75rem',
-                }}
+                className="dashboard-alert-card is-urgent"
               >
-                <div>
-                  <div style={{ fontWeight: 700, fontSize: '0.88rem', color: '#92400e' }}>
-                    Urgent Request {req.request_id} · Hospital {req.hospital_id}
-                  </div>
-                  <div style={{ fontSize: '0.78rem', color: '#b45309' }}>
-                    Recipient {req.recipient_id} · Date: {req.request_date}
-                  </div>
+                <span className="dashboard-alert-icon"><Siren size={19} /></span>
+                <div className="dashboard-alert-copy">
+                  <span className="dashboard-alert-kicker">High priority request</span>
+                  <strong>Request {req.request_id} <span aria-hidden="true">·</span> Hospital {req.hospital_id}</strong>
+                  <p>Recipient {req.recipient_id} <span aria-hidden="true">·</span> Needed {req.request_date}</p>
                 </div>
-                <BloodBadge group={req.blood_group} />
-              </div>
+                <span className="dashboard-alert-blood"><BloodBadge group={req.blood_group} /></span>
+              </article>
             ))}
 
             {transactions.slice(0, 3).map((tx) => (
-              <div
+              <article
                 key={tx.transaction_id}
-                style={{
-                  padding: '0.75rem 0.95rem',
-                  borderRadius: '10px',
-                  background: 'var(--bg)',
-                  border: '1px solid var(--border)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                }}
+                className="dashboard-alert-card is-activity"
               >
-                <div>
-                  <div style={{ fontWeight: 600, fontSize: '0.86rem' }}>
-                    Tx {tx.transaction_id} · {tx.transaction_type} ({tx.units_issued} units)
-                  </div>
-                  <div style={{ fontSize: '0.75rem', color: 'var(--text-soft)' }}>
-                    Request {tx.request_id} · Stock {tx.stock_id} · {tx.transaction_date}
-                  </div>
+                <span className="dashboard-alert-icon"><ClipboardList size={19} /></span>
+                <div className="dashboard-alert-copy">
+                  <span className="dashboard-alert-kicker">Recent movement</span>
+                  <strong>{tx.transaction_type} <span aria-hidden="true">·</span> {tx.units_issued} units</strong>
+                  <p>Request {tx.request_id} <span aria-hidden="true">·</span> {tx.transaction_date}</p>
                 </div>
                 <StatusBadge value={tx.status} />
-              </div>
+              </article>
             ))}
             {positiveTests.length === 0 &&
               highPending.length === 0 &&

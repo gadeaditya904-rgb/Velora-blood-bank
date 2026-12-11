@@ -34,6 +34,7 @@ import {
 } from '../lib/motion';
 
 const LandingTubeRackScene = lazy(() => import('../components/3d/LandingTubeRackScene'));
+const ComponentModelScene = lazy(() => import('../components/3d/ComponentModelScene'));
 
 export default function LandingPage() {
   const { isAuthenticated, overview, addToast, triggerRefresh } = useVelora();
@@ -636,22 +637,14 @@ export default function LandingPage() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={reduceMotion ? { opacity: 1 } : { opacity: 0, y: -5 }}
               transition={{ duration: reduceMotion ? 0.01 : 0.28, ease: [0.22, 1, 0.36, 1] }}
-              role="img"
-              aria-label={`Animated 3D illustration for ${selectedComponent}`}
             >
-            <div className={`component-model-scene component-model-${selectedComponent.toLowerCase().replaceAll(' ', '-')} ${componentModelPaused ? 'paused' : ''}`}>
-            {selectedComponent === 'Whole Blood' && (
-              <div className="component-model-red-cell"><span /></div>
-            )}
-            {selectedComponent === 'Plasma' && (
-              <div className="component-model-plasma"><span /></div>
-            )}
-            {selectedComponent === 'Platelets' && (
-              <div className="component-model-platelets">
-                <span /><span /><span /><span /><span /><span />
-              </div>
-            )}
-            </div>
+              <Suspense fallback={<div className="component-model-loading" aria-hidden="true" />}>
+                <ComponentModelScene
+                  component={selectedComponent}
+                  paused={componentModelPaused}
+                  reduceMotion={reduceMotion}
+                />
+              </Suspense>
             </motion.div>
           </AnimatePresence>
           <div className="component-visual-total">

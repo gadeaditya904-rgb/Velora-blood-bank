@@ -551,6 +551,7 @@ export default function LandingPage() {
                 animate={!supportsViewportMotion && !reduceMotion ? { opacity: 1, y: 0, scale: 1 } : undefined}
                 whileInView={supportsViewportMotion && !reduceMotion ? { opacity: 1, y: 0, scale: 1 } : undefined}
                 className={`availability-card status-${statusKey} ${selectedBloodGroup === group ? 'is-selected' : ''}`}
+                data-blood-group={group}
                 variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}
                 whileHover={reduceMotion ? undefined : { y: -3 }}
                 whileTap={reduceMotion ? undefined : { scale: 0.985 }}

@@ -221,6 +221,38 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
 .partner-bank-card,
 .recent-request-card,
 .component-group-row { border-color: var(--hairline); background: var(--ink-raised); color: var(--paper); box-shadow: var(--shadow-xs); }
+.landing-page .availability-card {
+  min-height: 228px;
+  gap: .82rem;
+  padding: 1.05rem 1.1rem;
+  overflow: hidden;
+  border-color: var(--hairline-strong);
+  border-left: 2px solid var(--accent-border);
+  border-radius: 18px;
+  background: radial-gradient(ellipse at 100% 0%, rgba(215,38,61,.12), transparent 52%), linear-gradient(145deg, var(--ink-raised), var(--ink));
+  box-shadow: none;
+}
+.landing-page .availability-card::before { position: absolute; z-index: 0; right: .75rem; bottom: -.5rem; color: var(--paper); content: attr(data-blood-group); font: 700 5.2rem/1 var(--font-display); letter-spacing: -.08em; opacity: .035; pointer-events: none; }
+.landing-page .availability-card::after { background: radial-gradient(250px circle at var(--spotlight-x, 50%) var(--spotlight-y, 50%), rgba(215,38,61,.16), transparent 76%); }
+.landing-page .availability-card:hover,
+.landing-page .availability-card.is-selected { border-color: var(--accent-border); border-left-color: var(--accent); background-color: var(--ink-raised); box-shadow: 0 12px 28px rgba(0,0,0,.18); }
+.landing-page .availability-card-top { align-items: center; flex-direction: row; }
+.landing-page .availability-blood-drop { width: 44px; height: 44px; border: 1px solid var(--accent-border); border-radius: 14px; background: var(--accent-soft); color: var(--accent); }
+.landing-page .availability-group { color: var(--paper); font: 600 2rem/1 var(--font-display); letter-spacing: -.045em; }
+.landing-page .availability-units { display: flex; align-items: baseline; gap: .38rem; color: var(--paper-muted); font-size: .78rem; }
+.landing-page .availability-units b { color: var(--paper); font: 700 1.45rem/1 var(--font-body); letter-spacing: -.04em; }
+.landing-page .availability-status { color: var(--paper-muted); font-size: .68rem; }
+.landing-page .availability-status.status-low,
+.landing-page .availability-status.status-critical { color: var(--accent); }
+.landing-page .availability-status.status-unavailable,
+.landing-page .availability-status.status-loading { color: var(--paper-soft); }
+.landing-page .availability-status i { background: currentColor; }
+.landing-page .availability-progress { height: 7px; background: rgba(215,38,61,.16); }
+.landing-page .availability-progress i { background: var(--accent); }
+.landing-page .status-low .availability-progress i { opacity: .66; }
+.landing-page .status-critical .availability-progress i { opacity: 1; }
+.landing-page .status-unavailable .availability-progress i { opacity: .3; }
+.landing-page .availability-card-foot { color: var(--paper-muted); font-size: .72rem; }
 .availability-card h3,
 .process-step h3,
 .partner-bank-card h3 { color: var(--paper); }
@@ -547,6 +579,7 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
 @keyframes criticalSoftPulse { 50% { box-shadow: 0 0 0 6px var(--accent-soft); } }
 
 @media (max-width: 900px) {
+  .landing-page .availability-card { min-height: 218px; }
   .editorial-photo-layout { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .editorial-photo-requests { grid-column: 1 / -1; }
   .editorial-photo-donation,
@@ -556,6 +589,7 @@ h1, h2, h3, .page-title { font-family: var(--font-display); font-weight: 600; le
   .process-step-photo { height: 80px; }
 }
 @media (max-width: 620px) {
+  .landing-page .availability-card { min-height: 206px; padding: .9rem; }
   .stock-ticker { margin-block: .8rem 1.4rem; }
   .stock-ticker-window { overflow: hidden; }
   .workflow-step-image { height: 92px; }

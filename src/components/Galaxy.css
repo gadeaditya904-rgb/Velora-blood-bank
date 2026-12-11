@@ -1,0 +1,45 @@
+.galaxy-container {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.galaxy-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.landing-galaxy-layer {
+  position: fixed;
+  z-index: 0;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: .62;
+  pointer-events: none;
+}
+
+.landing-page {
+  position: relative;
+  isolation: isolate;
+  background: #42151f;
+}
+
+.landing-page > *:not(.landing-galaxy-layer) {
+  position: relative;
+  z-index: 1;
+}
+
+.landing-page > .landing-scroll-progress { z-index: 5; }
+
+@media (max-width: 760px) {
+  .landing-galaxy-layer { opacity: .46; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .landing-galaxy-layer { opacity: .32; }
+}

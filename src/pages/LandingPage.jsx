@@ -28,6 +28,7 @@ import Modal from '../components/Modal';
 import BloodBadge from '../components/BloodBadge';
 import AnimatedNumber from '../components/AnimatedNumber';
 import FadeImage from '../components/FadeImage';
+import Galaxy from '../components/Galaxy';
 import { EmptyState, ErrorState, LoadingState } from '../components/StateFeedback';
 import {
   reducedRevealItemVariants,
@@ -273,6 +274,19 @@ export default function LandingPage() {
 
   return (
     <div className="landing-page" onPointerMove={handleLandingCardPointerMove} onPointerOut={resetLandingCardPointer}>
+      <Galaxy
+        className="landing-galaxy-layer"
+        starColors={['#f3d5c5', '#e9968b', '#d8b8c3', '#8dc9bd']}
+        density={0.82}
+        glowIntensity={0.55}
+        twinkleIntensity={0.2}
+        starSpeed={0.14}
+        speed={0.28}
+        layers={3}
+        mouseInteraction
+        opacity={0.74}
+        disableAnimation={reduceMotion}
+      />
       {!reduceMotion && <motion.div className="landing-scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />}
       {/* Hero Section */}
       <section ref={heroRef} className="hero-section premium-hero">

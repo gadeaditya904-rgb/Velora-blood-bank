@@ -16,6 +16,7 @@
 }
 
 .galaxy-container::before {
+  z-index: 0;
   opacity: var(--galaxy-opacity, .72);
   background-image:
     radial-gradient(1px 1px at 7% 13%, rgba(241,245,249,.65) 98%, transparent),
@@ -30,7 +31,8 @@
 }
 
 .galaxy-container::after {
-  opacity: .72;
+  z-index: 0;
+  opacity: .48;
   background:
     radial-gradient(ellipse at 50% -8%, rgba(215,38,61,.2), transparent 48%),
     radial-gradient(ellipse at 50% 0%, rgba(241,245,249,.035), transparent 34%),
@@ -39,12 +41,13 @@
 
 .lightfall-streak {
   position: absolute;
+  z-index: 1;
   top: -18vh;
   left: var(--streak-left);
   width: var(--streak-width, 1px);
   height: var(--streak-height);
   border-radius: 999px;
-  background: linear-gradient(to bottom, transparent, rgba(215,38,61,.1) 24%, rgba(215,38,61,.48) 48%, rgba(241,245,249,.62) 54%, rgba(215,38,61,.3) 60%, transparent);
+  background: linear-gradient(to bottom, transparent 2%, rgba(215,38,61,.42) 28%, rgba(215,38,61,.9) 46%, rgba(241,245,249,.95) 52%, rgba(215,38,61,.72) 59%, rgba(215,38,61,.22) 88%, transparent);
   opacity: 0;
   animation: landingLightfall var(--streak-duration) linear var(--streak-delay) infinite;
   transform-origin: 50% 0;
@@ -53,8 +56,8 @@
 
 @keyframes landingLightfall {
   0% { opacity: 0; transform: translate3d(0, -10vh, 0) rotate(var(--streak-angle, 0deg)); }
-  12% { opacity: .48; }
-  72% { opacity: .3; }
+  12% { opacity: .82; }
+  72% { opacity: .62; }
   100% { opacity: 0; transform: translate3d(0, 125vh, 0) rotate(var(--streak-angle, 0deg)); }
 }
 
@@ -64,7 +67,7 @@
   inset: 0;
   width: auto;
   height: auto;
-  opacity: .62;
+  opacity: .94;
   pointer-events: none;
 }
 
@@ -82,12 +85,12 @@
 .landing-page > .landing-scroll-progress { z-index: 5; }
 
 @media (max-width: 760px) {
-  .landing-galaxy-layer { opacity: .46; }
+  .landing-galaxy-layer { opacity: .82; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .landing-galaxy-layer { opacity: .32; }
-  .lightfall-streak { animation: none; opacity: .12; transform: none; }
+  .landing-galaxy-layer { opacity: .64; }
+  .lightfall-streak { animation: none; opacity: .28; transform: none; }
 }
 
-.landing-galaxy-layer.is-static .lightfall-streak { animation: none; opacity: .12; transform: none; }
+.landing-galaxy-layer.is-static .lightfall-streak { animation: none; opacity: .28; transform: none; }

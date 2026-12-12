@@ -297,17 +297,8 @@ export default function LandingPage() {
     <div className="landing-page">
       <Galaxy
         className="landing-galaxy-layer"
-        starColors={['#F1F5F9', '#D7263D', '#D7263D', '#F1F5F9']}
-        density={0.35}
-        glowIntensity={0.28}
-        twinkleIntensity={0.12}
-        starSpeed={0.14}
-        speed={0.28}
-        layers={3}
-        mouseInteraction={false}
-        opacity={0.74}
+        opacity={0.82}
         disableAnimation={reduceMotion}
-        dpr={1}
       />
       {!reduceMotion && <motion.div className="landing-scroll-progress" style={{ scaleX: scrollYProgress }} aria-hidden="true" />}
       {/* Hero Section */}

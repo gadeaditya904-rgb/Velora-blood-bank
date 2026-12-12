@@ -973,3 +973,22 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .landing-page .feature-grid.feature-carousel-track::-webkit-scrollbar { display: none; }
   .landing-page .feature-carousel-card { flex: 0 0 88%; width: 88%; max-width: 88%; height: auto; min-height: 290px; scroll-snap-align: center; }
 }
+
+/* A visible maroon atmosphere behind the page content; the lightfall layer stays CSS-only. */
+.landing-page:has(> .landing-galaxy-layer),
+:root[data-theme] .landing-page:has(> .landing-galaxy-layer) {
+  background: radial-gradient(ellipse at 16% 0%, rgba(215,38,61,.28), transparent 48%), radial-gradient(ellipse at 88% 22%, rgba(215,38,61,.18), transparent 44%), color-mix(in srgb, var(--ink) 82%, var(--accent)) !important;
+}
+.main-container:has(.landing-page) {
+  background: radial-gradient(ellipse at 16% 0%, rgba(215,38,61,.28), transparent 48%), radial-gradient(ellipse at 88% 22%, rgba(215,38,61,.18), transparent 44%), color-mix(in srgb, var(--ink) 82%, var(--accent)) !important;
+}
+:root[data-theme] .landing-page .premium-hero {
+  border-color: var(--hairline-strong);
+  background: radial-gradient(ellipse at 84% 14%, rgba(215,38,61,.2), transparent 22rem), linear-gradient(120deg, var(--ink) 8%, color-mix(in srgb, var(--ink) 86%, var(--accent)) 62%, var(--ink) 100%);
+}
+:root[data-theme] .landing-page .premium-hero .hero-eyebrow {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+  color: var(--paper-muted);
+}
+:root[data-theme] .landing-page .premium-hero .hero-eyebrow svg { color: var(--accent); }

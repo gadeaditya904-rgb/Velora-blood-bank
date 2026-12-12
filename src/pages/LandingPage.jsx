@@ -77,11 +77,26 @@ export default function LandingPage() {
   const [lastUpdatedAt, setLastUpdatedAt] = useState(null);
 
   const showBloodGroup = (index) => {
-    const nextIndex = Math.max(0, Math.min(BLOOD_GROUPS.length - 1, index));
+    const nextIndex = ((Math.trunc(index) % BLOOD_GROUPS.length) + BLOOD_GROUPS.length) % BLOOD_GROUPS.length;
     setActiveBloodGroupIndex(nextIndex);
     const track = availabilityTrackRef.current;
     if (track) track.scrollTo({ left: nextIndex * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
+
+  useEffect(() => {
+    if (reduceMotion || selectedBloodGroup) return undefined;
+    const timer = window.setInterval(() => {
+      const track = availabilityTrackRef.current;
+      const section = track?.closest('.availability-section');
+      if (!track || document.hidden || !section || section.matches(':hover') || section.contains(document.activeElement)) return;
+      const bounds = section.getBoundingClientRect();
+      if (bounds.bottom <= 0 || bounds.top >= window.innerHeight) return;
+      const nextIndex = (activeBloodGroupIndex + 1) % BLOOD_GROUPS.length;
+      track.scrollTo({ left: nextIndex * track.clientWidth, behavior: 'smooth' });
+      setActiveBloodGroupIndex(nextIndex);
+    }, 4800);
+    return () => window.clearInterval(timer);
+  }, [activeBloodGroupIndex, reduceMotion, selectedBloodGroup]);
 
   const scrollFeatures = (direction) => {
     const track = featureTrackRef.current;
@@ -536,9 +551,9 @@ export default function LandingPage() {
 
         {(overview.errors?.bloodStock || overview.errors?.bloodBanks) ? <ErrorState message={overview.errors?.bloodStock || overview.errors?.bloodBanks} onRetry={triggerRefresh} /> : null}
         <div className="availability-carousel-controls" aria-label="Blood group navigation">
-          <button type="button" onClick={() => showBloodGroup(activeBloodGroupIndex - 1)} aria-label="Previous blood group" disabled={activeBloodGroupIndex === 0}><ChevronLeft size={19} /></button>
-          <span aria-live="polite"><strong>{activeBloodGroupIndex + 1}</strong> / {BLOOD_GROUPS.length}<small>{BLOOD_GROUPS[activeBloodGroupIndex]}</small></span>
-          <button type="button" onClick={() => showBloodGroup(activeBloodGroupIndex + 1)} aria-label="Next blood group" disabled={activeBloodGroupIndex === BLOOD_GROUPS.length - 1}><ChevronRight size={19} /></button>
+          <button type="button" onClick={() => showBloodGroup(activeBloodGroupIndex - 1)} aria-label="Previous blood group"><ChevronLeft size={19} /></button>
+          <span aria-live="polite"><strong>{String(activeBloodGroupIndex + 1).padStart(2, '0')} <i>/ {String(BLOOD_GROUPS.length).padStart(2, '0')}</i></strong><small>{BLOOD_GROUPS[activeBloodGroupIndex]} <b aria-hidden="true">·</b> AUTO</small></span>
+          <button type="button" onClick={() => showBloodGroup(activeBloodGroupIndex + 1)} aria-label="Next blood group"><ChevronRight size={19} /></button>
         </div>
         <div
           className="availability-grid availability-carousel"

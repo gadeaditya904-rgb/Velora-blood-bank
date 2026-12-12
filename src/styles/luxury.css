@@ -1093,3 +1093,16 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   .dashboard-page .two-col { grid-template-columns: minmax(0, 1fr); }
   .dashboard-page .inventory-header-actions { display: flex; flex-wrap: wrap; }
 }
+
+/* The stock carousel advances on its own and keeps its index readable at a glance. */
+.landing-page .availability-carousel-controls { gap: .7rem; margin-block: .75rem .9rem; }
+.landing-page .availability-carousel-controls button { width: 40px; height: 40px; border-color: var(--hairline-strong); background: var(--surface); }
+.landing-page .availability-carousel-controls button:hover { border-color: var(--accent); background: var(--accent-soft); }
+.landing-page .availability-carousel-controls > span { display: flex; align-items: center; justify-content: center; gap: .55rem; min-width: 132px; padding: .45rem .7rem; border: 1px solid var(--hairline); border-radius: 999px; background: var(--surface); font-family: var(--font-sans); }
+.landing-page .availability-carousel-controls > span strong { color: var(--paper); font-size: .82rem; font-variant-numeric: tabular-nums; }
+.landing-page .availability-carousel-controls > span strong i { color: var(--paper-muted); font-style: normal; font-weight: 500; }
+.landing-page .availability-carousel-controls > span small { margin: 0; color: var(--paper-muted); font-size: .64rem; font-weight: 750; letter-spacing: .06em; }
+.landing-page .availability-carousel-controls > span small b { color: var(--accent); }
+@media (prefers-reduced-motion: reduce) {
+  .landing-page .availability-carousel { scroll-behavior: auto; }
+}

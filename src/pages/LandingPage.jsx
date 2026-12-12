@@ -57,22 +57,12 @@ export default function LandingPage() {
   const reduceMotion = useReducedMotion();
   const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
   const heroRef = useRef(null);
-  const featureTrackRef = useRef(null);
   const availabilityTrackRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const { scrollYProgress: heroScrollProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
   const heroImageParallax = useTransform(heroScrollProgress, [0, 1], [0, 22]);
   const heroWords = [['A', 'clearer', 'view', 'of'], ['blood', 'bank', 'operations.']];
   const heroSubtitle = 'Follow each recorded unit from donor screening to a hospital request, with one shared view for the teams involved.';
-
-  const scrollFeatures = (direction) => {
-    const track = featureTrackRef.current;
-    if (!track) return;
-    const firstCard = track.querySelector('.feature-carousel-card');
-    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 16;
-    const step = (firstCard?.getBoundingClientRect().width || track.clientWidth * 0.8) + gap;
-    track.scrollBy({ left: direction * step, behavior: reduceMotion ? 'auto' : 'smooth' });
-  };
 
   const formPrefix = useId();
   const [apptOpen, setApptOpen] = useState(false);
@@ -653,12 +643,8 @@ export default function LandingPage() {
             <h2 id="landing-features-title">Tools for every step of blood care</h2>
             <p>Move from donor records and screening to stock, requests, and daily oversight.</p>
           </div>
-          <div className="landing-feature-controls" aria-label="Feature carousel controls">
-            <button type="button" onClick={() => scrollFeatures(-1)} aria-label="Show previous features"><ChevronLeft size={20} /></button>
-            <button type="button" onClick={() => scrollFeatures(1)} aria-label="Show next features"><ChevronRight size={20} /></button>
-          </div>
         </div>
-        <div className="feature-grid feature-carousel-track" ref={featureTrackRef} role="region" aria-label="Velora platform features" tabIndex={0}>
+        <div className="feature-grid" role="region" aria-label="Velora platform features">
         <article
           className="feature-card feature-carousel-card"
         >

@@ -30,27 +30,32 @@
 }
 
 .galaxy-container::after {
-  opacity: .22;
-  background: radial-gradient(ellipse at 50% 10%, rgba(215,38,61,.2), transparent 58%);
+  opacity: .5;
+  background:
+    radial-gradient(ellipse at 50% -8%, rgba(215,38,61,.32), transparent 48%),
+    radial-gradient(ellipse at 50% 0%, rgba(241,245,249,.06), transparent 34%),
+    linear-gradient(180deg, rgba(11,15,23,.02), rgba(11,15,23,.22) 72%, rgba(11,15,23,.48));
 }
 
 .lightfall-streak {
   position: absolute;
-  top: -15vh;
+  top: -18vh;
   left: var(--streak-left);
-  width: 1px;
+  width: var(--streak-width, 1px);
   height: var(--streak-height);
-  background: linear-gradient(to bottom, transparent, rgba(215,38,61,.18) 42%, rgba(241,245,249,.3) 58%, transparent);
+  border-radius: 999px;
+  background: linear-gradient(to bottom, transparent, rgba(215,38,61,.1) 24%, rgba(215,38,61,.48) 48%, rgba(241,245,249,.62) 54%, rgba(215,38,61,.3) 60%, transparent);
   opacity: 0;
   animation: landingLightfall var(--streak-duration) linear var(--streak-delay) infinite;
+  transform-origin: 50% 0;
   pointer-events: none;
 }
 
 @keyframes landingLightfall {
-  0% { opacity: 0; transform: translate3d(0, -10vh, 0); }
-  12% { opacity: .42; }
-  72% { opacity: .24; }
-  100% { opacity: 0; transform: translate3d(0, 125vh, 0); }
+  0% { opacity: 0; transform: translate3d(0, -10vh, 0) rotate(var(--streak-angle, 0deg)); }
+  12% { opacity: .48; }
+  72% { opacity: .3; }
+  100% { opacity: 0; transform: translate3d(0, 125vh, 0) rotate(var(--streak-angle, 0deg)); }
 }
 
 .landing-galaxy-layer {

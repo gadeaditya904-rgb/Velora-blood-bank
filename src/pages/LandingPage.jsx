@@ -663,12 +663,7 @@ export default function LandingPage() {
         <article
           className="feature-card feature-carousel-card"
         >
-          <div
-            className="kpi-icon"
-            style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}
-          >
-            <UsersRound size={21} strokeWidth={1.6} />
-          </div>
+          <div className="feature-card-identity"><div className="kpi-icon"><UsersRound size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">01</span><span className="feature-card-category">Donor operations</span></div>
           <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
             Donor Registry & Appointments
           </h3>
@@ -676,6 +671,7 @@ export default function LandingPage() {
             Enforces eligibility checks (age ≥ 18, unique phone/email), hemoglobin tracking,
             and scheduled slots across all Velora blood banks.
           </p>
+          <div className="feature-card-topics" aria-label="Donor features"><span>Eligibility</span><span>Appointments</span><span>Hemoglobin</span></div>
           <Link
             to="/donors"
             style={{
@@ -693,12 +689,7 @@ export default function LandingPage() {
         <article
           className="feature-card feature-carousel-card"
         >
-          <div
-            className="kpi-icon"
-            style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}
-          >
-            <ShieldCheck size={21} />
-          </div>
+          <div className="feature-card-identity"><div className="kpi-icon"><ShieldCheck size={21} /></div><span className="feature-card-sequence">02</span><span className="feature-card-category">Lab quality</span></div>
           <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
             Lab Screening & Traceability
           </h3>
@@ -706,6 +697,7 @@ export default function LandingPage() {
             Mandatory HIV, Hepatitis, and Malaria test verification before stock release,
             plus end-to-end transaction logs (Issue, Transfer, Return, Discard).
           </p>
+          <div className="feature-card-topics" aria-label="Screening features"><span>HIV</span><span>Hepatitis</span><span>Malaria</span></div>
           <Link
             to="/donations"
             style={{
@@ -722,33 +714,37 @@ export default function LandingPage() {
         <article
           className="feature-card feature-carousel-card"
         >
-          <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><Droplets size={21} strokeWidth={1.6} /></div>
+          <div className="feature-card-identity"><div className="kpi-icon"><Droplets size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">03</span><span className="feature-card-category">Stock management</span></div>
           <h3>Blood inventory tracking</h3>
           <p>Review units by blood group, component, bank and expiry date, with low-stock visibility.</p>
+          <div className="feature-card-topics" aria-label="Inventory details"><span>Blood group</span><span>Components</span><span>Expiry dates</span></div>
           <Link to="/inventory" className="feature-card-link">Explore inventory <ArrowRight size={15} /></Link>
         </article>
         <article
           className="feature-card feature-carousel-card"
         >
-          <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ClipboardList size={21} strokeWidth={1.6} /></div>
+          <div className="feature-card-identity"><div className="kpi-icon"><ClipboardList size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">04</span><span className="feature-card-category">Hospital network</span></div>
           <h3>Hospital requests</h3>
           <p>Track request priority and status alongside the transaction history for each movement.</p>
+          <div className="feature-card-topics" aria-label="Request details"><span>Priority</span><span>Status</span><span>Movement log</span></div>
           <Link to="/requests" className="feature-card-link">Manage requests <ArrowRight size={15} /></Link>
         </article>
         <article
           className="feature-card feature-carousel-card"
         >
-          <div className="kpi-icon" style={{ background: 'var(--amber-soft)', color: 'var(--amber)' }}><Clock3 size={21} strokeWidth={1.6} /></div>
+          <div className="feature-card-identity"><div className="kpi-icon"><Clock3 size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">05</span><span className="feature-card-category">Stock safety</span></div>
           <h3>Expiry monitoring</h3>
           <p>Check collection and expiry dates while reviewing available batches across banks.</p>
+          <div className="feature-card-topics" aria-label="Expiry details"><span>Collection</span><span>Expiry alerts</span></div>
           <Link to="/inventory" className="feature-card-link">Review stock dates <ArrowRight size={15} /></Link>
         </article>
         <article
           className="feature-card feature-carousel-card"
         >
-          <div className="kpi-icon" style={{ background: 'var(--surface-subtle)', color: 'var(--text-muted)' }}><ChartNoAxesCombined size={21} strokeWidth={1.6} /></div>
+          <div className="feature-card-identity"><div className="kpi-icon"><ChartNoAxesCombined size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">06</span><span className="feature-card-category">Network overview</span></div>
           <h3>Operational insights</h3>
           <p>See network totals, blood-group levels, screening alerts and recent activity in one view.</p>
+          <div className="feature-card-topics" aria-label="Overview details"><span>Stock levels</span><span>Requests</span><span>Activity</span></div>
           <Link to="/dashboard" className="feature-card-link">View overview <ArrowRight size={15} /></Link>
         </article>
         </div>

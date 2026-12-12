@@ -33,6 +33,7 @@ export default function DashboardPage() {
   const [txError, setTxError] = useState(null);
   const [lowStockThreshold, setLowStockThreshold] = useState(20);
   const [showLowStockOnly, setShowLowStockOnly] = useState(false);
+  const [donationMonths, setDonationMonths] = useState(6);
   const greeting = new Date().getHours() < 12 ? 'Good morning' : new Date().getHours() < 18 ? 'Good afternoon' : 'Good evening';
   const dashboardDate = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
 
@@ -121,8 +122,8 @@ export default function DashboardPage() {
     const firstMonth = new Date();
     firstMonth.setDate(1);
     firstMonth.setHours(0, 0, 0, 0);
-    firstMonth.setMonth(firstMonth.getMonth() - 5);
-    const series = Array.from({ length: 6 }, (_, index) => {
+    firstMonth.setMonth(firstMonth.getMonth() - (donationMonths - 1));
+    const series = Array.from({ length: donationMonths }, (_, index) => {
       const date = new Date(firstMonth.getFullYear(), firstMonth.getMonth() + index, 1);
       const key = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
       return { key, label: date.toLocaleDateString(undefined, { month: 'short' }), count: 0 };
@@ -133,10 +134,10 @@ export default function DashboardPage() {
       if (counts.has(date)) counts.set(date, counts.get(date) + 1);
     });
     return series.map((month) => ({ ...month, count: counts.get(month.key) || 0 }));
-  }, [donations]);
+  }, [donations, donationMonths]);
   const maxMonthlyDonations = Math.max(1, ...monthlyDonationSeries.map(({ count }) => count));
   const donationLine = monthlyDonationSeries.map(({ count }, index) => {
-    const x = 24 + index * 84;
+    const x = 24 + index * (412 / Math.max(monthlyDonationSeries.length - 1, 1));
     const y = 132 - (count / maxMonthlyDonations) * 92;
     return `${index === 0 ? 'M' : 'L'} ${x} ${y}`;
   }).join(' ');
@@ -198,7 +199,7 @@ export default function DashboardPage() {
       ) : (
         <>
           <motion.div className="kpi-grid dashboard-kpi-grid" variants={staggerContainerVariants} initial="hidden" animate="visible">
-        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+        <motion.div className="kpi-card kpi-card-primary" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Total Units Available</div>
             <div className="kpi-value"><AnimatedNumber value={totalUnits} /></div>
@@ -209,7 +210,7 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+        <motion.div className="kpi-card kpi-card-donors" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Registered Donors</div>
             <div className="kpi-value"><AnimatedNumber value={overview.donors.length} /></div>
@@ -220,7 +221,7 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+        <motion.div className="kpi-card kpi-card-urgent" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">High-Priority Pending</div>
             <div className="kpi-value"><AnimatedNumber value={highPending.length} /></div>
@@ -231,7 +232,7 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+        <motion.div className="kpi-card kpi-card-completed" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Completed Donations</div>
             <div className="kpi-value"><AnimatedNumber value={completedDonations} /></div>
@@ -242,7 +243,7 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+        <motion.div className="kpi-card kpi-card-expiring" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Units Expiring Soon</div>
             <div className="kpi-value"><AnimatedNumber value={expiringUnits} /></div>
@@ -253,7 +254,7 @@ export default function DashboardPage() {
           </div>
         </motion.div>
 
-        <motion.div className="kpi-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
+        <motion.div className="kpi-card kpi-card-screening" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants} whileHover={reduceMotion ? undefined : { y: -3, transition: { duration: 0.18 } }}>
           <div>
             <div className="kpi-label">Positive Screening Alerts</div>
             <div className="kpi-value"><AnimatedNumber value={positiveTests.length} /></div>
@@ -289,7 +290,13 @@ export default function DashboardPage() {
         <motion.article className="card dashboard-chart-card donation-trend-card" variants={reduceMotion ? reducedRevealItemVariants : revealItemVariants}>
           <div className="dashboard-chart-heading">
             <div><span className="dashboard-chart-kicker">DONATION REGISTER</span><h2>Monthly donation activity</h2></div>
-            <span className="dashboard-chart-total">Last 6 months</span>
+            <label className="dashboard-chart-range">Range
+              <select value={donationMonths} onChange={(event) => setDonationMonths(Number(event.target.value))} aria-label="Donation chart date range">
+                <option value={3}>3 months</option>
+                <option value={6}>6 months</option>
+                <option value={12}>12 months</option>
+              </select>
+            </label>
           </div>
           <div className="donation-trend-chart">
             <svg viewBox="0 0 460 160" role="img" aria-label={`Monthly donation counts: ${monthlyDonationSeries.map(({ label, count }) => `${label} ${count}`).join(', ')}`}>
@@ -297,7 +304,7 @@ export default function DashboardPage() {
               {[40, 86, 132].map((y) => <line key={y} x1="20" x2="440" y1={y} y2={y} className="trend-grid-line" />)}
               <motion.path d={donationLine} fill="none" className="donation-trend-line" initial={reduceMotion ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: reduceMotion ? 0.01 : 0.85, ease: PREMIUM_EASE }} />
               {monthlyDonationSeries.map(({ key, label, count }, index) => {
-                const x = 24 + index * 84;
+                const x = 24 + index * (412 / Math.max(monthlyDonationSeries.length - 1, 1));
                 const y = 132 - (count / maxMonthlyDonations) * 92;
                 return <g key={key}><circle className="donation-trend-dot" cx={x} cy={y} r="4"><title>{label}: {count} donations</title></circle><text className="donation-trend-label" x={x} y="154" textAnchor="middle">{label}</text></g>;
               })}
@@ -318,6 +325,7 @@ export default function DashboardPage() {
             <div className="request-status-legend">
               <div><i className="request-legend-dot pending" /><span>Pending</span><strong>{overview.requests.filter((request) => String(request.request_status).toLowerCase() === 'pending').length}</strong></div>
               <div><i className="request-legend-dot done" /><span>Completed</span><strong>{overview.requests.filter((request) => ['done', 'completed'].includes(String(request.request_status).toLowerCase())).length}</strong></div>
+              <div><i className="request-legend-dot urgent" /><span>High priority</span><strong>{highPending.length}</strong></div>
             </div>
           </div>
           <p className="dashboard-chart-footnote">Status counts reflect the current request records.</p>

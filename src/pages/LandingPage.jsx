@@ -655,6 +655,7 @@ export default function LandingPage() {
           className="feature-card feature-carousel-card"
         >
           <div className="feature-card-identity"><div className="kpi-icon"><UsersRound size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">01</span><span className="feature-card-category">Donor operations</span></div>
+          <div className="feature-card-art"><img src={LOCAL_PHOTOS.donation.src} srcSet={`${LOCAL_PHOTOS.donation.mobileSrc} 640w, ${LOCAL_PHOTOS.donation.src} ${LOCAL_PHOTOS.donation.width}w`} sizes="(max-width: 620px) 86vw, (max-width: 980px) 46vw, 32vw" width={LOCAL_PHOTOS.donation.width} height={LOCAL_PHOTOS.donation.height} loading="lazy" alt="A donor giving blood with clinical staff present" /></div>
           <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
             Donor Registry & Appointments
           </h3>
@@ -681,6 +682,7 @@ export default function LandingPage() {
           className="feature-card feature-carousel-card"
         >
           <div className="feature-card-identity"><div className="kpi-icon"><ShieldCheck size={21} /></div><span className="feature-card-sequence">02</span><span className="feature-card-category">Lab quality</span></div>
+          <div className="feature-card-art"><img src={LOCAL_PHOTOS.screening.src} srcSet={`${LOCAL_PHOTOS.screening.mobileSrc} 640w, ${LOCAL_PHOTOS.screening.src} ${LOCAL_PHOTOS.screening.width}w`} sizes="(max-width: 620px) 86vw, (max-width: 980px) 46vw, 32vw" width={LOCAL_PHOTOS.screening.width} height={LOCAL_PHOTOS.screening.height} loading="lazy" alt="Laboratory staff reviewing blood samples" /></div>
           <h3 style={{ margin: '0.25rem 0 0', fontSize: '1.05rem', fontWeight: 700 }}>
             Lab Screening & Traceability
           </h3>
@@ -706,6 +708,7 @@ export default function LandingPage() {
           className="feature-card feature-carousel-card"
         >
           <div className="feature-card-identity"><div className="kpi-icon"><Droplets size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">03</span><span className="feature-card-category">Stock management</span></div>
+          <div className="feature-card-art"><img src={LOCAL_PHOTOS.stock.src} srcSet={`${LOCAL_PHOTOS.stock.mobileSrc} 640w, ${LOCAL_PHOTOS.stock.src} ${LOCAL_PHOTOS.stock.width}w`} sizes="(max-width: 620px) 86vw, (max-width: 980px) 46vw, 32vw" width={LOCAL_PHOTOS.stock.width} height={LOCAL_PHOTOS.stock.height} loading="lazy" alt="Blood component bags prepared for storage and tracking" /></div>
           <h3>Blood inventory tracking</h3>
           <p>Review units by blood group, component, bank and expiry date, with low-stock visibility.</p>
           <div className="feature-card-topics" aria-label="Inventory details"><span>Blood group</span><span>Components</span><span>Expiry dates</span></div>
@@ -715,6 +718,7 @@ export default function LandingPage() {
           className="feature-card feature-carousel-card"
         >
           <div className="feature-card-identity"><div className="kpi-icon"><ClipboardList size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">04</span><span className="feature-card-category">Hospital network</span></div>
+          <div className="feature-card-art"><img src={LOCAL_PHOTOS.dispatch.src} srcSet={`${LOCAL_PHOTOS.dispatch.mobileSrc} 640w, ${LOCAL_PHOTOS.dispatch.src} ${LOCAL_PHOTOS.dispatch.width}w`} sizes="(max-width: 620px) 86vw, (max-width: 980px) 46vw, 32vw" width={LOCAL_PHOTOS.dispatch.width} height={LOCAL_PHOTOS.dispatch.height} loading="lazy" alt="Emergency medical staff outside a hospital ambulance" /></div>
           <h3>Hospital requests</h3>
           <p>Track request priority and status alongside the transaction history for each movement.</p>
           <div className="feature-card-topics" aria-label="Request details"><span>Priority</span><span>Status</span><span>Movement log</span></div>
@@ -724,6 +728,7 @@ export default function LandingPage() {
           className="feature-card feature-carousel-card"
         >
           <div className="feature-card-identity"><div className="kpi-icon"><Clock3 size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">05</span><span className="feature-card-category">Stock safety</span></div>
+          <div className="feature-card-art"><img src={LOCAL_PHOTOS.tracking.src} srcSet={`${LOCAL_PHOTOS.tracking.mobileSrc} 640w, ${LOCAL_PHOTOS.tracking.src} ${LOCAL_PHOTOS.tracking.width}w`} sizes="(max-width: 620px) 86vw, (max-width: 980px) 46vw, 32vw" width={LOCAL_PHOTOS.tracking.width} height={LOCAL_PHOTOS.tracking.height} loading="lazy" alt="Blood collection equipment with an automated collection monitor" /></div>
           <h3>Expiry monitoring</h3>
           <p>Check collection and expiry dates while reviewing available batches across banks.</p>
           <div className="feature-card-topics" aria-label="Expiry details"><span>Collection</span><span>Expiry alerts</span></div>
@@ -733,6 +738,7 @@ export default function LandingPage() {
           className="feature-card feature-carousel-card"
         >
           <div className="feature-card-identity"><div className="kpi-icon"><ChartNoAxesCombined size={21} strokeWidth={1.6} /></div><span className="feature-card-sequence">06</span><span className="feature-card-category">Network overview</span></div>
+          <div className="feature-card-art feature-card-art-dashboard" aria-hidden="true"><span className="feature-chart-label">NETWORK ACTIVITY</span><div className="feature-chart-bars"><i /><i /><i /><i /><i /><i /><i /></div><span className="feature-chart-caption">Stock · screening · requests</span></div>
           <h3>Operational insights</h3>
           <p>See network totals, blood-group levels, screening alerts and recent activity in one view.</p>
           <div className="feature-card-topics" aria-label="Overview details"><span>Stock levels</span><span>Requests</span><span>Activity</span></div>

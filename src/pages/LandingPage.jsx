@@ -57,6 +57,7 @@ export default function LandingPage() {
   const reduceMotion = useReducedMotion();
   const supportsViewportMotion = typeof IntersectionObserver !== 'undefined';
   const heroRef = useRef(null);
+  const featureTrackRef = useRef(null);
   const availabilityTrackRef = useRef(null);
   const { scrollYProgress } = useScroll();
   const { scrollYProgress: heroScrollProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
@@ -80,6 +81,15 @@ export default function LandingPage() {
     setActiveBloodGroupIndex(nextIndex);
     const track = availabilityTrackRef.current;
     if (track) track.scrollTo({ left: nextIndex * track.clientWidth, behavior: reduceMotion ? 'auto' : 'smooth' });
+  };
+
+  const scrollFeatures = (direction) => {
+    const track = featureTrackRef.current;
+    if (!track) return;
+    const card = track.querySelector('.feature-carousel-card');
+    const gap = Number.parseFloat(window.getComputedStyle(track).columnGap) || 16;
+    const distance = (card?.getBoundingClientRect().width || track.clientWidth * 0.88) + gap;
+    track.scrollBy({ left: direction * distance, behavior: reduceMotion ? 'auto' : 'smooth' });
   };
 
   useEffect(() => {
@@ -643,8 +653,13 @@ export default function LandingPage() {
             <h2 id="landing-features-title">Tools for every step of blood care</h2>
             <p>Move from donor records and screening to stock, requests, and daily oversight.</p>
           </div>
+          <div className="landing-feature-controls" role="group" aria-label="Browse platform features">
+            <span>Swipe to explore</span>
+            <button type="button" onClick={() => scrollFeatures(-1)} aria-label="Show previous feature"><ChevronLeft size={19} /></button>
+            <button type="button" onClick={() => scrollFeatures(1)} aria-label="Show next feature"><ChevronRight size={19} /></button>
+          </div>
         </div>
-        <div className="feature-grid" role="region" aria-label="Velora platform features">
+        <div className="feature-grid feature-carousel-track" ref={featureTrackRef} role="region" aria-label="Velora platform features" tabIndex={0}>
         <article
           className="feature-card feature-carousel-card"
         >
@@ -680,7 +695,7 @@ export default function LandingPage() {
         >
           <div
             className="kpi-icon"
-            style={{ background: 'var(--emerald-soft)', color: 'var(--emerald)' }}
+            style={{ background: 'var(--crimson-soft)', color: 'var(--crimson)' }}
           >
             <ShieldCheck size={21} />
           </div>
@@ -698,7 +713,7 @@ export default function LandingPage() {
               paddingTop: '0.5rem',
               fontSize: '0.84rem',
               fontWeight: 600,
-              color: 'var(--emerald)',
+              color: 'var(--crimson)',
             }}
           >
             View Lab Screening →

@@ -4,6 +4,7 @@ import { useVelora } from '../context/VeloraContext';
 import { MOTION_CONFIG } from '../config/motionConfig';
 import { PREMIUM_EASE } from '../lib/motion';
 import BrandMark from './BrandMark';
+import Galaxy from './Galaxy';
 
 const MINIMUM_DISPLAY_MS = 180;
 const EXIT_DURATION_MS = 140;
@@ -68,6 +69,7 @@ export default function AppLoader() {
               ease: PREMIUM_EASE,
             }}
           />
+          <Galaxy className="app-loader-lightfall" opacity={0.95} disableAnimation={reduceMotion} />
           <motion.div
             className="app-loader-brand"
             initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}

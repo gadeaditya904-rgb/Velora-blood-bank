@@ -1118,6 +1118,7 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
 }
 .app-loader::before {
   position: absolute;
+  z-index: 0;
   inset: 0;
   background-image: radial-gradient(rgba(241,245,249,.18) .7px, transparent .8px);
   background-size: 38px 38px;
@@ -1125,9 +1126,13 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
   content: '';
   pointer-events: none;
 }
-.app-loader-progress { height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--paper))); }
+.app-loader-lightfall { position: absolute; z-index: 1; inset: 0; opacity: .88; }
+.app-loader-lightfall::before { opacity: .55; }
+.app-loader-lightfall::after { opacity: .32; background: radial-gradient(ellipse at 50% 0%, rgba(215,38,61,.2), transparent 56%), linear-gradient(180deg, rgba(11,15,23,.02), rgba(11,15,23,.2)); }
+.app-loader .lightfall-streak { background: linear-gradient(to bottom, transparent 2%, rgba(215,38,61,.48) 28%, rgba(215,38,61,.92) 46%, rgba(241,245,249,.9) 52%, rgba(215,38,61,.76) 59%, rgba(215,38,61,.28) 88%, transparent); }
+.app-loader-progress { z-index: 3; height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--paper))); }
 .app-loader-progress::after { position: absolute; inset: 0 auto 0 -18%; width: 18%; background: linear-gradient(90deg, transparent, rgba(241,245,249,.8), transparent); content: ''; animation: loaderProgressSweep 1.3s ease-in-out infinite; }
-.app-loader-brand { position: relative; z-index: 1; gap: .42rem; color: var(--paper) !important; }
+.app-loader-brand { position: relative; z-index: 2; gap: .42rem; color: var(--paper) !important; }
 .app-loader-brand::before { position: absolute; top: 34px; left: 50%; width: 142px; height: 142px; border: 1px solid rgba(241,245,249,.1); border-radius: 50%; box-shadow: 0 0 0 14px rgba(215,38,61,.035), inset 0 0 36px rgba(215,38,61,.06); content: ''; transform: translate(-50%,-50%); animation: loaderHalo 2.8s ease-in-out infinite; pointer-events: none; }
 .app-loader-brand::after { margin-top: .55rem; color: var(--paper-muted); content: 'Preparing your workspace'; font-size: .72rem; letter-spacing: .045em; animation: loaderWordReveal .45s cubic-bezier(.22,1,.36,1) .25s both; }
 .app-loader-mark { z-index: 1; width: 64px; height: 64px; overflow: visible; border: 1px solid rgba(241,245,249,.22); border-radius: 20px; background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 78%, var(--ink))); box-shadow: 0 12px 36px rgba(215,38,61,.28); animation: loaderMarkEnter .5s cubic-bezier(.22,1,.36,1) both; }

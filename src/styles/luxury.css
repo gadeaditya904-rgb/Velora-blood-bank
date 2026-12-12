@@ -1106,3 +1106,38 @@ pre { border: 1px solid var(--hairline); background: var(--ink) !important; colo
 @media (prefers-reduced-motion: reduce) {
   .landing-page .availability-carousel { scroll-behavior: auto; }
 }
+
+/* Branded startup moment: a quiet maroon glow, orbit ring, and compact loading cue. */
+.app-loader {
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 50% 45%, rgba(215,38,61,.2), transparent min(34vw, 360px)),
+    radial-gradient(ellipse at 50% 100%, rgba(215,38,61,.07), transparent 42%),
+    var(--ink) !important;
+  color: var(--paper) !important;
+}
+.app-loader::before {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(rgba(241,245,249,.18) .7px, transparent .8px);
+  background-size: 38px 38px;
+  opacity: .12;
+  content: '';
+  pointer-events: none;
+}
+.app-loader-progress { height: 3px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 70%, var(--paper))); }
+.app-loader-progress::after { position: absolute; inset: 0 auto 0 -18%; width: 18%; background: linear-gradient(90deg, transparent, rgba(241,245,249,.8), transparent); content: ''; animation: loaderProgressSweep 1.3s ease-in-out infinite; }
+.app-loader-brand { position: relative; z-index: 1; gap: .42rem; color: var(--paper) !important; }
+.app-loader-brand::before { position: absolute; top: 34px; left: 50%; width: 142px; height: 142px; border: 1px solid rgba(241,245,249,.1); border-radius: 50%; box-shadow: 0 0 0 14px rgba(215,38,61,.035), inset 0 0 36px rgba(215,38,61,.06); content: ''; transform: translate(-50%,-50%); animation: loaderHalo 2.8s ease-in-out infinite; pointer-events: none; }
+.app-loader-brand::after { margin-top: .55rem; color: var(--paper-muted); content: 'Preparing your workspace'; font-size: .72rem; letter-spacing: .045em; animation: loaderWordReveal .45s cubic-bezier(.22,1,.36,1) .25s both; }
+.app-loader-mark { z-index: 1; width: 64px; height: 64px; overflow: visible; border: 1px solid rgba(241,245,249,.22); border-radius: 20px; background: linear-gradient(145deg, var(--accent), color-mix(in srgb, var(--accent) 78%, var(--ink))); box-shadow: 0 12px 36px rgba(215,38,61,.28); animation: loaderMarkEnter .5s cubic-bezier(.22,1,.36,1) both; }
+.app-loader-mark > svg { width: 42px; height: 42px; filter: drop-shadow(0 2px 8px rgba(11,15,23,.22)); }
+.app-loader-drop-fill { right: 10px; bottom: 10px; width: 9px; height: 13px; }
+.app-loader-name { margin-top: .08rem; color: var(--paper); font-size: 1.45rem; letter-spacing: -.04em; }
+.app-loader-caption { color: var(--paper-muted); font-size: .74rem; letter-spacing: .12em; text-transform: uppercase; }
+@keyframes loaderProgressSweep { 0% { transform: translateX(0); opacity: 0; } 35% { opacity: .8; } 100% { transform: translateX(700%); opacity: 0; } }
+@keyframes loaderHalo { 0%,100% { opacity: .45; transform: translate(-50%,-50%) scale(.96); } 50% { opacity: .95; transform: translate(-50%,-50%) scale(1.04); } }
+@keyframes loaderMarkEnter { from { opacity: 0; transform: translateY(5px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .app-loader-brand::before,.app-loader-progress::after,.app-loader-mark { animation: none !important; }
+}

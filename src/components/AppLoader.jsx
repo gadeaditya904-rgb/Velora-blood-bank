@@ -69,7 +69,7 @@ export default function AppLoader() {
               ease: PREMIUM_EASE,
             }}
           />
-          <Galaxy className="app-loader-lightfall" opacity={0.95} disableAnimation={reduceMotion} />
+          <Galaxy className="app-loader-flow" opacity={0.95} disableAnimation={reduceMotion} />
           <motion.div
             className="app-loader-brand"
             initial={{ opacity: 0, scale: reduceMotion ? 1 : 0.98 }}

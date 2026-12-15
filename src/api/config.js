@@ -4,7 +4,7 @@ const seedEnvRaw =
 const parsedTimeout = Number(import.meta.env.VITE_API_TIMEOUT_MS);
 
 export const API_CONFIG = {
-  baseUrl: (import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000/api')
+  baseUrl: (import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api')
     .trim()
     .replace(/\/+$/, ''),
   seedDataEnabled: seedEnvRaw !== 'false',
@@ -13,9 +13,14 @@ export const API_CONFIG = {
   timeoutMs: Number.isFinite(parsedTimeout) && parsedTimeout > 0 ? parsedTimeout : 10000,
 };
 
+// A Google web client ID is public and may be embedded in the frontend bundle.
+// Never place the corresponding client secret in a VITE_ variable.
+export const GOOGLE_CLIENT_ID = String(import.meta.env.VITE_GOOGLE_CLIENT_ID || '').trim();
+
 export const AUTH_ENDPOINTS = {
   login: '/auth/login',
   register: '/auth/register',
+  google: '/auth/google/',
   logout: '/auth/logout',
   refresh: '/auth/refresh',
   profile: '/auth/me',

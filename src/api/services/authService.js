@@ -149,6 +149,38 @@ export const authService = {
     return { ...result, user };
   },
 
+  async loginWithGoogle(credential) {
+    if (!credential) throw new Error('Google did not return a sign-in credential. Please try again.');
+
+    // Google credentials are always exchanged with the real backend. They are
+    // never accepted as a Velora session and never handled by the seed store.
+    const result = await apiRequest(AUTH_ENDPOINTS.google, {
+      method: 'POST',
+      body: JSON.stringify({ credential }),
+      forceLive: true,
+    });
+    const token = result?.token || result?.access;
+    const user = result?.user;
+
+    if (
+      typeof token !== 'string' ||
+      !token.trim() ||
+      token === credential ||
+      !user ||
+      typeof user !== 'object' ||
+      typeof user.email !== 'string' ||
+      !user.email.trim()
+    ) {
+      throw new Error(
+        'Google verified your identity, but the Velora server did not return a valid application session. Check the backend response.'
+      );
+    }
+
+    setAuthToken(token);
+    setStoredUser(user);
+    return { token, user };
+  },
+
   async logout({ useMock = false } = {}) {
     try {
       if (!useMock && getAuthToken()) {

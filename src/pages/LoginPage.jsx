@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useReducedMotion } from 'framer-motion';
+import { GoogleLogin } from '@react-oauth/google';
 import LoginCodeField from '../components/LoginCodeField';
 import {
   ArrowLeft,
@@ -14,9 +15,10 @@ import {
 } from 'lucide-react';
 import { useVelora } from '../context/VeloraContext';
 import BrandMark from '../components/BrandMark';
+import { GOOGLE_CLIENT_ID } from '../api/config';
 
 export default function LoginPage() {
-  const { isAuthenticated, login, register } = useVelora();
+  const { isAuthenticated, login, loginWithGoogle, register } = useVelora();
   const reduceMotion = useReducedMotion();
   const navigate = useNavigate();
   const location = useLocation();
@@ -29,6 +31,7 @@ export default function LoginPage() {
   const [password, setPassword] = useState('velora123');
   const [showPassword, setShowPassword] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [googleSubmitting, setGoogleSubmitting] = useState(false);
   const [error, setError] = useState('');
 
   if (isAuthenticated) {
@@ -52,6 +55,28 @@ export default function LoginPage() {
     } finally {
       setSubmitting(false);
     }
+  }
+
+  async function handleGoogleSuccess(response) {
+    if (!response?.credential) {
+      setError('Google did not return a sign-in credential. Please try again.');
+      return;
+    }
+
+    setError('');
+    setGoogleSubmitting(true);
+    try {
+      await loginWithGoogle(response.credential);
+      navigate(targetRoute, { replace: true });
+    } catch (err) {
+      setError(err.message || 'Google sign-in failed. Please try again.');
+    } finally {
+      setGoogleSubmitting(false);
+    }
+  }
+
+  function handleGoogleError() {
+    setError('Google sign-in could not start or was cancelled. Please try again.');
   }
 
   function toggleAccountMode() {
@@ -206,7 +231,7 @@ export default function LoginPage() {
             <button
               type="submit"
               className="btn btn-primary btn-shine auth-submit-btn"
-              disabled={submitting}
+              disabled={submitting || googleSubmitting}
             >
               {isRegistering ? <UserPlus size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
               {submitting
@@ -214,6 +239,36 @@ export default function LoginPage() {
                 : isRegistering ? 'Create Account' : 'Sign In & Open Dashboard'}
             </button>
           </form>
+
+          <div className="auth-google-section">
+            <div className="auth-google-divider"><span>or continue with</span></div>
+            {googleSubmitting ? (
+              <div className="auth-google-pending" role="status" aria-live="polite">
+                <span className="auth-google-spinner" aria-hidden="true" />
+                Verifying your Google account…
+              </div>
+            ) : GOOGLE_CLIENT_ID ? (
+              <div className="auth-google-button">
+                <GoogleLogin
+                  onSuccess={handleGoogleSuccess}
+                  onError={handleGoogleError}
+                  text="continue_with"
+                  theme="outline"
+                  size="large"
+                  shape="rectangular"
+                  width="320"
+                />
+              </div>
+            ) : (
+              <div className="auth-google-unconfigured">
+                <button className="auth-google-disabled" type="button" disabled>
+                  <span className="auth-google-g" aria-hidden="true">G</span>
+                  Continue with Google
+                </button>
+                <p>Set VITE_GOOGLE_CLIENT_ID in .env and restart Vite to enable Google sign-in.</p>
+              </div>
+            )}
+          </div>
 
           <div className="auth-account-switch">
             <span>{isRegistering ? 'Already have an account?' : 'New to Velora?'}</span>

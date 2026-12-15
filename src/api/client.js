@@ -188,7 +188,7 @@ export async function apiRequest(path, options = {}) {
 
     if (!response.ok) {
       const msg =
-        (data && typeof data === 'object' && (data.error || data.message)) ||
+        (data && typeof data === 'object' && (data.error || data.message || data.detail)) ||
         (typeof data === 'string' && data.trim()) ||
         `HTTP ${response.status} ${response.statusText}`;
 

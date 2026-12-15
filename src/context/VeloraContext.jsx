@@ -69,6 +69,23 @@ export function VeloraProvider({ children }) {
     [useMock, addToast, triggerRefresh]
   );
 
+  const loginWithGoogle = useCallback(
+    async (credential) => {
+      const result = await authService.loginWithGoogle(credential);
+      // Google authentication is always verified by Django. The local backend
+      // currently serves auth endpoints only, so keep the dashboard on its
+      // existing sample-data service instead of requesting missing CRUD routes.
+      setUseMockApi(true);
+      setUseMock(true);
+      setUser(result.user);
+      setAuthAlert(null);
+      triggerRefresh();
+      addToast(`Welcome to Velora, ${result.user.name || result.user.email}.`, 'success');
+      return result.user;
+    },
+    [addToast, triggerRefresh]
+  );
+
   const register = useCallback(
     async (credentials) => {
       const result = await authService.register(credentials, { useMock });
@@ -203,6 +220,7 @@ export function VeloraProvider({ children }) {
         user,
         isAuthenticated: Boolean(user),
         login,
+        loginWithGoogle,
         register,
         logout,
         useMock,
